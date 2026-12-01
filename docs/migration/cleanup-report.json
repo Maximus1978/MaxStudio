@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "completed_on": "2026-12-01",
+  "status": "completed",
+  "repository": "Maximus1978/MaxStudio",
+  "documentation_commit": "f2b6be7ae4bd2321dc2b622ad16c8b4a8e8679fd",
+  "figma_file_key": "t8UIOTrzvHgWjkA2OoYVNJ",
+  "authorization": "User selected v0.2 as working baseline and explicitly requested deletion of v0.1 and migrated text documentation.",
+  "source_preservation": {
+    "boards_and_labels": 24,
+    "text_nodes": 600,
+    "files": 30,
+    "all_six_source_snapshots_exact_readback": true,
+    "git_tree_and_blob_sha_verified": true
+  },
+  "cleanup": {
+    "removedDocumentationFrames": [
+      "30:24825",
+      "30:24854",
+      "30:24974",
+      "30:25035",
+      "30:25068",
+      "30:25121",
+      "30:25144"
+    ],
+    "removedPages": [
+      {
+        "id": "0:1",
+        "name": "01 · Studio — v0.1 draft",
+        "children": [
+          "3:588",
+          "3:1252",
+          "3:1956",
+          "3:2608",
+          "3:3300",
+          "3:3887",
+          "3:4512"
+        ]
+      },
+      {
+        "id": "2:226",
+        "name": "00 · Research & decisions",
+        "children": [
+          "7:4414",
+          "7:4437",
+          "7:4442",
+          "7:4485",
+          "7:4523",
+          "7:4526",
+          "7:4529",
+          "7:4532",
+          "7:4535",
+          "7:4538",
+          "7:4541"
+        ]
+      },
+      {
+        "id": "21:4414",
+        "name": "02 · App map & UX audit",
+        "children": [
+          "21:4415",
+          "21:4443",
+          "21:4457",
+          "21:4480"
+        ]
+      },
+      {
+        "id": "47:4414",
+        "name": "04 · Critical review & Windows feasibility",
+        "children": [
+          "47:4415",
+          "47:4515",
+          "47:4614",
+          "47:4648"
+        ]
+      }
+    ],
+    "retainedScreens": 130,
+    "preservedComponents": 20,
+    "pages": [
+      {
+        "id": "26:4414",
+        "name": "01 · Studio — v0.2 working baseline",
+        "children": 130
+      },
+      {
+        "id": "59:4414",
+        "name": "02 · Components",
+        "children": 2
+      }
+    ]
+  },
+  "verification": {
+    "pages": [
+      {
+        "id": "26:4414",
+        "name": "01 · Studio — v0.2 working baseline"
+      },
+      {
+        "id": "59:4414",
+        "name": "02 · Components"
+      }
+    ],
+    "retainedCount": 130,
+    "badFrames": {
+      "missing": [],
+      "extra": []
+    },
+    "interactionCount": 1565,
+    "nodeDestinationCount": 125,
+    "brokenDestinations": [],
+    "urls": [
+      "https://github.com/Maximus1978/MaxStudio/tree/main/docs"
+    ],
+    "dependencyErrors": [],
+    "preservedMainComponentCount": 20,
+    "stillPresent": [],
+    "index": {
+      "id": "26:4415",
+      "totalDescendants": 47,
+      "typeCounts": {
+        "TEXT": 27,
+        "FRAME": 10,
+        "INSTANCE": 10
+      },
+      "images": []
+    }
+  },
+  "visual_check": {
+    "node_id": "26:4415",
+    "result": "Documentation button is legible, retains Roboto Medium, and points to GitHub. Full launcher screenshot checked after cleanup; editable layers retained."
+  },
+  "retained_screen_ids": [
+    "26:4415",
+    "26:4463",
+    "26:4533",
+    "26:4670",
+    "26:4795",
+    "26:5028",
+    "26:5374",
+    "26:5506",
+    "26:5733",
+    "26:6068",
+    "26:6086",
+    "26:6121",
+    "26:6153",
+    "26:6174",
+    "26:6204",
+    "26:6333",
+    "26:6560",
+    "26:6890",
+    "26:6918",
+    "26:6934",
+    "26:6947",
+    "26:6967",
+    "26:6985",
+    "28:5831",
+    "28:6534",
+    "28:7237",
+    "28:8043",
+    "28:8746",
+    "28:9431",
+    "28:10116",
+    "28:10801",
+    "28:11421",
+    "28:12041",
+    "28:12627",
+    "28:13247",
+    "28:13917",
+    "28:14587",
+    "28:15202",
+    "28:15817",
+    "28:16432",
+    "28:17047",
+    "28:17065",
+    "28:17089",
+    "28:17102",
+    "28:17123",
+    "28:17136",
+    "28:17160",
+    "28:17181",
+    "28:17196",
+    "28:17209",
+    "28:17230",
+    "28:17242",
+    "28:17263",
+    "28:17282",
+    "28:17294",
+    "28:17310",
+    "29:15450",
+    "29:16042",
+    "29:16629",
+    "29:17216",
+    "29:17808",
+    "29:18400",
+    "29:18988",
+    "29:19696",
+    "29:20396",
+    "29:20987",
+    "29:21580",
+    "29:22181",
+    "29:22782",
+    "29:23383",
+    "29:23984",
+    "29:24005",
+    "29:24596",
+    "29:24608",
+    "29:24618",
+    "29:24638",
+    "29:25340",
+    "29:26040",
+    "29:26061",
+    "29:26076",
+    "29:26092",
+    "29:26106",
+    "29:26130",
+    "29:26151",
+    "29:26166",
+    "29:26186",
+    "29:26210",
+    "29:26224",
+    "29:26240",
+    "29:26269",
+    "29:26302",
+    "29:26315",
+    "29:26337",
+    "29:26350",
+    "29:26374",
+    "29:26388",
+    "29:26401",
+    "29:26415",
+    "29:26427",
+    "29:26439",
+    "29:26451",
+    "29:26459",
+    "29:26467",
+    "29:26475",
+    "29:26487",
+    "30:25181",
+    "30:25734",
+    "35:25390",
+    "35:25453",
+    "35:25516",
+    "35:25580",
+    "35:25644",
+    "35:25706",
+    "35:25771",
+    "35:25834",
+    "35:25897",
+    "35:25961",
+    "35:26025",
+    "35:26087",
+    "35:26152",
+    "35:26215",
+    "35:26278",
+    "35:26342",
+    "35:26406",
+    "36:29920",
+    "36:29933",
+    "36:29562",
+    "36:29653",
+    "36:29736",
+    "36:29825"
+  ],
+  "component_containers": [
+    "2:51",
+    "3:19"
+  ],
+  "component_page_id": "59:4414",
+  "documentation_url": "https://github.com/Maximus1978/MaxStudio/tree/main/docs",
+  "limits": [
+    "This is documentation and prototype cleanup, not software implementation or runtime validation.",
+    "Selection of the working baseline does not resolve UX findings or approve all draft proposals.",
+    "Raw source snapshots intentionally retain historical deleted node IDs for provenance."
+  ]
+}
