@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "captured_on": "2026-12-01",
+  "figma_file_key": "t8UIOTrzvHgWjkA2OoYVNJ",
+  "provenance": "Verbatim documentation text nodes and outbound actions before deletion; source board IDs are intentionally retired, not live navigation targets.",
+  "boards": [
+    {
+      "id": "47:4614",
+      "name": "03 / Упрощённая модель интерфейса",
+      "pageId": "47:4414",
+      "text": [
+        {
+          "id": "47:4615",
+          "text": "MAX / STUDIO · CRITICAL REVIEW · 30.11.2026"
+        },
+        {
+          "id": "47:4616",
+          "text": "Одна студия, общие команды, контекстные панели"
+        },
+        {
+          "id": "47:4617",
+          "text": "Предложение для следующей версии. Этот проход фиксирует критику; существующие экраны не исправлялись."
+        },
+        {
+          "id": "47:4619",
+          "text": "1 / Постоянное рабочее пространство"
+        },
+        {
+          "id": "47:4620",
+          "text": "Транспорт + таймлайн + список дорожек остаются на месте. Внизу — Editor/Mixer; справа — свойства выбранного объекта или Mia. Drums, piano roll, audio trim и FX — виды редактирования, а не отдельные разделы приложения."
+        },
+        {
+          "id": "47:4622",
+          "text": "2 / Одна команда — одно изменение"
+        },
+        {
+          "id": "47:4623",
+          "text": "Record / Stop общие для Audio и MIDI. Bypass не меняет порядок; A/B не выключает эффект; kit не меняет MIDI-паттерн; выбор порта не создаёт трек. Любая копия кнопки вызывает ту же команду с теми же условиями доступности."
+        },
+        {
+          "id": "47:4625",
+          "text": "3 / Обязательные инварианты"
+        },
+        {
+          "id": "47:4626",
+          "text": "Один project/session state. selectedTrackId / selectedClipId / cursor / range сохраняются при открытии панелей. AudioEngine settings отделены от Track input. Audio / MIDI / instrument output — разные свойства. Вся история Undo относится к реальным командам, а не к переходам между макетами."
+        },
+        {
+          "id": "47:4628",
+          "text": "4 / Состояния записи"
+        },
+        {
+          "id": "47:4629",
+          "text": "Idle → Count-in → Recording → Stopped. Record без трека предлагает создать Audio. Stop завершает захват на armed track. Во время записи сохраняются безопасные monitoring/mix/view действия; смена проекта, engine/format/input или записываемого source контролируется отдельно."
+        },
+        {
+          "id": "47:4631",
+          "text": "5 / Формы без цепочек диалогов"
+        },
+        {
+          "id": "47:4632",
+          "text": "Один Add track с Audio / Instrument и условными полями. Переиспользуемые selectors устройств/портов/звуков. Одна Export form: mix/stems, range, format, destination; изменение поля не сбрасывает другие поля. Native Windows Open/Save As для файлов."
+        },
+        {
+          "id": "47:4634",
+          "text": "6 / Обратная связь по важности"
+        },
+        {
+          "id": "47:4635",
+          "text": "Clipping и отсутствие необязательной MIDI-клавиатуры — inline состояния. Импорт / сохранение / экспорт завершаются выделением объекта или уведомлением, без отдельной страницы успеха. Неопределённая длительность → stage/elapsed, а не выдуманный процент."
+        },
+        {
+          "id": "47:4637",
+          "text": "7 / Версии и работа с Мией"
+        },
+        {
+          "id": "47:4638",
+          "text": "Track содержит clips; повторная запись создаёт takes; обработка создаёт version выбранного take/диапазона. Использовать версию ≠ удалить source. Один «Обработать с Мией» с явным scope. MIDI временно рендерится автоматически; постоянный bounce-track — дополнительная команда."
+        },
+        {
+          "id": "47:4640",
+          "text": "8 / Асинхронность без потери контекста"
+        },
+        {
+          "id": "47:4641",
+          "text": "Запрос Мии закреплён за source version и range. Во время обработки проект можно редактировать; поздний ответ сверяется с исходной ревизией. Закрытие панели не отменяет job. Отмена/ошибка сохраняют исходник и введённое задание."
+        },
+        {
+          "id": "47:4643",
+          "text": "9 / Консистентность контролов"
+        },
+        {
+          "id": "47:4644",
+          "text": "Матрица команда × состояние × тип трека × focus. Явные Select / Field / Readonly / disabled / busy. Один vocabulary: Record, Stop, Take, Version, Clip, Track, Save, Export. Основные действия 13–14+ px как отправная точка проверки, комфортные hit areas; панели изменяемого размера."
+        },
+        {
+          "id": "47:4646",
+          "text": "10 / Что сохранить и что отложить"
+        },
+        {
+          "id": "47:4647",
+          "text": "Сохранить: запись, независимые дорожки, монтаж, MIDI/drums, обратимые эффекты, mix/stems, локальный проект и исходники. В первой версии убрать только лишние шаги и дублирующие страницы. Полный облачный обмен Мией, тяжёлое AI-шумоподавление, VST-hosting и несколько аудиокарт одновременно — отдельные этапы с явным scope."
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "47:4648",
+      "name": "04 / Windows feasibility и план доказательства",
+      "pageId": "47:4414",
+      "text": [
+        {
+          "id": "47:4649",
+          "text": "MAX / STUDIO · CRITICAL REVIEW · 30.11.2026"
+        },
+        {
+          "id": "47:4650",
+          "text": "Проект выполним. «Любой Windows ПК» требует границ."
+        },
+        {
+          "id": "47:4651",
+          "text": "Это оценка архитектуры, а не подтверждение работоспособной сборки. Установка, совместимость драйвера и малая задержка — три разных критерия."
+        },
+        {
+          "id": "47:4653",
+          "text": "Целевая поддержка"
+        },
+        {
+          "id": "47:4654",
+          "text": "Предлагаю v1: Windows 11 x64, личный ПК/ноутбук, локальная работа без обязательного интернета. Windows 10 x64 — отдельная заявленная и проверяемая совместимость. ARM64 требует отдельной проверки сборки, зависимостей и драйверов; Windows 7/8 и 32 bit не обещать в первом выпуске."
+        },
+        {
+          "id": "47:4656",
+          "text": "Установка"
+        },
+        {
+          "id": "47:4657",
+          "text": "Обычный setup.exe / MSI с приложением, runtime-зависимостями, шрифтами и звуками; пользователю не нужны инструменты разработки. По возможности per-user install. Если выбран Tauri, проверить и поставить WebView2, включая offline-сценарий. Драйвер интерфейса и ограничения управляемого ПК находятся вне контроля установщика приложения."
+        },
+        {
+          "id": "47:4659",
+          "text": "Аудио"
+        },
+        {
+          "id": "47:4660",
+          "text": "Нативный engine + Windows Audio/WASAPI как общий путь, ASIO как доступный вариант для конкретных интерфейсов. Возможность малых буферов зависит от драйвера. Direct monitoring помогает гитаре; отзывчивость виртуальных инструментов требует отдельного измерения. Разные физические устройства могут иметь разные часы и задержки."
+        },
+        {
+          "id": "47:4662",
+          "text": "Практический стек"
+        },
+        {
+          "id": "47:4663",
+          "text": "Первым кандидатом для технической проверки считаю C++ + JUCE + Tracktion Engine. JUCE имеет Windows audio/MIDI backends; Tracktion предоставляет готовые части DAW, включая edit playback/rendering/undo. Это уменьшает объём собственного engine-кода, но не заменяет продуктовую разработку и проверку лицензий."
+        },
+        {
+          "id": "47:4665",
+          "text": "Альтернативы"
+        },
+        {
+          "id": "47:4666",
+          "text": "Tauri + React + native Rust/C++ engine удобен для реализации текущего визуального языка, но требует больше собственного аудиокода и связующего слоя. Упаковка Web Audio приложения сама по себе не решает нативный driver access, callback timing, долгую запись, recovery и стабильную работу на разном оборудовании."
+        },
+        {
+          "id": "47:4668",
+          "text": "Граница real-time"
+        },
+        {
+          "id": "47:4669",
+          "text": "Аудио-callback не ждёт сеть, дисковые операции, UI или блокировки. Захват/воспроизведение используют общий clock и известную latency compensation. Файлы пишутся потоком; UI получает облегчённые waveform/level данные; render/export и AI выполняются вне real-time."
+        },
+        {
+          "id": "47:4671",
+          "text": "Мия и расходы"
+        },
+        {
+          "id": "47:4672",
+          "text": "Самый простой первый обмен: экспорт выбранного WAV + metadata → возврат версии → импорт в тот же диапазон. Встроенный облачный канал требует auth, протокола версий, очереди/отмены и обработки ошибок. ChatGPT и API имеют отдельный биллинг; наличие Plus не является готовой интеграцией приложения."
+        },
+        {
+          "id": "47:4674",
+          "text": "Что реально сложнее всего"
+        },
+        {
+          "id": "47:4675",
+          "text": "Стабильный overdub и offsets; hot-plug/sleep/device busy; сохранение частичной записи при сбое; изменение sample rate; одинаковый playback/export; управление MIDI notes/voices; лицензии engine, ASIO-компонентов и samples. Локальные EQ/gain/pan/fade/простые инструменты реализуемы без облака."
+        },
+        {
+          "id": "47:4677",
+          "text": "Первый технический gate — до нового дизайн-прохода"
+        },
+        {
+          "id": "47:4678",
+          "text": "На чистой Windows-машине установить сборку без dev tools → записать 20 минут без разрывов → записать вторую гитару под первую → измерить offset → сохранить/закрыть/открыть → экспортировать и сравнить. Повторить со Spark, встроенным аудио и USB-микрофоном; отключить устройство и проверить partial take/recovery."
+        },
+        {
+          "id": "47:4680",
+          "text": "Дальнейшая матрица проверок"
+        },
+        {
+          "id": "47:4681",
+          "text": "WASAPI shared / поддерживаемый ASIO; 44.1/48 kHz; один интерфейс и разные input/output; стандартный пользователь; отсутствие интернета; пути с кириллицей/пробелами; нехватка места; sleep/wake; DPI 100/125/150/200%; отдельный ARM64 gate, если эта платформа входит в поддержку."
+        },
+        {
+          "id": "47:4683",
+          "text": "Рекомендованная последовательность"
+        },
+        {
+          "id": "47:4684",
+          "text": "1. Устранить P0 в модели команд и контекста. 2. Доказать двухдорожечную запись и сохранность данных на Windows. 3. Реализовать единую Studio и основные MIDI/drum/FX/export сценарии. 4. Добавить автоматизированный обмен Мией. Срок и стоимость надёжно оценивать после первого gate."
+        },
+        {
+          "id": "I47:4686;2:53",
+          "text": "Microsoft · low latency audio"
+        },
+        {
+          "id": "I47:4688;2:53",
+          "text": "JUCE · Windows devices"
+        },
+        {
+          "id": "I47:4690;2:53",
+          "text": "Tracktion · engine features"
+        },
+        {
+          "id": "I47:4693;2:53",
+          "text": "Tauri · Windows installer"
+        },
+        {
+          "id": "I47:4695;2:53",
+          "text": "Microsoft · WebView2"
+        },
+        {
+          "id": "I47:4697;2:53",
+          "text": "Microsoft · ARM drivers"
+        },
+        {
+          "id": "I47:4700;2:53",
+          "text": "OpenAI · billing"
+        },
+        {
+          "id": "I47:4702;2:53",
+          "text": "JUCE · licence choices"
+        },
+        {
+          "id": "I47:4704;2:53",
+          "text": "Tracktion · licence"
+        }
+      ],
+      "links": [
+        {
+          "id": "47:4686",
+          "label": "Microsoft · low latency audio",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/low-latency-audio",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4688",
+          "label": "JUCE · Windows devices",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://docs.juce.com/master/juce__audio__devices_8h.html",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4690",
+          "label": "Tracktion · engine features",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://github.com/Tracktion/tracktion_engine/blob/develop/FEATURES.md",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4693",
+          "label": "Tauri · Windows installer",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://tauri.app/distribute/windows-installer/",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4695",
+          "label": "Microsoft · WebView2",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4697",
+          "label": "Microsoft · ARM drivers",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://learn.microsoft.com/en-us/windows/arm/faq",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4700",
+          "label": "OpenAI · billing",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4702",
+          "label": "JUCE · licence choices",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://juce.com/get-juce/",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4704",
+          "label": "Tracktion · licence",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://github.com/Tracktion/tracktion_engine",
+              "openInNewTab": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

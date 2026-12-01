@@ -1,0 +1,1312 @@
+{
+  "schema_version": 1,
+  "captured_on": "2026-12-01",
+  "figma_file_key": "t8UIOTrzvHgWjkA2OoYVNJ",
+  "provenance": "Verbatim documentation text nodes and outbound actions before deletion; source board IDs are intentionally retired, not live navigation targets.",
+  "boards": [
+    {
+      "id": "30:24825",
+      "name": "DOCS / Артефакты и карта сценариев",
+      "pageId": "26:4414",
+      "text": [
+        {
+          "id": "30:24826",
+          "text": "MAX / STUDIO · v0.2 DRAFT · 30.11.2026"
+        },
+        {
+          "id": "30:24827",
+          "text": "Артефакты и карта сценариев"
+        },
+        {
+          "id": "30:24828",
+          "text": "Новые экраны — предложение v0.2. Исходные семь экранов и аудит v0.1 сохранены. Наличие кадра и прототипной связи не означает реализацию аудиодвижка или работы с файлами."
+        },
+        {
+          "id": "I30:24830;2:55",
+          "text": "Карта переходов"
+        },
+        {
+          "id": "I30:24832;2:53",
+          "text": "Покрытие R01–R09"
+        },
+        {
+          "id": "I30:24834;2:53",
+          "text": "Контракты взаимодействий"
+        },
+        {
+          "id": "I30:24836;2:53",
+          "text": "Состояния и ошибки"
+        },
+        {
+          "id": "I30:24839;2:53",
+          "text": "Проект / обмен / экспорт"
+        },
+        {
+          "id": "I30:24841;2:53",
+          "text": "Клавиатура и компоненты"
+        },
+        {
+          "id": "I30:24843;2:53",
+          "text": "Ноутбук 1280 × 800"
+        },
+        {
+          "id": "I30:24845;2:53",
+          "text": "Начать сценарий"
+        },
+        {
+          "id": "30:24848",
+          "text": "Как проверять прототип"
+        },
+        {
+          "id": "30:24849",
+          "text": "Scenarios возвращает на старт. Клик по progress в процессе импорта, передачи Мие или экспорта показывает следующий снимок состояния. Клик по краю клипа, ноте или контролу показывает заранее нарисованный результат жеста; звук не воспроизводится."
+        },
+        {
+          "id": "30:24850",
+          "text": "Что изменено в модели"
+        },
+        {
+          "id": "30:24851",
+          "text": "Add track выбирает Audio или Instrument. Record начинает захват на подготовленной дорожке. Импорт — отдельное действие. Нижняя панель Editor / Mixer следует за выбранной дорожкой и клипом. Модальные окна закрываются с возвратом в исходный контекст; ошибки сохраняют уже сделанную работу."
+        },
+        {
+          "id": "30:24852",
+          "text": "Ограничение текущего прототипа"
+        },
+        {
+          "id": "30:24853",
+          "text": "Это набор связанных контрольных сценариев с фиксированными данными. Он показывает требуемые состояния и артефакты; произвольные комбинации дорожек, устройств, диапазонов и форматов должны работать динамически в реализации. Аудиопроцессинг, разрешения ОС/браузера, скачивание и сохранение здесь не выполняются."
+        }
+      ],
+      "links": [
+        {
+          "id": "30:24830",
+          "label": "Карта переходов",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "30:24854",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24832",
+          "label": "Покрытие R01–R09",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "30:24974",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24834",
+          "label": "Контракты взаимодействий",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "30:25035",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24836",
+          "label": "Состояния и ошибки",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "30:25068",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24839",
+          "label": "Проект / обмен / экспорт",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "30:25121",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24841",
+          "label": "Клавиатура и компоненты",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "30:25144",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24843",
+          "label": "Ноутбук 1280 × 800",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "30:25181",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24845",
+          "label": "Начать сценарий",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:4415",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "30:24854",
+      "name": "FLOW_MAP / Маршруты и точки возврата",
+      "pageId": "26:4414",
+      "text": [
+        {
+          "id": "30:24855",
+          "text": "MAX / STUDIO · v0.2 DRAFT · 30.11.2026"
+        },
+        {
+          "id": "30:24856",
+          "text": "Маршруты и точки возврата"
+        },
+        {
+          "id": "30:24858",
+          "text": "F01 · Запись"
+        },
+        {
+          "id": "I30:24860;2:55",
+          "text": "1. S_EMPTY"
+        },
+        {
+          "id": "I30:24862;2:53",
+          "text": "2. D_ADD"
+        },
+        {
+          "id": "I30:24864;2:53",
+          "text": "3. D_AUDIO"
+        },
+        {
+          "id": "I30:24866;2:55",
+          "text": "4. S_READY"
+        },
+        {
+          "id": "I30:24868;2:55",
+          "text": "5. S_COUNT"
+        },
+        {
+          "id": "I30:24870;2:55",
+          "text": "6. S_REC"
+        },
+        {
+          "id": "I30:24872;2:55",
+          "text": "7. S_TAKE"
+        },
+        {
+          "id": "30:24874",
+          "text": "Ветки: USB microphone / stereo interface; нет доступа, тишина, перегрузка, отключение."
+        },
+        {
+          "id": "30:24877",
+          "text": "F02 · Drums"
+        },
+        {
+          "id": "I30:24879;2:53",
+          "text": "1. D_INSTRUMENT"
+        },
+        {
+          "id": "I30:24881;2:53",
+          "text": "2. D_DRUM_SETUP"
+        },
+        {
+          "id": "I30:24883;2:55",
+          "text": "3. S_DRUM"
+        },
+        {
+          "id": "I30:24885;2:55",
+          "text": "4. S_DRUM_EDITED"
+        },
+        {
+          "id": "I30:24887;2:55",
+          "text": "5. S_DRUM_PLAY"
+        },
+        {
+          "id": "30:24889",
+          "text": "Выбор набора → шаги on/off → velocity / variation → loop preview; паттерн остаётся MIDI."
+        },
+        {
+          "id": "30:24892",
+          "text": "F03 · MIDI"
+        },
+        {
+          "id": "I30:24894;2:53",
+          "text": "1. D_BASS_SETUP"
+        },
+        {
+          "id": "I30:24896;2:53",
+          "text": "2. D_MIDI"
+        },
+        {
+          "id": "I30:24898;2:55",
+          "text": "3. S_BASS"
+        },
+        {
+          "id": "I30:24900;2:55",
+          "text": "4. S_MIDI_REC"
+        },
+        {
+          "id": "I30:24902;2:55",
+          "text": "5. S_BASS_EDITED"
+        },
+        {
+          "id": "30:24904",
+          "text": "Нет клавиатуры → рисовать ноты; импорт .mid; Keys; перемещение, длина, quantize."
+        },
+        {
+          "id": "30:24907",
+          "text": "F04 · Монтаж / Mixer"
+        },
+        {
+          "id": "I30:24909;2:55",
+          "text": "1. S_EDIT"
+        },
+        {
+          "id": "I30:24911;2:55",
+          "text": "2. S_TRIM"
+        },
+        {
+          "id": "I30:24913;2:55",
+          "text": "3. S_SPLIT"
+        },
+        {
+          "id": "I30:24915;2:55",
+          "text": "4. S_FADE"
+        },
+        {
+          "id": "I30:24917;2:55",
+          "text": "5. S_MIX"
+        },
+        {
+          "id": "I30:24919;2:55",
+          "text": "6. S_MIX_EDITED"
+        },
+        {
+          "id": "I30:24921;2:55",
+          "text": "7. S_FX"
+        },
+        {
+          "id": "30:24923",
+          "text": "Undo / Redo; панорама и уровни; bypass / A–B / reorder / remove; отдельные EQ, Compressor, Delay."
+        },
+        {
+          "id": "30:24926",
+          "text": "F05 · Проект"
+        },
+        {
+          "id": "I30:24928;2:53",
+          "text": "1. D_PROJECT"
+        },
+        {
+          "id": "I30:24930;2:53",
+          "text": "2. D_OPEN"
+        },
+        {
+          "id": "I30:24932;2:53",
+          "text": "3. D_UNSAVED"
+        },
+        {
+          "id": "I30:24934;2:53",
+          "text": "4. D_SAVE"
+        },
+        {
+          "id": "I30:24936;2:53",
+          "text": "5. D_RECOVER"
+        },
+        {
+          "id": "I30:24938;2:55",
+          "text": "6. S_RECOVERED"
+        },
+        {
+          "id": "I30:24940;2:55",
+          "text": "7. S_SAVED"
+        },
+        {
+          "id": "30:24942",
+          "text": "Импорт аудио → прогресс → новая дорожка. Ошибка не изменяет аранжировку."
+        },
+        {
+          "id": "30:24945",
+          "text": "F06 · Мия"
+        },
+        {
+          "id": "I30:24947;2:55",
+          "text": "1. S_MIA"
+        },
+        {
+          "id": "I30:24949;2:55",
+          "text": "2. S_MIA_UPLOAD"
+        },
+        {
+          "id": "I30:24951;2:55",
+          "text": "3. S_MIA_PROCESS"
+        },
+        {
+          "id": "I30:24953;2:55",
+          "text": "4. S_MIA_READY"
+        },
+        {
+          "id": "I30:24955;2:55",
+          "text": "5. S_MIA_APPLIED"
+        },
+        {
+          "id": "30:24957",
+          "text": "Диапазон и задание → запрос → A/B → новый дубль; отказ / отмена / ошибка / повтор. MIDI сначала render."
+        },
+        {
+          "id": "30:24960",
+          "text": "F07 · Экспорт"
+        },
+        {
+          "id": "I30:24962;2:53",
+          "text": "1. D_EXPORT"
+        },
+        {
+          "id": "I30:24964;2:53",
+          "text": "2. D_RANGE"
+        },
+        {
+          "id": "I30:24966;2:53",
+          "text": "3. D_EXPORTING"
+        },
+        {
+          "id": "I30:24968;2:53",
+          "text": "4. D_EXPORT_DONE"
+        },
+        {
+          "id": "I30:24970;2:53",
+          "text": "5. D_FILE_SAVED"
+        },
+        {
+          "id": "30:24972",
+          "text": "Отдельная ветка stems и loop; WAV 16/24; отмена / ошибка / retry. Проект сохраняется отдельно."
+        }
+      ],
+      "links": [
+        {
+          "id": "30:24860",
+          "label": "1. S_EMPTY",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:4463",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24862",
+          "label": "2. D_ADD",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:6068",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24864",
+          "label": "3. D_AUDIO",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:6086",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24866",
+          "label": "4. S_READY",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:4533",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24868",
+          "label": "5. S_COUNT",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:4670",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24870",
+          "label": "6. S_REC",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:4795",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24872",
+          "label": "7. S_TAKE",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:5028",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24879",
+          "label": "1. D_INSTRUMENT",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:17047",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24881",
+          "label": "2. D_DRUM_SETUP",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:17065",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24883",
+          "label": "3. S_DRUM",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:8746",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24885",
+          "label": "4. S_DRUM_EDITED",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:9431",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24887",
+          "label": "5. S_DRUM_PLAY",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:10116",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24894",
+          "label": "1. D_BASS_SETUP",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:17136",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24896",
+          "label": "2. D_MIDI",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:17181",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24898",
+          "label": "3. S_BASS",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:10801",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24900",
+          "label": "4. S_MIDI_REC",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:12041",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24902",
+          "label": "5. S_BASS_EDITED",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:11421",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24909",
+          "label": "1. S_EDIT",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:5831",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24911",
+          "label": "2. S_TRIM",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:6534",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24913",
+          "label": "3. S_SPLIT",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:7237",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24915",
+          "label": "4. S_FADE",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:8043",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24917",
+          "label": "5. S_MIX",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:13247",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24919",
+          "label": "6. S_MIX_EDITED",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:13917",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24921",
+          "label": "7. S_FX",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:14587",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24928",
+          "label": "1. D_PROJECT",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26040",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24930",
+          "label": "2. D_OPEN",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26061",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24932",
+          "label": "3. D_UNSAVED",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26092",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24934",
+          "label": "4. D_SAVE",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26106",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24936",
+          "label": "5. D_RECOVER",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26151",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24938",
+          "label": "6. S_RECOVERED",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:20396",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24940",
+          "label": "7. S_SAVED",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:20987",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24947",
+          "label": "1. S_MIA",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:15450",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24949",
+          "label": "2. S_MIA_UPLOAD",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:16042",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24951",
+          "label": "3. S_MIA_PROCESS",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:16629",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24953",
+          "label": "4. S_MIA_READY",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:17216",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24955",
+          "label": "5. S_MIA_APPLIED",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:18400",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        },
+        {
+          "id": "30:24962",
+          "label": "1. D_EXPORT",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26240",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24964",
+          "label": "2. D_RANGE",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26337",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24966",
+          "label": "3. D_EXPORTING",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26374",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24968",
+          "label": "4. D_EXPORT_DONE",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26415",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:24970",
+          "label": "5. D_FILE_SAVED",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26451",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "30:24974",
+      "name": "COVERAGE / Требование → новые экраны → проверка",
+      "pageId": "26:4414",
+      "text": [
+        {
+          "id": "30:24975",
+          "text": "MAX / STUDIO · v0.2 DRAFT · 30.11.2026"
+        },
+        {
+          "id": "30:24976",
+          "text": "Требование → новые экраны → проверка"
+        },
+        {
+          "id": "30:24977",
+          "text": "Визуальное покрытие расширено. Статус всех решений — Draft; реализация и приёмка не подтверждены."
+        },
+        {
+          "id": "I30:24978;21:4486",
+          "text": "R01 · Захват"
+        },
+        {
+          "id": "I30:24978;21:4487",
+          "text": "S_EMPTY → S_TAKE → S_SECOND_TAKE"
+        },
+        {
+          "id": "I30:24978;21:4488",
+          "text": "Устройства, active record, stop, новый дубль; вторая гитара поверх первой; mic / stereo варианты."
+        },
+        {
+          "id": "I30:24978;21:4489",
+          "text": "Проверить реальный захват, поддерживаемые форматы, задержку и сохранность partial take."
+        },
+        {
+          "id": "I30:24978;21:4490",
+          "text": "Draft"
+        },
+        {
+          "id": "I30:24984;21:4486",
+          "text": "R02 · Монтаж"
+        },
+        {
+          "id": "I30:24984;21:4487",
+          "text": "S_EDIT / S_TRIM / S_SPLIT / S_FADE"
+        },
+        {
+          "id": "I30:24984;21:4488",
+          "text": "Выбор клипа, два края trim, split, move, fade; до/после и Undo/Redo."
+        },
+        {
+          "id": "I30:24984;21:4489",
+          "text": "Проверить точность границ, snap/free move и сохранение edit history в коде."
+        },
+        {
+          "id": "I30:24984;21:4490",
+          "text": "Draft"
+        },
+        {
+          "id": "I30:24990;21:4486",
+          "text": "R03 · Барабаны"
+        },
+        {
+          "id": "I30:24990;21:4487",
+          "text": "D_DRUM_SETUP / S_DRUM / S_DRUM_EDITED"
+        },
+        {
+          "id": "I30:24990;21:4488",
+          "text": "Создание, kit, шаги, velocity / variation / preview, видимое изменение паттерна."
+        },
+        {
+          "id": "I30:24990;21:4489",
+          "text": "Проверить проигрывание сетки и синхронизацию MIDI с таймлайном."
+        },
+        {
+          "id": "I30:24990;21:4490",
+          "text": "Draft"
+        },
+        {
+          "id": "I30:24996;21:4486",
+          "text": "R04 · MIDI"
+        },
+        {
+          "id": "I30:24996;21:4487",
+          "text": "D_BASS_SETUP / D_MIDI / S_BASS / S_MIDI_REC"
+        },
+        {
+          "id": "I30:24996;21:4488",
+          "text": "Выбор звука/порта, отсутствие устройства, рисование/редактирование нот, запись, импорт MIDI, Keys."
+        },
+        {
+          "id": "I30:24996;21:4489",
+          "text": "Проверить MIDI permission, hot-plug, фактический синтез, quantize и note-off."
+        },
+        {
+          "id": "I30:24996;21:4490",
+          "text": "Draft"
+        },
+        {
+          "id": "I30:25002;21:4486",
+          "text": "R05 · Эффекты"
+        },
+        {
+          "id": "I30:25002;21:4487",
+          "text": "D_FX / S_FX / S_EQ / S_COMP / S_DELAY"
+        },
+        {
+          "id": "I30:25002;21:4488",
+          "text": "Выбор, параметры, bypass, A/B, порядок, remove и Undo; контекст Drums/Bass."
+        },
+        {
+          "id": "I30:25002;21:4489",
+          "text": "Проверить DSP, восстановление цепочки и неизменность исходного файла."
+        },
+        {
+          "id": "I30:25002;21:4490",
+          "text": "Draft"
+        },
+        {
+          "id": "I30:25008;21:4486",
+          "text": "R06 · Сведение"
+        },
+        {
+          "id": "I30:25008;21:4487",
+          "text": "S_MIX / S_MIX_EDITED"
+        },
+        {
+          "id": "I30:25008;21:4488",
+          "text": "Отдельная панель Mixer; уровни, pan, M/S, selected channel и master peak."
+        },
+        {
+          "id": "I30:25008;21:4489",
+          "text": "Проверить общий источник значений, headroom и синхронизацию со всеми контролами."
+        },
+        {
+          "id": "I30:25008;21:4490",
+          "text": "Draft"
+        },
+        {
+          "id": "I30:25014;21:4486",
+          "text": "R07 · Мия"
+        },
+        {
+          "id": "I30:25014;21:4487",
+          "text": "S_MIA_* / LOOP_* / VOICE_* / SYNTH_*"
+        },
+        {
+          "id": "I30:25014;21:4488",
+          "text": "Scope, инструкция, статусы, A/B, новый дубль/оригинал, отмена/error/retry, MIDI render."
+        },
+        {
+          "id": "I30:25014;21:4489",
+          "text": "Интеграция и канал обмена не реализованы. Проверить сохранение позиции/диапазона/версии."
+        },
+        {
+          "id": "I30:25014;21:4490",
+          "text": "Draft"
+        },
+        {
+          "id": "I30:25020;21:4486",
+          "text": "R08 · Проект / экспорт"
+        },
+        {
+          "id": "I30:25020;21:4487",
+          "text": "D_PROJECT / D_SAVE / D_RECOVER / D_EXPORT"
+        },
+        {
+          "id": "I30:25020;21:4488",
+          "text": "New/Open/Save as/unsaved/recovery; import; mix/stems/range/format/progress/success/error."
+        },
+        {
+          "id": "I30:25020;21:4489",
+          "text": "Проверить реальные файлы, atomic save, recovery, export render и download."
+        },
+        {
+          "id": "I30:25020;21:4490",
+          "text": "Draft"
+        },
+        {
+          "id": "I30:25026;21:4486",
+          "text": "R09 · UX-состояния"
+        },
+        {
+          "id": "I30:25026;21:4487",
+          "text": "STATES / UI_STATES / LAPTOP"
+        },
+        {
+          "id": "I30:25026;21:4488",
+          "text": "Пусто, готовность, loading, disabled, focus, ошибки/повтор; компактный экран и правила клавиатуры."
+        },
+        {
+          "id": "I30:25026;21:4489",
+          "text": "Нужны пользовательский проход, tab order, screen reader и проверка реального 1280×800."
+        },
+        {
+          "id": "I30:25026;21:4490",
+          "text": "Draft"
+        },
+        {
+          "id": "30:25033",
+          "text": "Критерий рабочего среза"
+        },
+        {
+          "id": "30:25034",
+          "text": "Две гитары под метроном → совместить клипы → drums + bass → сведение / обратимые FX → сохранить → открыть → экспортировать. Отдельно: одна дорожка Мие и новый дубль на той же позиции."
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "30:25035",
+      "name": "CONTRACTS / Контракты взаимодействий",
+      "pageId": "26:4414",
+      "text": [
+        {
+          "id": "30:25036",
+          "text": "MAX / STUDIO · v0.2 DRAFT · 30.11.2026"
+        },
+        {
+          "id": "30:25037",
+          "text": "Контракты взаимодействий"
+        },
+        {
+          "id": "30:25039",
+          "text": "C01 · Выбор контекста"
+        },
+        {
+          "id": "30:25040",
+          "text": "Клик по дорожке меняет selectedTrack; клик по клипу меняет selectedClip и нижний Editor. Таймлайн, курсор и loop не сбрасываются. Mixer и FX используют ту же дорожку."
+        },
+        {
+          "id": "30:25042",
+          "text": "C02 · Создание ≠ запись"
+        },
+        {
+          "id": "30:25043",
+          "text": "Add track создаёт Audio или Instrument. Create & arm подготавливает вход. Record захватывает данные только на подготовленную дорожку; если входа нет, открывается его настройка."
+        },
+        {
+          "id": "30:25045",
+          "text": "C03 · Диалоги и отмена"
+        },
+        {
+          "id": "30:25046",
+          "text": "Overlay сохраняет исходный экран. Cancel / Escape закрывает его; focus возвращается на вызвавший контрол. Back внутри мастера меняет только шаг настройки."
+        },
+        {
+          "id": "30:25048",
+          "text": "C04 · Запись и отключение"
+        },
+        {
+          "id": "30:25049",
+          "text": "Stop завершает текущий дубль. При отключении захват останавливается, partial take сохраняется, источник не меняется молча. Следующий Record ждёт доступный вход."
+        },
+        {
+          "id": "30:25051",
+          "text": "C05 · Audio / MIDI / Instrument"
+        },
+        {
+          "id": "30:25052",
+          "text": "Аудиоустройство получает звук; MIDI-порт получает ноты; виртуальный инструмент озвучивает ноты. Для аппаратного синтезатора USB Audio и MIDI зависят от модели и выбираются отдельно."
+        },
+        {
+          "id": "30:25054",
+          "text": "C06 · Монтаж и история"
+        },
+        {
+          "id": "30:25055",
+          "text": "Move/trim/split/fade хранят недеструктивные edits. Undo/Redo восстанавливает предыдущие значения без перезаписи source. Оба края trim доступны и клавиатурой."
+        },
+        {
+          "id": "30:25057",
+          "text": "C07 · Mixer и FX"
+        },
+        {
+          "id": "30:25058",
+          "text": "Уровень, pan, mute/solo едины в header/инспекторе/микшере. Перестановка цепочки, bypass и remove обратимы. Входной clipping не лечится playback fader."
+        },
+        {
+          "id": "30:25060",
+          "text": "C08 · Мия"
+        },
+        {
+          "id": "30:25061",
+          "text": "Запрос получает выбранный source take + диапазон + позицию + tempo + инструкцию + режим app FX. Возврат — новая версия, выровненная к тому же диапазону. Принятие не удаляет source."
+        },
+        {
+          "id": "30:25063",
+          "text": "C09 · Сохранение / восстановление"
+        },
+        {
+          "id": "30:25064",
+          "text": "Editable project хранит источники и state. Save failure оставляет сессию открытой. Recovery открывается отдельно и сохраняется новой копией до замены исходного проекта."
+        },
+        {
+          "id": "30:25066",
+          "text": "C10 · Экспорт"
+        },
+        {
+          "id": "30:25067",
+          "text": "Render создаёт listening files. Mix включает track/master processing по выбранному контракту; stems имеют общий start/range, app track FX включены, master processing исключён. Ошибка/отмена не показывает ложный успех."
+        }
+      ],
+      "links": []
+    }
+  ]
+}

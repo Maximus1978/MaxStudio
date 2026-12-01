@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "captured_on": "2026-12-01",
+  "boards": 24,
+  "text_nodes": 600,
+  "groups": [
+    {
+      "path": "docs/migration/source/research.json",
+      "boards": [
+        {
+          "id": "7:4414",
+          "name": "00 / Start here — scope & governance",
+          "text_nodes": 15
+        },
+        {
+          "id": "7:4442",
+          "name": "01 / n-Track research — evidence register",
+          "text_nodes": 33
+        },
+        {
+          "id": "7:4485",
+          "name": "02 / Requirements & interaction contract",
+          "text_nodes": 25
+        },
+        {
+          "id": "7:4523",
+          "name": "Screen label 1",
+          "text_nodes": 2
+        },
+        {
+          "id": "7:4526",
+          "name": "Screen label 2",
+          "text_nodes": 2
+        },
+        {
+          "id": "7:4529",
+          "name": "Screen label 3",
+          "text_nodes": 2
+        },
+        {
+          "id": "7:4532",
+          "name": "Screen label 4",
+          "text_nodes": 2
+        },
+        {
+          "id": "7:4535",
+          "name": "Screen label 5",
+          "text_nodes": 2
+        },
+        {
+          "id": "7:4538",
+          "name": "Screen label 6",
+          "text_nodes": 2
+        },
+        {
+          "id": "7:4541",
+          "name": "Screen label 7",
+          "text_nodes": 2
+        }
+      ]
+    },
+    {
+      "path": "docs/migration/source/audit_v01.json",
+      "boards": [
+        {
+          "id": "21:4415",
+          "name": "01 / Фактическая карта · v0.1 audit",
+          "text_nodes": 45
+        },
+        {
+          "id": "21:4443",
+          "name": "02 / Покрытие требований и пробелы",
+          "text_nodes": 58
+        },
+        {
+          "id": "21:4457",
+          "name": "03 / Предлагаемая архитектура · DRAFT",
+          "text_nodes": 33
+        }
+      ]
+    },
+    {
+      "path": "docs/migration/source/contracts_v02.json",
+      "boards": [
+        {
+          "id": "30:24825",
+          "name": "DOCS / Артефакты и карта сценариев",
+          "text_nodes": 17
+        },
+        {
+          "id": "30:24854",
+          "name": "FLOW_MAP / Маршруты и точки возврата",
+          "text_nodes": 57
+        },
+        {
+          "id": "30:24974",
+          "name": "COVERAGE / Требование → новые экраны → проверка",
+          "text_nodes": 50
+        },
+        {
+          "id": "30:25035",
+          "name": "CONTRACTS / Контракты взаимодействий",
+          "text_nodes": 22
+        }
+      ]
+    },
+    {
+      "path": "docs/migration/source/artifacts_v02.json",
+      "boards": [
+        {
+          "id": "30:25068",
+          "name": "STATES / Состояния ошибок и безопасного возврата",
+          "text_nodes": 28
+        },
+        {
+          "id": "30:25121",
+          "name": "DATA_ARTIFACTS / Артефакты проекта, обмена и экспорта",
+          "text_nodes": 16
+        },
+        {
+          "id": "30:25144",
+          "name": "UI_STATES / Контролы, фокус и клавиатура",
+          "text_nodes": 21
+        }
+      ]
+    },
+    {
+      "path": "docs/migration/source/critical.json",
+      "boards": [
+        {
+          "id": "47:4415",
+          "name": "01 / Критичные ошибки модели и контекста",
+          "text_nodes": 55
+        },
+        {
+          "id": "47:4515",
+          "name": "02 / Избыточность и консистентность",
+          "text_nodes": 54
+        }
+      ]
+    },
+    {
+      "path": "docs/migration/source/simplification_windows.json",
+      "boards": [
+        {
+          "id": "47:4614",
+          "name": "03 / Упрощённая модель интерфейса",
+          "text_nodes": 23
+        },
+        {
+          "id": "47:4648",
+          "name": "04 / Windows feasibility и план доказательства",
+          "text_nodes": 34
+        }
+      ]
+    }
+  ]
+}

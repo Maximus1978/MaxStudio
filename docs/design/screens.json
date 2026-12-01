@@ -1,0 +1,1309 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-01",
+  "figma_file_key": "t8UIOTrzvHgWjkA2OoYVNJ",
+  "baseline": "v0.2",
+  "baseline_status": "working baseline selected by user; not final UX or implementation approval",
+  "screens": [
+    {
+      "id": "26:4415",
+      "key": "INDEX",
+      "name": "INDEX / Missing scenarios · v0.2 DRAFT",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4415",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:4463",
+      "key": "S_EMPTY",
+      "name": "S_EMPTY / Empty project",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4463",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:4533",
+      "key": "S_READY",
+      "name": "S_READY / Audio track armed",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4533",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:4670",
+      "key": "S_COUNT",
+      "name": "S_COUNT / Count-in",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4670",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:4795",
+      "key": "S_REC",
+      "name": "S_REC / Recording live",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4795",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:5028",
+      "key": "S_TAKE",
+      "name": "S_TAKE / New take captured",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-5028",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:5374",
+      "key": "S_MIC_READY",
+      "name": "S_MIC_READY / USB microphone ready",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-5374",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:5506",
+      "key": "S_MIC_REC",
+      "name": "S_MIC_REC / Recording microphone",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-5506",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:5733",
+      "key": "S_MIC_TAKE",
+      "name": "S_MIC_TAKE / Voice take saved",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-5733",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6068",
+      "key": "D_ADD",
+      "name": "D_ADD / Add a track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 486,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6068",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6086",
+      "key": "D_AUDIO",
+      "name": "D_AUDIO / New audio track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 632,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6086",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6121",
+      "key": "D_AUDIO_MIC",
+      "name": "D_AUDIO_MIC / New audio track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 601,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6121",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6153",
+      "key": "D_DEVICES",
+      "name": "D_DEVICES / Select audio input",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 607,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6153",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6174",
+      "key": "D_AUDIO_INTERFACE",
+      "name": "D_AUDIO_INTERFACE / Hardware instrument audio",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 569,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6174",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6204",
+      "key": "S_SYNTH_READY",
+      "name": "S_SYNTH_READY / Hardware synth audio ready",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6204",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6333",
+      "key": "S_SYNTH_REC",
+      "name": "S_SYNTH_REC / Recording hardware synth",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6333",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6560",
+      "key": "S_SYNTH_TAKE",
+      "name": "S_SYNTH_TAKE / Hardware synth audio take",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6560",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6890",
+      "key": "D_AUDIOSET",
+      "name": "D_AUDIOSET / Audio settings",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 590,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6890",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6918",
+      "key": "D_OUTPUT",
+      "name": "D_OUTPUT / Select audio output",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 486,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6918",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6934",
+      "key": "D_PERMISSION",
+      "name": "D_PERMISSION / Audio access blocked",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 332,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6934",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6947",
+      "key": "D_SILENT",
+      "name": "D_SILENT / No input signal",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 351,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6947",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6967",
+      "key": "D_CLIP",
+      "name": "D_CLIP / Input is clipping",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 350,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6967",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "26:6985",
+      "key": "D_DISCONNECT",
+      "name": "D_DISCONNECT / Recording stopped — input disconnected",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 332,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6985",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:5831",
+      "key": "S_EDIT",
+      "name": "S_EDIT / Select an audio clip",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-5831",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:6534",
+      "key": "S_TRIM",
+      "name": "S_TRIM / Trim left and right edges",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-6534",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:7237",
+      "key": "S_SPLIT",
+      "name": "S_SPLIT / Split and move clip",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-7237",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:8043",
+      "key": "S_FADE",
+      "name": "S_FADE / Apply fade in",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-8043",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:8746",
+      "key": "S_DRUM",
+      "name": "S_DRUM / First drum pattern",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-8746",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:9431",
+      "key": "S_DRUM_EDITED",
+      "name": "S_DRUM_EDITED / Changed steps and kit",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-9431",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:10116",
+      "key": "S_DRUM_PLAY",
+      "name": "S_DRUM_PLAY / Loop preview of drums",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-10116",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:10801",
+      "key": "S_BASS",
+      "name": "S_BASS / Draw bass notes",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-10801",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:11421",
+      "key": "S_BASS_EDITED",
+      "name": "S_BASS_EDITED / Move length velocity quantize",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-11421",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:12041",
+      "key": "S_MIDI_REC",
+      "name": "S_MIDI_REC / Record keyboard MIDI",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-12041",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:12627",
+      "key": "S_KEYS",
+      "name": "S_KEYS / Keys virtual instrument",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-12627",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:13247",
+      "key": "S_MIX",
+      "name": "S_MIX / Mixer selected channel",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-13247",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:13917",
+      "key": "S_MIX_EDITED",
+      "name": "S_MIX_EDITED / Updated levels pan mute solo",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-13917",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:14587",
+      "key": "S_FX",
+      "name": "S_FX / Choose and edit an effect",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-14587",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:15202",
+      "key": "S_FX_BYPASS",
+      "name": "S_FX_BYPASS / Bypass and reorder effects",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-15202",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:15817",
+      "key": "S_FX_DRUMS",
+      "name": "S_FX_DRUMS / Drums effects stay on Drums",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-15817",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:16432",
+      "key": "S_FX_BASS",
+      "name": "S_FX_BASS / Bass effects stay on Bass",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-16432",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17047",
+      "key": "D_INSTRUMENT",
+      "name": "D_INSTRUMENT / Add an instrument",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 501,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17047",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17065",
+      "key": "D_DRUM_SETUP",
+      "name": "D_DRUM_SETUP / New drum track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 499,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17065",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17089",
+      "key": "D_KIT_SETUP",
+      "name": "D_KIT_SETUP / Choose a drum kit",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 398,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17089",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17102",
+      "key": "D_DRUM_ROCK",
+      "name": "D_DRUM_ROCK / New drum track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 411,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17102",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17123",
+      "key": "D_KITS",
+      "name": "D_KITS / Change drum kit",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 398,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17123",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17136",
+      "key": "D_BASS_SETUP",
+      "name": "D_BASS_SETUP / New MIDI instrument track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 499,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17136",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17160",
+      "key": "D_KEYS_SETUP",
+      "name": "D_KEYS_SETUP / New MIDI instrument track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 411,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17160",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17181",
+      "key": "D_MIDI",
+      "name": "D_MIDI / Select MIDI input",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 398,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17181",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17196",
+      "key": "D_MIDI_KEYS",
+      "name": "D_MIDI_KEYS / Select MIDI input for Keys",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 398,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17196",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17209",
+      "key": "D_KEYS_CONNECTED",
+      "name": "D_KEYS_CONNECTED / New MIDI instrument track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 411,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17209",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17230",
+      "key": "D_NO_MIDI",
+      "name": "D_NO_MIDI / No MIDI input connected",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 280,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17230",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17242",
+      "key": "D_IMPORT_MIDI",
+      "name": "D_IMPORT_MIDI / Import MIDI",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 411,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17242",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17263",
+      "key": "D_FX",
+      "name": "D_FX / Add an effect",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 604,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17263",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17282",
+      "key": "D_REMOVE_FX",
+      "name": "D_REMOVE_FX / Remove Reverb?",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 280,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17282",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17294",
+      "key": "D_TAKES",
+      "name": "D_TAKES / Choose a take",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 501,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17294",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "28:17310",
+      "key": "D_RENDER",
+      "name": "D_RENDER / Render MIDI audio for Mia",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 444,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17310",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:15450",
+      "key": "S_MIA",
+      "name": "S_MIA / Prepare selected audio and instruction",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-15450",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:16042",
+      "key": "S_MIA_UPLOAD",
+      "name": "S_MIA_UPLOAD / Upload audio",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-16042",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:16629",
+      "key": "S_MIA_PROCESS",
+      "name": "S_MIA_PROCESS / Processing audio",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-16629",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:17216",
+      "key": "S_MIA_READY",
+      "name": "S_MIA_READY / Processed result ready",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-17216",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:17808",
+      "key": "S_MIA_ORIGINAL",
+      "name": "S_MIA_ORIGINAL / Compare original playback",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-17808",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:18400",
+      "key": "S_MIA_APPLIED",
+      "name": "S_MIA_APPLIED / New take accepted and aligned",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-18400",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:18988",
+      "key": "S_IMPORTED",
+      "name": "S_IMPORTED / Audio file imported as a new track",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-18988",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:19696",
+      "key": "S_RENDERED",
+      "name": "S_RENDERED / MIDI retained and rendered audio added",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-19696",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:20396",
+      "key": "S_RECOVERED",
+      "name": "S_RECOVERED / Recovered project opened",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-20396",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:20987",
+      "key": "S_SAVED",
+      "name": "S_SAVED / Project copy saved",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-20987",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:21580",
+      "key": "S_EQ",
+      "name": "S_EQ / Parametric EQ controls",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-21580",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:22181",
+      "key": "S_COMP",
+      "name": "S_COMP / Compressor controls",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-22181",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:22782",
+      "key": "S_DELAY",
+      "name": "S_DELAY / Delay controls",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-22782",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:23383",
+      "key": "S_FX_REMOVED",
+      "name": "S_FX_REMOVED / Effect removed with Undo",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-23383",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:23984",
+      "key": "D_MIA_RANGE",
+      "name": "D_MIA_RANGE / Choose audio for Mia",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 544,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-23984",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:24005",
+      "key": "S_MIA_RANGE_SELECTED",
+      "name": "S_MIA_RANGE_SELECTED / Selected loop range for Mia",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-24005",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:24596",
+      "key": "D_MIA_ERROR",
+      "name": "D_MIA_ERROR / Could not process the audio",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 280,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-24596",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:24608",
+      "key": "D_MIA_CANCEL",
+      "name": "D_MIA_CANCEL / Cancel this request?",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 226,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-24608",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:24618",
+      "key": "D_MIA_RENDER_SCOPE",
+      "name": "D_MIA_RENDER_SCOPE / Rendered drums ready for Mia",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 426,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-24618",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:24638",
+      "key": "S_MIA_DRUMS",
+      "name": "S_MIA_DRUMS / Mia processing rendered drums",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-24638",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:25340",
+      "key": "S_MIA_DRUMS_DONE",
+      "name": "S_MIA_DRUMS_DONE / Returned drums audio take",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-25340",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26040",
+      "key": "D_PROJECT",
+      "name": "D_PROJECT / Project",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 604,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26040",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26061",
+      "key": "D_OPEN",
+      "name": "D_OPEN / Open a project",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 448,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26061",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26076",
+      "key": "D_OPEN_FILE",
+      "name": "D_OPEN_FILE / Open project file",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 353,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26076",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26092",
+      "key": "D_UNSAVED",
+      "name": "D_UNSAVED / Start a new project?",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 280,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26092",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26106",
+      "key": "D_SAVE",
+      "name": "D_SAVE / Save project as…",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 499,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26106",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26130",
+      "key": "D_SAVE_NEW",
+      "name": "D_SAVE_NEW / Save before starting a new project",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 411,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26130",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26151",
+      "key": "D_RECOVER",
+      "name": "D_RECOVER / Recovery available",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 401,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26151",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26166",
+      "key": "D_SAVE_RECOVERED",
+      "name": "D_SAVE_RECOVERED / Save recovered project",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 426,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26166",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26186",
+      "key": "D_IMPORT",
+      "name": "D_IMPORT / Import audio",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 499,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26186",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26210",
+      "key": "D_IMPORTING",
+      "name": "D_IMPORTING / Importing audio",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 278,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26210",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26224",
+      "key": "D_IMPORT_ERROR",
+      "name": "D_IMPORT_ERROR / Could not import this audio",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 353,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26224",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26240",
+      "key": "D_EXPORT",
+      "name": "D_EXPORT / Export your music",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 567,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26240",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26269",
+      "key": "D_STEMS",
+      "name": "D_STEMS / Export separate tracks",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 640,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26269",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26302",
+      "key": "D_FORMAT",
+      "name": "D_FORMAT / Export format",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 398,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26302",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26315",
+      "key": "D_EXPORT_16",
+      "name": "D_EXPORT_16 / Export your music",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 445,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26315",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26337",
+      "key": "D_RANGE",
+      "name": "D_RANGE / Choose export range",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 398,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26337",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26350",
+      "key": "D_EXPORT_LOOP",
+      "name": "D_EXPORT_LOOP / Export loop selection",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 499,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26350",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26374",
+      "key": "D_EXPORTING",
+      "name": "D_EXPORTING / Exporting your mix",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 278,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26374",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26388",
+      "key": "D_EXPORTING_LOOP",
+      "name": "D_EXPORTING_LOOP / Exporting your loop",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 244,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26388",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26401",
+      "key": "D_STEMS_EXPORTING",
+      "name": "D_STEMS_EXPORTING / Exporting separate tracks",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 278,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26401",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26415",
+      "key": "D_EXPORT_DONE",
+      "name": "D_EXPORT_DONE / Your mix is ready",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 280,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26415",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26427",
+      "key": "D_EXPORT_LOOP_DONE",
+      "name": "D_EXPORT_LOOP_DONE / Your loop is ready",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 280,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26427",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26439",
+      "key": "D_STEMS_DONE",
+      "name": "D_STEMS_DONE / Your stems are ready",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 280,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26439",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26451",
+      "key": "D_FILE_SAVED",
+      "name": "D_FILE_SAVED / Mix saved",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 226,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26451",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26459",
+      "key": "D_FILE_SAVED_LOOP",
+      "name": "D_FILE_SAVED_LOOP / Loop saved",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 226,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26459",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26467",
+      "key": "D_FILE_SAVED_STEMS",
+      "name": "D_FILE_SAVED_STEMS / Stems saved",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 226,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26467",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26475",
+      "key": "D_EXPORT_ERROR",
+      "name": "D_EXPORT_ERROR / Export did not finish",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 298,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26475",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "29:26487",
+      "key": "D_SAVE_ERROR",
+      "name": "D_SAVE_ERROR / Project could not be saved",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 280,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26487",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "30:25181",
+      "key": "LAPTOP",
+      "name": "LAPTOP / Compact workspace 1280 × 800",
+      "pageId": "26:4414",
+      "width": 1280,
+      "height": 800,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=30-25181",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "30:25734",
+      "key": "D_INSPECTOR",
+      "name": "D_INSPECTOR / Acoustic guitar",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 461,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=30-25734",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25390",
+      "key": "S_MIA_LOOP_UPLOAD",
+      "name": "S_MIA_LOOP_UPLOAD / Acoustic guitar · bars 3–4",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25390",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25453",
+      "key": "S_MIA_LOOP_PROCESS",
+      "name": "S_MIA_LOOP_PROCESS / Acoustic guitar · bars 3–4",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25453",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25516",
+      "key": "S_MIA_LOOP_READY",
+      "name": "S_MIA_LOOP_READY / Acoustic guitar · bars 3–4",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25516",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25580",
+      "key": "S_MIA_LOOP_ORIGINAL",
+      "name": "S_MIA_LOOP_ORIGINAL / Acoustic guitar · bars 3–4",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25580",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25644",
+      "key": "S_MIA_LOOP_APPLIED",
+      "name": "S_MIA_LOOP_APPLIED / Acoustic guitar · bars 3–4",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25644",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25706",
+      "key": "S_MIA_VOICE_PREP",
+      "name": "S_MIA_VOICE_PREP / Voice · 00:00–00:04.2",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25706",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25771",
+      "key": "S_MIA_VOICE_UPLOAD",
+      "name": "S_MIA_VOICE_UPLOAD / Voice · 00:00–00:04.2",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25771",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25834",
+      "key": "S_MIA_VOICE_PROCESS",
+      "name": "S_MIA_VOICE_PROCESS / Voice · 00:00–00:04.2",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25834",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25897",
+      "key": "S_MIA_VOICE_READY",
+      "name": "S_MIA_VOICE_READY / Voice · 00:00–00:04.2",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25897",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:25961",
+      "key": "S_MIA_VOICE_ORIGINAL",
+      "name": "S_MIA_VOICE_ORIGINAL / Voice · 00:00–00:04.2",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25961",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:26025",
+      "key": "S_MIA_VOICE_APPLIED",
+      "name": "S_MIA_VOICE_APPLIED / Voice · 00:00–00:04.2",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-26025",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:26087",
+      "key": "S_MIA_SYNTH_PREP",
+      "name": "S_MIA_SYNTH_PREP / Hardware synth · 00:00–00:05.8",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-26087",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:26152",
+      "key": "S_MIA_SYNTH_UPLOAD",
+      "name": "S_MIA_SYNTH_UPLOAD / Hardware synth · 00:00–00:05.8",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-26152",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:26215",
+      "key": "S_MIA_SYNTH_PROCESS",
+      "name": "S_MIA_SYNTH_PROCESS / Hardware synth · 00:00–00:05.8",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-26215",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:26278",
+      "key": "S_MIA_SYNTH_READY",
+      "name": "S_MIA_SYNTH_READY / Hardware synth · 00:00–00:05.8",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-26278",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:26342",
+      "key": "S_MIA_SYNTH_ORIGINAL",
+      "name": "S_MIA_SYNTH_ORIGINAL / Hardware synth · 00:00–00:05.8",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-26342",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "35:26406",
+      "key": "S_MIA_SYNTH_APPLIED",
+      "name": "S_MIA_SYNTH_APPLIED / Hardware synth · 00:00–00:05.8",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-26406",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "36:29920",
+      "key": "D_SECOND_ADD",
+      "name": "D_SECOND_ADD / Add another track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 398,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=36-29920",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "36:29933",
+      "key": "D_SECOND_AUDIO",
+      "name": "D_SECOND_AUDIO / New audio track",
+      "pageId": "26:4414",
+      "width": 608,
+      "height": 444,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=36-29933",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "36:29562",
+      "key": "S_SECOND_READY",
+      "name": "S_SECOND_READY / Second guitar · READY",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=36-29562",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "36:29653",
+      "key": "S_SECOND_COUNT",
+      "name": "S_SECOND_COUNT / Second guitar · COUNT",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=36-29653",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "36:29736",
+      "key": "S_SECOND_REC",
+      "name": "S_SECOND_REC / Second guitar · REC",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=36-29736",
+      "status": "working-baseline; UX review open"
+    },
+    {
+      "id": "36:29825",
+      "key": "S_SECOND_TAKE",
+      "name": "S_SECOND_TAKE / Second guitar · TAKE",
+      "pageId": "26:4414",
+      "width": 1440,
+      "height": 900,
+      "figma_url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=36-29825",
+      "status": "working-baseline; UX review open"
+    }
+  ]
+}

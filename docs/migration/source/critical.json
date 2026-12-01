@@ -1,0 +1,737 @@
+{
+  "schema_version": 1,
+  "captured_on": "2026-12-01",
+  "figma_file_key": "t8UIOTrzvHgWjkA2OoYVNJ",
+  "provenance": "Verbatim documentation text nodes and outbound actions before deletion; source board IDs are intentionally retired, not live navigation targets.",
+  "boards": [
+    {
+      "id": "47:4415",
+      "name": "01 / Критичные ошибки модели и контекста",
+      "pageId": "47:4414",
+      "text": [
+        {
+          "id": "47:4416",
+          "text": "MAX / STUDIO · CRITICAL REVIEW · 30.11.2026"
+        },
+        {
+          "id": "47:4417",
+          "text": "Критика v0.2: поведение ещё не согласовано"
+        },
+        {
+          "id": "47:4418",
+          "text": "Изучены структура 137 кадров, тексты и связи 51 ключевого экрана и выборочные визуальные состояния. Это эвристический аудит макета; код, аудио и пользовательские тесты не проверялись."
+        },
+        {
+          "id": "47:4420",
+          "text": "Вывод"
+        },
+        {
+          "id": "47:4421",
+          "text": "Покрытие экранов расширено быстрее, чем сформирована единая модель поведения. Нарисованные состояния полезны, но часть переходов подменяет объект или сбрасывает независимые настройки. Перед реализацией исправить P0."
+        },
+        {
+          "id": "47:4423",
+          "text": "Как читать приоритеты"
+        },
+        {
+          "id": "47:4424",
+          "text": "P0 — разрыв сценария/спецификации; P1 — смысл, доверие, лишние шаги; P2 — эффективность и доступность. Отсутствие воспроизведения в Figma само по себе не UX-дефект; показ другого объекта после команды — дефект прототипа и слабое место спецификации."
+        },
+        {
+          "id": "I47:4427;21:4482",
+          "text": "UX01 · P0 · модель данных"
+        },
+        {
+          "id": "I47:4427;21:4483",
+          "text": "Пустой проект допускает действия над несуществующим аудио"
+        },
+        {
+          "id": "I47:4427;21:4484",
+          "text": "S_EMPTY\n\nФакт: Record ведёт в S_COUNT; Trim, Split, Undo, Mia и Export доступны без дорожки или клипа. Переходы показывают готовый чужой проект.\n\nРешение: Проверять предусловия команд. Record при отсутствии дорожки открывает короткое создание Audio. Монтаж/Mia/export недоступны до появления подходящих данных."
+        },
+        {
+          "id": "I47:4431;2:53",
+          "text": "Открыть S_EMPTY"
+        },
+        {
+          "id": "I47:4434;21:4482",
+          "text": "UX02 · P0 · контекст записи"
+        },
+        {
+          "id": "I47:4434;21:4483",
+          "text": "Один Record / Stop даёт разные результаты"
+        },
+        {
+          "id": "I47:4434;21:4484",
+          "text": "S_BASS · S_MIDI_REC · S_REC\n\nФакт: Верхний Record на басе → гитарный count-in. В MIDI-записи верхний Stop → аудиодубль, нижний Stop → MIDI-ноты. Recording… в аудиозаписи возвращает к count-in.\n\nРешение: Один контрол транспорта, одна команда на все входы. Idle → counting → recording → stop; тип результата определяется armed track."
+        },
+        {
+          "id": "I47:4438;2:53",
+          "text": "Открыть S_BASS"
+        },
+        {
+          "id": "I47:4442;21:4482",
+          "text": "UX03 · P0 · объект редактирования"
+        },
+        {
+          "id": "I47:4442;21:4483",
+          "text": "Изменение нот Keys превращает их в Bass"
+        },
+        {
+          "id": "I47:4442;21:4484",
+          "text": "S_KEYS → S_BASS_EDITED\n\nФакт: Quantize, Draw note, изменение нот, импорт и запись MIDI ведут к басовым кадрам. Выбор Electric piano не сохраняется по этому маршруту.\n\nРешение: Редактор piano roll параметризуется trackId/clipId/instrumentId. Команды меняют ноты выбранного клипа и не выбирают другой инструмент."
+        },
+        {
+          "id": "I47:4446;2:53",
+          "text": "Открыть S_KEYS"
+        },
+        {
+          "id": "I47:4449;21:4482",
+          "text": "UX04 · P0 · выбранный объект"
+        },
+        {
+          "id": "I47:4449;21:4483",
+          "text": "Trim/Mixer/FX/версии переключают источник"
+        },
+        {
+          "id": "I47:4449;21:4484",
+          "text": "S_MIC_TAKE · S_SECOND_TAKE · S_FX_DRUMS\n\nФакт: Trim clip у Voice ведёт к Acoustic; общие Mixer/FX/Take dialogs показывают данные другого примера. Bypass на Drums открывает Acoustic guitar.\n\nРешение: Сохранить проект, дорожку, клип, курсор и диапазон во всех панелях. В компонентах показывать данные текущего объекта; разные демонстрационные песни не подменяют друг друга."
+        },
+        {
+          "id": "I47:4453;2:53",
+          "text": "Открыть S_MIC_TAKE"
+        },
+        {
+          "id": "I47:4457;21:4482",
+          "text": "UX05 · P0 · сохранение выбора"
+        },
+        {
+          "id": "I47:4457;21:4483",
+          "text": "Настройки экспорта теряют независимые параметры"
+        },
+        {
+          "id": "I47:4457;21:4484",
+          "text": "D_EXPORT_16 → D_RANGE → D_EXPORT\n\nФакт: После WAV 16 bit выбор Entire song возвращает WAV 24 bit. После переключения range/type отдельные макеты восстанавливают значения по умолчанию.\n\nРешение: Один ExportSettings: type, trackIds, range, format, bitDepth, sampleRate, destination. Смена одного поля сохраняет остальные, кроме явно несовместимых сочетаний."
+        },
+        {
+          "id": "I47:4461;2:53",
+          "text": "Открыть D_EXPORT_16"
+        },
+        {
+          "id": "I47:4464;21:4482",
+          "text": "UX06 · P0 · предсказуемость"
+        },
+        {
+          "id": "I47:4464;21:4483",
+          "text": "Bypass, A/B и reorder слиты в одно изменение"
+        },
+        {
+          "id": "I47:4464;21:4484",
+          "text": "S_FX · S_FX_DRUMS → S_FX_BYPASS\n\nФакт: Bypass и A/B ведут к кадру, где одновременно выключен Reverb и переставлена цепочка. Это разные операции с разным слышимым результатом.\n\nРешение: Bypass меняет enabled. A/B сравнивает два набора параметров. Drag меняет порядок. У каждой операции собственный шаг Undo."
+        },
+        {
+          "id": "I47:4468;2:53",
+          "text": "Открыть S_FX"
+        },
+        {
+          "id": "I47:4472;21:4482",
+          "text": "UX07 · P0 · временная модель"
+        },
+        {
+          "id": "I47:4472;21:4483",
+          "text": "Импорт в такт 5 нарисован у начала аранжировки"
+        },
+        {
+          "id": "I47:4472;21:4484",
+          "text": "D_IMPORT → S_IMPORTED\n\nФакт: Форма и подтверждение говорят start 005:01; пятый клип визуально начинается там же, где первая гитара — у такта 1.\n\nРешение: Единое преобразование time ↔ pixels для всех дорожек и ruler. После импорта выделить клип и прокрутить к нему; показать фактический диапазон."
+        },
+        {
+          "id": "I47:4476;2:53",
+          "text": "Открыть D_IMPORT"
+        },
+        {
+          "id": "I47:4479;21:4482",
+          "text": "UX08 · P0 · выбор порта"
+        },
+        {
+          "id": "I47:4479;21:4483",
+          "text": "Разные варианты выбора показывают один результат"
+        },
+        {
+          "id": "I47:4479;21:4484",
+          "text": "D_MIDI · D_OUTPUT · D_KITS\n\nФакт: USB keyboard и None возвращают одну форму с USB keyboard. Два output выбора возвращают одинаковое значение. Kit selection также меняет рисунок паттерна.\n\nРешение: Порт, аудиовыход, kit и pattern — независимые значения. Дать selected marker и обновлять только выбранный параметр."
+        },
+        {
+          "id": "I47:4483;2:53",
+          "text": "Открыть D_MIDI"
+        },
+        {
+          "id": "I47:4487;21:4482",
+          "text": "UX09 · P1 · типы источников"
+        },
+        {
+          "id": "I47:4487;21:4483",
+          "text": "Стереосинтезатор подписан Mono"
+        },
+        {
+          "id": "I47:4487;21:4484",
+          "text": "D_AUDIO_INTERFACE → S_SYNTH_READY\n\nФакт: Вход Inputs 1–2 stereo одновременно сопровождается кнопкой Mono. В MIDI-панелях Mono выглядит как настройка того же типа, хотя MIDI-канал и аудиоканалы различаются.\n\nРешение: Развести capture channels, MIDI channel и instrument output. Показывать только применимые свойства и реальные возможности устройства."
+        },
+        {
+          "id": "I47:4491;2:53",
+          "text": "Открыть D_AUDIO_INTERFACE"
+        },
+        {
+          "id": "I47:4494;21:4482",
+          "text": "UX10 · P1 · ложный статус"
+        },
+        {
+          "id": "I47:4494;21:4483",
+          "text": "38% у записи без известной длительности"
+        },
+        {
+          "id": "I47:4494;21:4484",
+          "text": "S_REC · D_AUDIO\n\nФакт: Запись не имеет заданного конца, но показан progress 38%. Уровень −12 dB дополнен 62% без понятной шкалы.\n\nРешение: Для записи: elapsed time, REC, растущая waveform и input meter dBFS с peak hold. Процент — только у измеримой конечной задачи; неопределённая обработка показывает стадию."
+        },
+        {
+          "id": "I47:4498;2:53",
+          "text": "Открыть S_REC"
+        },
+        {
+          "id": "I47:4502;21:4482",
+          "text": "UX11 · P1 · вход vs создание"
+        },
+        {
+          "id": "I47:4502;21:4483",
+          "text": "Проверка существующего входа создаёт новую дорожку"
+        },
+        {
+          "id": "I47:4502;21:4484",
+          "text": "S_READY → Check input / Input / Monitor off → D_AUDIO\n\nФакт: Изменение входа или мониторинга открывает New audio track с Create & arm. Общие Audio settings тоже используют selector, возвращающий к созданию.\n\nРешение: Один переиспользуемый selector с явным назначением. Audio settings меняет engine; Track input меняет текущую дорожку; Add track только создаёт новую."
+        },
+        {
+          "id": "I47:4506;2:53",
+          "text": "Открыть S_READY"
+        },
+        {
+          "id": "I47:4509;21:4482",
+          "text": "UX12 · P1 · неизвестное состояние"
+        },
+        {
+          "id": "I47:4509;21:4483",
+          "text": "До записи уже существуют Original recording и обработка"
+        },
+        {
+          "id": "I47:4509;21:4484",
+          "text": "S_READY · S_SYNTH_READY · S_BASS\n\nФакт: При пустом аудиоклипе доступны Original recording, Takes и Send to Mia. В MIDI-инспектор скопированы обещания об аудиоисточнике и шумоподавление.\n\nРешение: Показывать takes/versions только при наличии данных. Разные схемы инспектора Audio/MIDI. Новая дорожка по умолчанию без скрытой обработки."
+        },
+        {
+          "id": "I47:4513;2:53",
+          "text": "Открыть S_READY"
+        }
+      ],
+      "links": [
+        {
+          "id": "47:4431",
+          "label": "Открыть S_EMPTY",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4463",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4438",
+          "label": "Открыть S_BASS",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-12041",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4446",
+          "label": "Открыть S_KEYS",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-12627",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4453",
+          "label": "Открыть S_MIC_TAKE",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-5733",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4461",
+          "label": "Открыть D_EXPORT_16",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26315",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4468",
+          "label": "Открыть S_FX",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-15202",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4476",
+          "label": "Открыть D_IMPORT",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-18988",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4483",
+          "label": "Открыть D_MIDI",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17181",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4491",
+          "label": "Открыть D_AUDIO_INTERFACE",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6204",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4498",
+          "label": "Открыть S_REC",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4795",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4506",
+          "label": "Открыть S_READY",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4533",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4513",
+          "label": "Открыть S_READY",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4533",
+              "openInNewTab": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "47:4515",
+      "name": "02 / Избыточность и консистентность",
+      "pageId": "47:4414",
+      "text": [
+        {
+          "id": "47:4516",
+          "text": "MAX / STUDIO · CRITICAL REVIEW · 30.11.2026"
+        },
+        {
+          "id": "47:4517",
+          "text": "Где интерфейс можно сделать проще"
+        },
+        {
+          "id": "47:4518",
+          "text": "Нормальные варианты состояния не обязательно становятся отдельными страницами приложения. Проблема не в числе Figma-кадров, а в копировании поведения и независимых значений."
+        },
+        {
+          "id": "I47:4521;21:4482",
+          "text": "UX13 · P1 · лишний уровень"
+        },
+        {
+          "id": "I47:4521;21:4483",
+          "text": "Создание второго трека оформлено другим мастером"
+        },
+        {
+          "id": "I47:4521;21:4484",
+          "text": "D_ADD / D_AUDIO ↔ D_SECOND_ADD / D_SECOND_AUDIO\n\nФакт: Первый и второй аудиотрек создаются разными формами с разными полями и объяснениями, хотя операция одна.\n\nРешение: Один Add track. Имя, вход и мониторинг предлагаются из контекста; число существующих дорожек не меняет процедуру."
+        },
+        {
+          "id": "I47:4525;2:53",
+          "text": "Открыть D_ADD"
+        },
+        {
+          "id": "I47:4528;21:4482",
+          "text": "UX14 · P1 · трение"
+        },
+        {
+          "id": "I47:4528;21:4483",
+          "text": "Экспорт требует отдельного сохранения после готовности"
+        },
+        {
+          "id": "I47:4528;21:4484",
+          "text": "D_EXPORT → D_EXPORTING → D_EXPORT_DONE → D_FILE_SAVED\n\nФакт: Для настольного приложения смешаны Export, Save WAV и download. После рендера пользователь проходит ещё два подтверждения.\n\nРешение: Выбрать путь через Windows Save As до рендера. Один фоновый job. После успеха — неблокирующее уведомление «Показать в папке»; только ошибка требует решения."
+        },
+        {
+          "id": "I47:4532;2:53",
+          "text": "Открыть D_EXPORT"
+        },
+        {
+          "id": "I47:4536;21:4482",
+          "text": "UX15 · P1 · лишние подтверждения"
+        },
+        {
+          "id": "I47:4536;21:4483",
+          "text": "Remove FX и Cancel Mia требуют подтверждений без ясной необходимости"
+        },
+        {
+          "id": "I47:4536;21:4484",
+          "text": "D_REMOVE_FX · D_MIA_CANCEL\n\nФакт: Удаление обратимого эффекта подтверждается отдельным диалогом. Отмена запроса тоже подтверждается, хотя исходник сохраняется.\n\nРешение: Удалять FX сразу с Undo. Отменять запрос явной кнопкой; предупреждать только о реальном необратимом последствии или подтверждённой стоимости."
+        },
+        {
+          "id": "I47:4540;2:53",
+          "text": "Открыть D_REMOVE_FX"
+        },
+        {
+          "id": "I47:4543;21:4482",
+          "text": "UX16 · P1 · фоновые задачи"
+        },
+        {
+          "id": "I47:4543;21:4483",
+          "text": "Принять или отвергнуть drums показывает один исход"
+        },
+        {
+          "id": "I47:4543;21:4484",
+          "text": "S_MIA_DRUMS_DONE → S_RENDERED\n\nФакт: Use new drum take и Keep rendered original ведут к одному состоянию. Текст обещает сравнение без отдельных применённых и отклонённых результатов.\n\nРешение: Различать returnedVersion, activeVersion и sourceVersion. Acceptance меняет только activeVersion; reject сохраняет исходную. Закрытие панели не равно отмене job."
+        },
+        {
+          "id": "I47:4547;2:53",
+          "text": "Открыть S_MIA_DRUMS_DONE"
+        },
+        {
+          "id": "I47:4551;21:4482",
+          "text": "UX17 · P1 · лишняя ручная работа"
+        },
+        {
+          "id": "I47:4551;21:4483",
+          "text": "MIDI нужно вручную рендерить и создавать ещё одну дорожку ради Мии"
+        },
+        {
+          "id": "I47:4551;21:4484",
+          "text": "D_RENDER → S_RENDERED → D_MIA_RENDER_SCOPE\n\nФакт: Пользователь выполняет технический промежуточный шаг и получает дополнительную аудиодорожку, даже если нужна лишь обработанная версия.\n\nРешение: Автоматически подготовить временный audio render перед отправкой. MIDI сохранить. Создание постоянного bounce-track оставить отдельной расширенной командой."
+        },
+        {
+          "id": "I47:4555;2:53",
+          "text": "Открыть D_RENDER"
+        },
+        {
+          "id": "I47:4558;21:4482",
+          "text": "UX18 · P1 · статус сохранения"
+        },
+        {
+          "id": "I47:4558;21:4483",
+          "text": "Autosave, Saved locally и Save project as не образуют ясную модель"
+        },
+        {
+          "id": "I47:4558;21:4484",
+          "text": "S_EMPTY · D_PROJECT · D_UNSAVED · D_SAVE\n\nФакт: Пустой проект имеет Autosave on и Not saved yet; New всегда открывает unsaved prompt; Save и Save as смешаны. Project name и File name дублируют ввод.\n\nРешение: Различать сохранённый черновик, именованный проект, изменения и ошибку сохранения. Native Save/Save As; один обязательный ввод имени; prompt только при риске потери работы."
+        },
+        {
+          "id": "I47:4562;2:53",
+          "text": "Открыть S_EMPTY"
+        },
+        {
+          "id": "I47:4566;21:4482",
+          "text": "UX19 · P1 · перегрузка и дублирование"
+        },
+        {
+          "id": "I47:4566;21:4483",
+          "text": "Несколько Record/Stop/Undo/Mia/FX без общей семантики"
+        },
+        {
+          "id": "I47:4566;21:4484",
+          "text": "Studio toolbar · нижний Editor · Inspector · Mia\n\nФакт: Дублирование иногда полезно, но сейчас действия имеют разные названия, назначение и точки возврата. После выбора клипа инсайды доступны в трёх местах.\n\nРешение: Один command registry и единое условие enabled. Оставлять дубли только как удобные входы в одну команду. Подписывать область действия: клип/выделение/дорожка."
+        },
+        {
+          "id": "I47:4570;2:53",
+          "text": "Открыть Studio"
+        },
+        {
+          "id": "I47:4573;21:4482",
+          "text": "UX20 · P1 · опасные команды во время записи"
+        },
+        {
+          "id": "I47:4573;21:4483",
+          "text": "Count-in и Recording сохраняют действия, меняющие контекст"
+        },
+        {
+          "id": "I47:4573;21:4484",
+          "text": "S_COUNT · S_REC · S_MIDI_REC\n\nФакт: Во время захвата доступны Project/New, замена input, montage, Undo и отправка отсутствующего завершённого take.\n\nРешение: Явная матрица доступности по состоянию. Сохранять безопасные monitoring/mix/view команды; менять engine, проект или записываемый source только через контролируемую остановку."
+        },
+        {
+          "id": "I47:4577;2:53",
+          "text": "Открыть S_COUNT"
+        },
+        {
+          "id": "I47:4581;21:4482",
+          "text": "UX21 · P2 · affordance"
+        },
+        {
+          "id": "I47:4581;21:4483",
+          "text": "Readonly, dropdown и ввод выглядят одинаково"
+        },
+        {
+          "id": "I47:4581;21:4484",
+          "text": "D_AUDIOSET · D_AUDIO · D_EXPORT\n\nФакт: Формат, имя, выбранный device и range оформлены одинаковыми прямоугольными полями. Не видно, что раскрывается, что редактируется и что только читается.\n\nРешение: Разные состояния Field / Select / Readonly. Chevron у раскрытия, focus/caret у ввода, units и disabled reason; применять одинаково во всех формах."
+        },
+        {
+          "id": "I47:4585;2:53",
+          "text": "Открыть D_AUDIOSET"
+        },
+        {
+          "id": "I47:4588;21:4482",
+          "text": "UX22 · P2 · плотность информации"
+        },
+        {
+          "id": "I47:4588;21:4483",
+          "text": "Объяснения занимают рабочую область вместо предметных контролов"
+        },
+        {
+          "id": "I47:4588;21:4484",
+          "text": "S_TRIM · S_IMPORTED · Inspector\n\nФакт: Повторяются source preserved, selected track stays in focus и autosave. Audio editor отводит большой блок под вторую waveform; на импорте остаётся tutorial-подтверждение.\n\nРешение: Одна краткая индикация source/version. Подсказки — по запросу/первому использованию. Прямой trim/fade на таймлайне, детальный Editor по необходимости; выделение импортированного клипа вместо отдельного экрана успеха."
+        },
+        {
+          "id": "I47:4592;2:53",
+          "text": "Открыть S_TRIM"
+        },
+        {
+          "id": "I47:4596;21:4482",
+          "text": "UX23 · P2 · обратимость/ошибки"
+        },
+        {
+          "id": "I47:4596;21:4483",
+          "text": "Обычные условия оформлены как отдельные ошибки"
+        },
+        {
+          "id": "I47:4596;21:4484",
+          "text": "D_NO_MIDI · D_CLIP · S_COUNT\n\nФакт: Отсутствие MIDI не мешает рисованию, clipping не требует модального прерывания, а count-in занимает целую рабочую панель.\n\nРешение: None MIDI — нормальная настройка. Clipping — inline warning с peak hold и инструкцией про input gain. Count-in — заметная индикация транспорта, без отдельной страницы."
+        },
+        {
+          "id": "I47:4600;2:53",
+          "text": "Открыть D_NO_MIDI"
+        },
+        {
+          "id": "I47:4603;21:4482",
+          "text": "UX24 · P2 · масштабирование и доступность"
+        },
+        {
+          "id": "I47:4603;21:4483",
+          "text": "Один 1280×800 кадр не доказывает работу на ноутбуках"
+        },
+        {
+          "id": "I47:4603;21:4484",
+          "text": "LAPTOP · UI_STATES · все экраны\n\nФакт: Много текста 11–13px и компактных M/S/R. При 150% scaling у 1920×1080 логически остаётся 1280×720 до вычета панели задач/рамки. Numeric trim/focus/live status не продемонстрированы в основном сценарии.\n\nРешение: Проверять реальные client sizes, 100/125/150/200%, keyboard-only и UI Automation. Увеличить основные labels, hit areas и resizable panels. Измеренный muted/panel contrast ≈7.28:1 — оснований объявлять всю тему неконтрастной нет."
+        },
+        {
+          "id": "I47:4607;2:53",
+          "text": "Открыть LAPTOP"
+        },
+        {
+          "id": "47:4610",
+          "text": "Применённая рамка оценки"
+        },
+        {
+          "id": "47:4611",
+          "text": "NN/g: видимость состояния, соответствие предметной области, контроль пользователя, консистентность, предотвращение ошибок, минимализм и восстановление. Нижеописанные оценки — выводы по этому макету, а не результаты usability testing."
+        },
+        {
+          "id": "I47:4612;2:53",
+          "text": "NN/g · usability heuristics"
+        }
+      ],
+      "links": [
+        {
+          "id": "47:4525",
+          "label": "Открыть D_ADD",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=36-29920",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4532",
+          "label": "Открыть D_EXPORT",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26415",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4540",
+          "label": "Открыть D_REMOVE_FX",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17282",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4547",
+          "label": "Открыть S_MIA_DRUMS_DONE",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-25340",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4555",
+          "label": "Открыть D_RENDER",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17310",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4562",
+          "label": "Открыть S_EMPTY",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26106",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4570",
+          "label": "Открыть Studio",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-6534",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4577",
+          "label": "Открыть S_COUNT",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4795",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4585",
+          "label": "Открыть D_AUDIOSET",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6890",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4592",
+          "label": "Открыть S_TRIM",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-6534",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4600",
+          "label": "Открыть D_NO_MIDI",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17230",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4607",
+          "label": "Открыть LAPTOP",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=30-25181",
+              "openInNewTab": true
+            }
+          ]
+        },
+        {
+          "id": "47:4612",
+          "label": "NN/g · usability heuristics",
+          "actions": [
+            {
+              "type": "URL",
+              "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+              "openInNewTab": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

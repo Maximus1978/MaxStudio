@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "captured_on": "2026-12-01",
+  "figma_file_key": "t8UIOTrzvHgWjkA2OoYVNJ",
+  "provenance": "Verbatim documentation text nodes and outbound actions before deletion; source board IDs are intentionally retired, not live navigation targets.",
+  "boards": [
+    {
+      "id": "30:25068",
+      "name": "STATES / Состояния ошибок и безопасного возврата",
+      "pageId": "26:4414",
+      "text": [
+        {
+          "id": "30:25069",
+          "text": "MAX / STUDIO · v0.2 DRAFT · 30.11.2026"
+        },
+        {
+          "id": "30:25070",
+          "text": "Состояния ошибок и безопасного возврата"
+        },
+        {
+          "id": "30:25071",
+          "text": "Ссылки открывают реальные макеты диалогов. Эти состояния не оформляются как отдельные кнопки в рабочем интерфейсе."
+        },
+        {
+          "id": "I30:25073;2:53",
+          "text": "Audio access blocked"
+        },
+        {
+          "id": "30:25075",
+          "text": "Разрешение недоступно → инструкция → retry; проект сохраняется."
+        },
+        {
+          "id": "I30:25077;2:53",
+          "text": "No input signal"
+        },
+        {
+          "id": "30:25079",
+          "text": "Устройство есть, сигнала нет → проверить кабель / канал → новый input check."
+        },
+        {
+          "id": "I30:25081;2:53",
+          "text": "Input clipping"
+        },
+        {
+          "id": "30:25083",
+          "text": "Показать перегрузку и источник gain; не обещать восстановление clipped audio."
+        },
+        {
+          "id": "I30:25085;2:53",
+          "text": "Device disconnected"
+        },
+        {
+          "id": "30:25087",
+          "text": "Остановить capture → partial take → reconnect / другой вход."
+        },
+        {
+          "id": "I30:25089;2:53",
+          "text": "No MIDI input"
+        },
+        {
+          "id": "30:25091",
+          "text": "Не блокировать рисование нот. Подключить / обновить список."
+        },
+        {
+          "id": "I30:25093;2:53",
+          "text": "Import failed"
+        },
+        {
+          "id": "30:25095",
+          "text": "Новый клип не создаётся; выбрать другой файл."
+        },
+        {
+          "id": "I30:25097;2:53",
+          "text": "Save failed"
+        },
+        {
+          "id": "30:25099",
+          "text": "Сессия остаётся открытой; другой location и retry."
+        },
+        {
+          "id": "I30:25101;2:53",
+          "text": "Recovery available"
+        },
+        {
+          "id": "30:25103",
+          "text": "Различать сохранённый файл и более новый snapshot."
+        },
+        {
+          "id": "I30:25105;2:53",
+          "text": "Mia failed"
+        },
+        {
+          "id": "30:25107",
+          "text": "Source/scope/instruction retained; retry / вернуться к заданию."
+        },
+        {
+          "id": "I30:25109;2:53",
+          "text": "Cancel Mia request"
+        },
+        {
+          "id": "30:25111",
+          "text": "Отмена не заменяет клип. Можно продолжить ждать."
+        },
+        {
+          "id": "I30:25113;2:53",
+          "text": "Export failed"
+        },
+        {
+          "id": "30:25115",
+          "text": "Нет сообщения success; settings / retry."
+        },
+        {
+          "id": "30:25117",
+          "text": "Состояния процесса"
+        },
+        {
+          "id": "30:25118",
+          "text": "Count-in → capture; import progress → clip; upload → processing → result; render → ready → saved. У каждого процесса показана отмена или возврат с сохранением source."
+        },
+        {
+          "id": "I30:25119;2:55",
+          "text": "На старт сценариев"
+        }
+      ],
+      "links": [
+        {
+          "id": "30:25073",
+          "label": "Audio access blocked",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:6934",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25077",
+          "label": "No input signal",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:6947",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25081",
+          "label": "Input clipping",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:6967",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25085",
+          "label": "Device disconnected",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:6985",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25089",
+          "label": "No MIDI input",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "28:17230",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25093",
+          "label": "Import failed",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26224",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25097",
+          "label": "Save failed",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26487",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25101",
+          "label": "Recovery available",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26151",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25105",
+          "label": "Mia failed",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:24596",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25109",
+          "label": "Cancel Mia request",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:24608",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25113",
+          "label": "Export failed",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "29:26475",
+              "navigation": "OVERLAY",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": false
+            }
+          ]
+        },
+        {
+          "id": "30:25119",
+          "label": "На старт сценариев",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "26:4415",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "30:25121",
+      "name": "DATA_ARTIFACTS / Артефакты проекта, обмена и экспорта",
+      "pageId": "26:4414",
+      "text": [
+        {
+          "id": "30:25122",
+          "text": "MAX / STUDIO · v0.2 DRAFT · 30.11.2026"
+        },
+        {
+          "id": "30:25123",
+          "text": "Артефакты проекта, обмена и экспорта"
+        },
+        {
+          "id": "30:25125",
+          "text": "A / Editable project · .maxstudio"
+        },
+        {
+          "id": "30:25126",
+          "text": "Draft-контейнер: project name/id, tempo/meter, source audio, MIDI, clips/positions/ranges, takes/versions, edits, FX chain, mixer state, recovery metadata. Extension is a proposal, not an existing supported format."
+        },
+        {
+          "id": "30:25128",
+          "text": "B / Media inventory"
+        },
+        {
+          "id": "30:25129",
+          "text": "Each source has a stable id, relative project path, format, channel count, sample count/duration and integrity reference. Clips reference source + in/out + position; edits do not overwrite source."
+        },
+        {
+          "id": "30:25131",
+          "text": "C / Mia request manifest"
+        },
+        {
+          "id": "30:25132",
+          "text": "requestId, project/track/clip/sourceTake IDs, exact start and selected range, source format, tempo/meter, app-FX mode, instruction, source integrity reference. Send only after explicit Send."
+        },
+        {
+          "id": "30:25134",
+          "text": "D / Mia response manifest"
+        },
+        {
+          "id": "30:25135",
+          "text": "requestId + source reference + new take/version + audio format/duration + alignment/range + processing status. Reject mismatched returns; keep original; accept adds a take and Undo returns to source."
+        },
+        {
+          "id": "30:25137",
+          "text": "E / Export package"
+        },
+        {
+          "id": "30:25138",
+          "text": "Stereo mix: one WAV + selected range/format. Stems: named files with the same start/length, included tracks and declared FX mode. Success is shown only after render and actual save/download complete."
+        },
+        {
+          "id": "30:25140",
+          "text": "F / Handoff checks"
+        },
+        {
+          "id": "30:25141",
+          "text": "Native Windows vs browser remains an architecture decision. Expose real device capabilities. Spark MINI capture is 44.1 kHz / 16 bit; project processing and export formats are separate."
+        },
+        {
+          "id": "30:25142",
+          "text": "Официальные технические опоры"
+        },
+        {
+          "id": "30:25143",
+          "text": "Positive Grid: Spark MINI Technical Specifications / Basic Setup Guide. W3C: Media Capture and Streams / Web MIDI API. Технические параметры были проверены в ходе предыдущего аудита."
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "30:25144",
+      "name": "UI_STATES / Контролы, фокус и клавиатура",
+      "pageId": "26:4414",
+      "text": [
+        {
+          "id": "30:25145",
+          "text": "MAX / STUDIO · v0.2 DRAFT · 30.11.2026"
+        },
+        {
+          "id": "30:25146",
+          "text": "Контролы, фокус и клавиатура"
+        },
+        {
+          "id": "30:25149",
+          "text": "Default"
+        },
+        {
+          "id": "I30:25150;2:53",
+          "text": "Record"
+        },
+        {
+          "id": "30:25153",
+          "text": "Primary"
+        },
+        {
+          "id": "I30:25154;2:55",
+          "text": "Record"
+        },
+        {
+          "id": "30:25157",
+          "text": "Keyboard focus"
+        },
+        {
+          "id": "I30:25158;2:53",
+          "text": "Record"
+        },
+        {
+          "id": "30:25161",
+          "text": "Disabled · no valid input"
+        },
+        {
+          "id": "I30:25162;2:53",
+          "text": "Record"
+        },
+        {
+          "id": "30:25165",
+          "text": "Tab order"
+        },
+        {
+          "id": "30:25166",
+          "text": "Project → Audio settings → Mia → Export → Transport → Add track / edit tools → track headers → selected clip → Editor / Mixer → inspector. No keyboard trap outside modal dialogs."
+        },
+        {
+          "id": "30:25168",
+          "text": "Space / R / Escape"
+        },
+        {
+          "id": "30:25169",
+          "text": "Space toggles playback; R starts/stops recording when not editing text. Escape closes a dialog or cancels the current gesture; it does not delete audio. Ignore transport shortcuts while a text field has focus."
+        },
+        {
+          "id": "30:25171",
+          "text": "Arrow keys / Shift / Delete"
+        },
+        {
+          "id": "30:25172",
+          "text": "Arrow keys nudge selected clips/notes; Shift changes step precision. Clip boundaries and note lengths have numeric fields. Delete removes the selection with Undo; destructive project actions require a contextual decision."
+        },
+        {
+          "id": "30:25174",
+          "text": "Modal behavior"
+        },
+        {
+          "id": "30:25175",
+          "text": "Trap Tab inside the dialog, provide a title and description, focus the first meaningful field, return focus to the opener. Disabled Record includes an explanation and a path to input setup."
+        },
+        {
+          "id": "30:25177",
+          "text": "1280 × 800"
+        },
+        {
+          "id": "30:25178",
+          "text": "Collapse the right inspector into a drawer. Keep timeline, transport and Editor/Mixer visible. Do not shrink 13px text to fit. Hide secondary tool labels behind a menu when needed."
+        },
+        {
+          "id": "I30:25179;2:55",
+          "text": "Открыть компактный экран"
+        }
+      ],
+      "links": [
+        {
+          "id": "30:25179",
+          "label": "Открыть компактный экран",
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "30:25181",
+              "navigation": "NAVIGATE",
+              "transition": null,
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
