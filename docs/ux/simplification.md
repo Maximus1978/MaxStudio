@@ -24,7 +24,7 @@ Record / Stop общие для Audio и MIDI. Bypass не меняет поря
 
 4 / Состояния записи
 
-Idle → Count-in → Recording → Stopped. Record без трека предлагает создать Audio. Stop завершает захват на armed track. Во время записи сохраняются безопасные monitoring/mix/view действия; смена проекта, engine/format/input или записываемого source контролируется отдельно.
+Idle → Count-in → Recording → Stopped. Уточнение от 02.12.2026. В пустом проекте основное действие — Add track. Record становится доступной после подготовки дорожки. Stop завершает захват на armed track. Во время записи сохраняются безопасные monitoring/mix/view действия; смена проекта, engine/format/input или записываемого source контролируется отдельно.
 
 5 / Формы без цепочек диалогов
 
