@@ -14,7 +14,7 @@ Draft-контейнер: project name/id, tempo/meter, source audio, MIDI, clip
 
 B / Media inventory
 
-Each source has a stable id, relative project path, format, channel count, sample count/duration and integrity reference. Clips reference source + in/out + position; edits do not overwrite source.
+Each source has a stable id, relative project path, format, channel count, sample count/duration and integrity reference. Clips reference a source, source in/out and a timeline position. On completion of an overlapping audio recording, each surviving piece keeps its original timeline position and corresponding source offset. The new clip references the newly captured audio. Commit all clip changes for that recording as one undoable edit.
 
 C / Mia request manifest
 
@@ -22,7 +22,7 @@ requestId, project/track/clip/sourceTake IDs, exact start and selected range, so
 
 D / Mia response manifest
 
-requestId + source reference + new take/version + audio format/duration + alignment/range + processing status. Reject mismatched returns; keep original; accept adds a take and Undo returns to source.
+requestId + source reference + new take/version + audio format/duration + alignment/range + processing status. Reject mismatched returns; keep original; accept selects the returned version for the scoped take/range, and Undo restores the previous active version.
 
 E / Export package
 

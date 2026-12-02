@@ -4,7 +4,7 @@
 
 ## C01 · Выбор контекста
 
-Клик по дорожке меняет selectedTrack; клик по клипу меняет selectedClip и нижний Editor. Таймлайн, курсор и loop не сбрасываются. Mixer и FX используют ту же дорожку.
+Один клик по клипу в Arrange выделяет его и соответствующую дорожку. Музыкант может сразу перетащить клип или потянуть за его край. Один клик сохраняет текущий вид нижней панели. Двойной клик открывает редактор выбранного клипа внизу: Drums — шаги паттерна, Keys/Bass — ноты, Audio — редактор аудиоклипа. При открытии сохраняются таймлайн, курсор и loop.
 
 Экраны: [S_EDIT](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-5831) · [S_TRIM](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-6534) · [S_MIX](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-13247).
 
@@ -26,7 +26,7 @@ Overlay сохраняет исходный экран. Cancel / Escape закр
 
 ## C04 · Запись и отключение
 
-Stop завершает текущий дубль. При отключении захват останавливается, partial take сохраняется, источник не меняется молча. Следующий Record ждёт доступный вход.
+Stop фиксирует фактический интервал аудиозаписи на подготовленной дорожке. Новый клип занимает весь записанный интервал. У прежних клипов, пересекающих интервал, обрезаются только перекрытые участки. Сохранившиеся части слева и справа остаются самостоятельными клипами на прежних позициях и с правильными смещениями в исходном аудио. Клипы других дорожек сохраняются. Один Undo возвращает весь монтаж в состояние до записи, Redo восстанавливает результат. Начало интервала соответствует началу захвата после отсчёта. Запись в свободном месте просто добавляет клип. Вторую партию, которая должна звучать вместе с первой, записывают через Add track на отдельную дорожку. При отключении захват останавливается, partial take сохраняется, источник не меняется молча. Следующий Record ждёт доступный вход.
 
 Экраны: [S_REC](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4795) · [D_DISCONNECT](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6985) · [S_TAKE](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-5028).
 
@@ -44,13 +44,15 @@ Move/trim/split/fade хранят недеструктивные edits. Undo/Red
 
 ## C07 · Mixer и FX
 
+Mixer открывается в нижней панели. Таймлайн остаётся виден. При открытии Mixer и возврате к монтажу сохраняются проект, выбранные дорожка и клип, курсор и масштаб.
+
 Уровень, pan, mute/solo едины в header/инспекторе/микшере. Перестановка цепочки, bypass и remove обратимы. Входной clipping не лечится playback fader.
 
 Экраны: [S_MIX_EDITED](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-13917) · [S_FX_BYPASS](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-15202).
 
 ## C08 · Мия
 
-Запрос получает выбранный source take + диапазон + позицию + tempo + инструкцию + режим app FX. Возврат — новая версия, выровненная к тому же диапазону. Принятие не удаляет source.
+Запрос получает выбранный source take + диапазон + позицию + tempo + инструкцию + режим app FX. Возврат — новая версия, выровненная к тому же диапазону. Прослушивание A/B сравнивает исходник и обработанный вариант на той же позиции и в том же диапазоне. «Использовать версию» делает выбранный вариант активным. Исходник остаётся доступен. Если оставить оригинал, на таймлайне продолжает звучать оригинал.
 
 Экраны: [S_MIA](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-15450) · [S_MIA_READY](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-17216) · [S_MIA_APPLIED](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-18400).
 

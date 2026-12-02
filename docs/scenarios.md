@@ -102,7 +102,7 @@ F06 · Мия
 
 5. [S_MIA_APPLIED](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-18400)
 
-Диапазон и задание → запрос → A/B → новый дубль; отказ / отмена / ошибка / повтор. MIDI сначала render.
+Диапазон и задание → запрос → A/B → выбор активной версии; отказ / отмена / ошибка / повтор. MIDI сначала render.
 
 F07 · Экспорт
 

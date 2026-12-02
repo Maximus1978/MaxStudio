@@ -6,7 +6,7 @@
 
 ## R01 — Захват идеи
 
-Spark, другая аудиокарта или микрофон: выбор устройства/канала/мониторинга, проверка уровня. Record создаёт новый дубль на подготовленной дорожке; исходник сохраняется.
+Spark, другая аудиокарта или микрофон: выбор устройства/канала/мониторинга, проверка уровня. Record пишет на подготовленную дорожку. После Stop записанный участок становится отдельным клипом, а неперекрытые части прежнего аудио остаются на своих местах. Исходные файлы сохраняются. См. [контракт C04](interaction-contract.md).
 
 Экраны: [D_ADD](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6068) · [D_AUDIO](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6086) · [D_DEVICES](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-6153) · [S_READY](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4533) · [S_REC](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-4795) · [S_TAKE](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=26-5028) · [D_SECOND_AUDIO](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=36-29933) · [S_SECOND_TAKE](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=36-29825).
 
