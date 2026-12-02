@@ -6,6 +6,10 @@ Read README.md and docs/HANDOFF.md first, followed by docs/requirements.md, docs
 
 This repository currently contains the migrated product documentation, not a working audio application. Max selected Figma v0.2 as the current working baseline on 2026-12-01; implementation, a final technology stack and all draft UX proposals are NOT thereby approved. The next project phase is prototype refinement unless the user explicitly assigns implementation.
 
+## Development handoff
+
+When Max assigns development, start with the assigned stage in docs/development-plan.md. Deliver its runnable artifact and write docs/reports/NN.md using docs/stage-report-template.md. Include the tested revision, CI and artifact links, actual outcomes and untested hardware cases. Provide Max with the manual check and Mia with the report link for review. Record their verdicts only when received. The first task is ready to issue at the end of the plan.
+
 ## Sources of truth
 
 - GitHub docs: product requirements, interaction contracts, decisions, known issues and acceptance criteria.

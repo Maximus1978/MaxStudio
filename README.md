@@ -14,7 +14,7 @@
 
 ## С чего начать
 
-1. [Передача Кодексу](docs/HANDOFF.md).
+1. [Передача Кодексу](docs/HANDOFF.md) и [план разработки с первым заданием и проверками для Макса](docs/development-plan.md).
 2. [Указатель документации](docs/README.md).
 3. [Требования R01–R09](docs/requirements.md) и [контракты взаимодействия](docs/interaction-contract.md).
 4. [Реестр 130 экранов и диалогов](docs/design/screens.md) — каждая запись ссылается на конкретный Figma node.

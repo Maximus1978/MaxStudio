@@ -30,7 +30,7 @@ Move; trim слева и справа; split; fade; zoom; snap и свободн
 
 ## R04 — Бас и MIDI
 
-Рисование/перемещение нот, длина, velocity, quantize, выбор инструмента, импорт MIDI и запись с клавиатуры. MIDI-контроллер необязателен для рисования.
+Рисование/перемещение нот, длина, velocity, quantize, выбор инструмента, импорт MIDI и запись с клавиатуры. MIDI-контроллер необязателен для рисования. Для Drums и Keys повторный проход добавляет ноты по умолчанию. Режим замены диапазона выбирается перед записью. См. [C05](interaction-contract.md).
 
 Экраны: [D_BASS_SETUP](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17136) · [D_MIDI](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17181) · [S_BASS](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-10801) · [S_BASS_EDITED](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-11421) · [S_MIDI_REC](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-12041) · [S_KEYS](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-12627) · [D_IMPORT_MIDI](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-17242).
 
