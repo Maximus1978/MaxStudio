@@ -8,7 +8,7 @@ This repository currently contains the migrated product documentation, not a wor
 
 ## Development handoff
 
-When Max assigns development, start with the assigned stage in docs/development-plan.md. Deliver its runnable artifact and write docs/reports/NN.md using docs/stage-report-template.md. Include the tested revision, CI and artifact links, actual outcomes and untested hardware cases. Provide Max with the manual check and Mia with the report link for review. Record their verdicts only when received. The first task is ready to issue at the end of the plan.
+When Max assigns development, start with the assigned stage in docs/development-plan.md. Deliver its runnable artifact and write docs/reports/NN.md using docs/stage-report-template.md. Include the tested revision, CI and artifact links, actual outcomes and untested hardware cases. Provide Max with the manual check and Mia with the report link for review. Record their verdicts only when received. Use docs/codex-stage-01.md for the first assignment.
 
 ## Sources of truth
 
@@ -35,3 +35,7 @@ A clean-machine install and the two-guitar recording/save/reopen/export/USB-disc
 ## Scope discipline
 
 This migration does not authorize starting implementation, choosing paid services, creating cloud infrastructure, publishing releases, or changing audiences. Continue the user's assigned phase. Record approved decisions and meaningful checks in docs/decisions.md and docs/CHANGELOG.md.
+
+## Release targets and ownership
+
+Target Windows 10 and 11 on x64 and ARM64. Start stage 01 on Windows 11 x64. Track build, install and audio verification separately. The first release is a local studio with stable source and clip identity, exact ranges and versions. End-user Mia exchange follows v1. Max is CEO, Mia is Product Owner and Codex is the development team. Max brings each report and his observations to Mia for review. Max owns acceptance and priorities.

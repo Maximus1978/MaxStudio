@@ -54,6 +54,8 @@ Volume, pan, mute/solo и master peak. Заголовки дорожек, inspec
 
 ## R07 — Работа с Мией
 
+В v1 входит локальная основа проекта и версий. Пользовательский сценарий ниже относится к следующему выпуску. [План разработки](development-plan.md)
+
 Выбранное аудио, точный range/start, tempo и задание; возврат отдельной версии в тот же диапазон, сравнение/применение/сохранение исходника. Реальный канал обмена требует самостоятельной реализации.
 
 Экраны: [S_MIA](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-15450) · [S_MIA_UPLOAD](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-16042) · [S_MIA_PROCESS](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-16629) · [S_MIA_READY](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-17216) · [S_MIA_APPLIED](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-18400) · [S_MIA_LOOP_APPLIED](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-25644) · [S_MIA_VOICE_APPLIED](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-26025) · [S_MIA_SYNTH_APPLIED](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=35-26406).

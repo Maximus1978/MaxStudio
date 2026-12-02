@@ -13,7 +13,8 @@
 | MIXER-VIEW | Mixer открывается внизу при видимом таймлайне и сохраняет контекст при возврате | Согласовано · 2026-12-02 | [C07](interaction-contract.md) |
 | MIA-COMPARE | Сравнить версии в том же месте песни и явно выбрать активную. Сохранить исходную версию | Согласовано · 2026-12-02 | [C08](interaction-contract.md) |
 | UX-MODEL | Одна Studio, общие команды, контекстные панели, независимые настройки | Proposal | [Упрощение](ux/simplification.md) |
-| WIN-SUPPORT | Windows 11 x64 как основной кандидат; Windows 10/ARM64 требуют явной матрицы поддержки | Proposal | [Windows feasibility](windows-feasibility.md) |
+| WIN-SUPPORT | Windows 10 x64, Windows 11 x64, Windows 10 ARM64 и Windows 11 ARM64 входят в целевую матрицу. Первый прогон на Windows 11 x64 | Согласовано, испытания впереди | [Матрица](windows-feasibility.md) |
+| MIA-RELEASE | Первый выпуск — локальная студия с технической основой для будущего обмена. Пользовательская интеграция с Мией следует после локального выпуска | Согласовано | [Контракт данных](data-contracts.md) |
 | TECH-STACK | JUCE/Tracktion и Tauri + native engine — варианты оценки, не утверждённый стек | Undecided | Технический gate ещё не выполнен |
 | DATA-FORMAT | Предложенный editable project / Mia manifest / export package | Draft | [Data contracts](data-contracts.md) |
 

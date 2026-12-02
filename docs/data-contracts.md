@@ -37,6 +37,10 @@ Native Windows vs browser remains an architecture decision. Expose real device c
 Positive Grid: Spark MINI Technical Specifications / Basic Setup Guide. W3C: Media Capture and Streams / Web MIDI API. Технические параметры были проверены в ходе предыдущего аудита.
 
 
+## Основа первого выпуска
+
+ID проекта, дорожки, клипа, исходника и версии переживают Save/Open. Диапазон содержит позицию на таймлайне, смещение в исходнике, длительность и единицы времени. Этап 06 проверяет версионированную пару request/response локально. Пользовательский обмен подключается после выпуска локальной студии.
+
 ## Связанные экраны
 
 Экраны: [D_SAVE](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26106) · [D_RECOVER](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26151) · [S_MIA](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-15450) · [S_MIA_READY](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-17216) · [S_MIA_APPLIED](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-18400) · [D_STEMS](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26269) · [D_EXPORT_DONE](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=29-26415).
