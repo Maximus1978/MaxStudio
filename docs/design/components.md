@@ -23,3 +23,6 @@
 Исходные контейнеры: [Controls](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=2-51) и [Timeline & editor](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=3-19). Компонент с внешним/не локальным parent (`2:44`) не удаляется и не переносится как локальный page frame.
 
 Наличие старых вспомогательных определений в контейнере не делает их поведение актуальным. Для реализации выбирать компоненты, реально используемые экраном v0.2, и учитывать открытые задачи консистентности. Шрифты/цветовые переменные сохраняются; данная миграция не пересобирает design system.
+
+
+Для команд Studio используются [Stop](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=82-27798), [Record](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=82-27801), [Undo](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=82-27804), [Redo](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=82-27808), [Tooltip](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=82-27812). Play сохраняет компонент Transport / Play. Новые глифы основаны на [Lucide](https://github.com/lucide-icons/lucide/tree/main/icons), [лицензия](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
