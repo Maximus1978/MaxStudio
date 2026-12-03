@@ -1,0 +1,59 @@
+name: Windows stage 01
+on:
+  pull_request:
+    paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    name: MSI ${{ matrix.arch }}
+    runs-on: windows-2022
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, ARM64]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build application and per-user MSI
+        run: ./tools/build.ps1 -Architecture ${{ matrix.arch }}
+      - name: Capture environment and PE architecture
+        run: |
+          $compiled = "build/${{ matrix.arch }}/Release/MaxStudio.exe"
+          $exe = [IO.File]::ReadAllBytes((Resolve-Path $compiled))
+          $machine = [BitConverter]::ToUInt16($exe, [BitConverter]::ToInt32($exe,60)+4)
+          $expected = if ('${{ matrix.arch }}' -eq 'x64') { 0x8664 } else { 0xaa64 }
+          if ($machine -ne $expected) { throw 'PE architecture mismatch' }
+          $dir = 'dist/${{ matrix.arch }}'
+          Copy-Item vendor/miniaudio-LICENSE.txt $dir
+          @("commit=$(git rev-parse HEAD)", "host=$([Environment]::OSVersion)", "image=$env:ImageVersion", "PE=$('{0:X4}' -f $machine)", "cmake=$((cmake --version)[0])", "WiX=$((Get-Item build/wix/light.exe).VersionInfo.FileVersion)") | Set-Content "$dir/environment.txt"
+      - name: PCM recording and decoding
+        if: matrix.arch == 'x64'
+        run: |
+          ctest --test-dir build/x64 -C Release --output-on-failure
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item build/x64/synthetic-tone.wav dist/x64/
+          if ((Get-FileHash dist/x64/synthetic-tone.wav).Hash -ne (Get-FileHash docs/reports/media/synthetic-tone.wav).Hash) { throw 'Reference WAV mismatch' }
+      - name: Install, launch native dialog and uninstall on runner
+        if: matrix.arch == 'x64'
+        run: ./tools/check-install.ps1 -Package dist/x64/MaxStudio-0.1.0-x64.msi -Evidence build/evidence
+      - name: Include install result
+        if: matrix.arch == 'x64'
+        run: Copy-Item build/evidence/install-check.json dist/x64/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MaxStudio-0.1.0-${{ matrix.arch }}
+          path: dist/${{ matrix.arch }}/
+          if-no-files-found: error
+          retention-days: 90

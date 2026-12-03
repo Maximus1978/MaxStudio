@@ -1,0 +1,28 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include <commctrl.h>
+#include "controls.h"
+
+DIALOG_MAIN DIALOGEX 0, 0, 346, 251
+STYLE DS_SETFONT | DS_MODALFRAME | WS_MINIMIZEBOX | WS_CAPTION | WS_SYSMENU
+CAPTION "MaxStudio · Пробная запись"
+FONT 10, "Segoe UI"
+BEGIN
+    LTEXT "Аудиодорожка", -1, 12, 10, 240, 12
+    EDITTEXT ID_NAME, 12, 24, 222, 15, ES_AUTOHSCROLL
+    PUSHBUTTON "Об&новить устройства", ID_REFRESH, 239, 23, 96, 17
+    LTEXT "&Вход", -1, 12, 48, 55, 10
+    COMBOBOX ID_INPUT, 12, 61, 222, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON "&Подготовить", ID_ARM, 239, 60, 96, 17
+    LTEXT "В&ыход", -1, 12, 85, 55, 10
+    COMBOBOX ID_OUTPUT, 12, 98, 323, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Уровень входа", -1, 12, 123, 118, 11
+    RTEXT "—", ID_PEAK, 204, 123, 131, 11
+    CONTROL "", ID_METER, "msctls_progress32", WS_BORDER | PBS_SMOOTH, 12, 137, 323, 8
+    PUSHBUTTON "&Запись", ID_RECORD, 12, 158, 68, 21
+    PUSHBUTTON "&Стоп", ID_STOP, 85, 158, 59, 21
+    PUSHBUTTON "Прос&лушать", ID_PLAY, 149, 158, 90, 21
+    PUSHBUTTON "&Открыть WAV", ID_OPEN, 244, 158, 91, 21
+    LTEXT "", ID_STATUS, 12, 190, 323, 31, SS_NOPREFIX
+    EDITTEXT ID_PATH, 12, 222, 323, 17, ES_AUTOHSCROLL | ES_READONLY
+END

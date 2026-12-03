@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="MaxStudio" Language="1033" Version="0.1.0" Manufacturer="MaxStudio"
+           UpgradeCode="BAC8CF2A-4D94-465D-8967-0237AF716B45">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"/>
+    <MajorUpgrade DowngradeErrorMessage="A newer version of MaxStudio is already installed."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="Programs" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="MaxStudio">
+            <Component Id="Program" Guid="5B8C6455-738C-4B84-9497-AFB0D90532D5">
+              <File Id="StudioExe" Source="$(var.Payload)\MaxStudio.exe"/>
+              <File Id="Notice" Source="vendor\miniaudio-LICENSE.txt"/>
+              <RegistryValue Root="HKCU" Key="Software\MaxStudio\Install" Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
+              <RemoveFolder Id="CleanAppFolder" On="uninstall"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="Menu" Guid="18000866-E8B2-4AC4-B747-6EAC2842E45F">
+          <Shortcut Id="StartMaxStudio" Name="MaxStudio" Target="[#StudioExe]" WorkingDirectory="INSTALLFOLDER"/>
+          <RegistryValue Root="HKCU" Key="Software\MaxStudio\Install" Name="StartMenu" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+    </Directory>
+    <Feature Id="Recorder" Title="MaxStudio" Level="1">
+      <ComponentRef Id="Program"/><ComponentRef Id="Menu"/>
+    </Feature>
+    <UI>
+      <UIRef Id="WixUI_Common"/>
+      <DialogRef Id="WelcomeDlg"/><DialogRef Id="VerifyReadyDlg"/><DialogRef Id="ProgressDlg"/>
+      <DialogRef Id="ExitDialog"/><DialogRef Id="FatalError"/><DialogRef Id="UserExit"/>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg">1</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return">1</Publish>
+      <InstallUISequence>
+        <Show Dialog="WelcomeDlg" Before="ProgressDlg">NOT Installed</Show>
+        <Show Dialog="ProgressDlg" Before="ExecuteAction">1</Show>
+        <Show Dialog="ExitDialog" OnExit="success"/>
+        <Show Dialog="FatalError" OnExit="error"/>
+        <Show Dialog="UserExit" OnExit="cancel"/>
+      </InstallUISequence>
+    </UI>
+  </Product>
+</Wix>
