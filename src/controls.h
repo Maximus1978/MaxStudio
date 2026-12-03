@@ -13,3 +13,11 @@
 #define ID_OPEN 111
 #define ID_STATUS 112
 #define ID_PATH 113
+#define ID_TRACK 114
+#define ID_ADD 115
+#define ID_SAVE 116
+#define ID_LOAD 117
+#define ID_EXPORT 118
+#define ID_NEW 119
+#define ID_LATENCY 120
+#define ID_ALIGN 121

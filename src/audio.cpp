@@ -57,16 +57,16 @@ static ma_device_config settings(ma_device_type type, const Endpoint& ep, Sessio
         io.channels = channels;
         io.shareMode = ma_share_mode_shared;
     };
-    if (type == ma_device_type_capture) set(cfg.capture);
+    if (type == ma_device_type_capture || type == ma_device_type_loopback) set(cfg.capture);
     else set(cfg.playback);
     cfg.pUserData = session;
     cfg.sampleRate = rate;
     cfg.periodSizeInMilliseconds = 20;
     return cfg;
 }
-void Session::monitor(const Endpoint& ep) {
+void Session::monitor(const Endpoint& ep, bool loopback) {
     disarm();
-    auto cfg = settings(ma_device_type_capture, ep, this);
+    auto cfg = settings(loopback ? ma_device_type_loopback : ma_device_type_capture, ep, this);
     cfg.dataCallback = onCapture;
     check(ma_device_init(&context, &cfg, &inputDevice), "Open input");
     inputOpen = true;
@@ -80,7 +80,8 @@ void Session::disarm() {
     peak = 0;
 }
 bool Session::captureLost() const {
-    return inputOpen && ma_device_get_state(&inputDevice) != ma_device_state_started;
+    return (recording() && (interrupted || (backingActive && outputLost()))) || (inputOpen && (ma_device_get_state(&inputDevice) != ma_device_state_started ||
+        (recording() && GetTickCount64()-heartbeat.load()>2500)));
 }
 std::wstring Session::format(bool out) const {
     const auto& device = out ? outputDevice : inputDevice;
@@ -90,7 +91,9 @@ std::wstring Session::format(bool out) const {
     return std::to_wstring(hz) + L" Гц, каналов " + std::to_wstring(ch) + L", период " + std::to_wstring(period) + L" кадров";
 }
 void Session::onCapture(ma_device* d, void*, const void* data, ma_uint32 frames) {
-    if (data) static_cast<Session*>(d->pUserData)->ingest(static_cast<const int16_t*>(data), frames);
+    auto& session = *static_cast<Session*>(d->pUserData);
+    session.heartbeat = GetTickCount64();
+    if (data && session.captureGate.load()) session.ingest(static_cast<const int16_t*>(data), frames);
 }
 void Session::ingest(const int16_t* data, unsigned frames) {
     int blockPeak = 0;
@@ -134,7 +137,7 @@ void Session::beginFile(const Path& file) {
     if (!stream) throw std::runtime_error("Cannot create WAV.partial");
     if (!header(stream, 0)) { fclose(stream); stream = nullptr; throw std::runtime_error("Cannot write WAV header"); }
     ma_pcm_rb_reset(&queue);
-    submitted = 0; failed = false; limit = false;
+    submitted = 0; failed = false; limit = false; interrupted=false;
     writing = true;
     try { writer = std::thread(&Session::drain, this); }
     catch (...) { writing = false; fclose(stream); stream = nullptr; throw; }
@@ -144,6 +147,7 @@ void Session::record(const Path& file) {
     check(ma_device_stop(&inputDevice), "Pause meter");
     try {
         beginFile(file);
+        heartbeat=GetTickCount64();
         check(ma_device_start(&inputDevice), "Start recording");
     } catch (...) {
         disarm();
@@ -151,8 +155,63 @@ void Session::record(const Path& file) {
         throw;
     }
 }
+void Session::preparePerformance(std::vector<int16_t> backing) {
+    playback=std::move(backing);
+    cursor=0; played=false; leadRemaining=leadFrames;
+}
+void Session::overdub(const Path& file,const Endpoint& input,const Endpoint& output,std::vector<int16_t> backing) {
+    disarm();
+    stopPlaying();
+    preparePerformance(std::move(backing));
+    auto capture=settings(ma_device_type_capture,input,this);
+    auto outputConfig=settings(ma_device_type_playback,output,this);
+    capture.dataCallback=onCapture;
+    outputConfig.dataCallback=onPlayback;
+    capture.notificationCallback=outputConfig.notificationCallback=[](const ma_device_notification* n) {
+        if (n->type==ma_device_notification_type_stopped)
+            static_cast<Session*>(n->pDevice->pUserData)->signalCaptureLoss();
+    };
+    check(ma_device_init(&context,&capture,&inputDevice),"Open overdub input");
+    inputOpen=true;
+    try {
+        check(ma_device_init(&context,&outputConfig,&outputDevice),"Open backing output");
+        outputOpen=true;
+        backingActive=true;
+        captureGate=false;
+        beginFile(file);
+        heartbeat=GetTickCount64();
+        check(ma_device_start(&inputDevice),"Start overdub input");
+        check(ma_device_start(&outputDevice),"Start backing output");
+    } catch (...) {
+        disarm();
+        stopPlaying();
+        if (recording()) finishWriter();
+        throw;
+    }
+}
+bool recoverWave(const Path& destination) {
+    Path part=destination; part+=L".partial";
+    if (!std::filesystem::exists(part)) return false;
+    auto bytes=std::filesystem::file_size(part);
+    if(bytes<48) return false;
+    unsigned frames=static_cast<unsigned>(std::min<uintmax_t>((bytes-44)/4,maxFrames));
+    auto f=_wfopen(part.c_str(),L"rb+");
+    if (!f) throw std::runtime_error("Cannot open interrupted take");
+    bool ok=header(f,frames);
+    if(fclose(f)!=0 || !ok) throw std::runtime_error("Cannot repair interrupted WAV");
+    std::filesystem::resize_file(part,44+uintmax_t(frames)*4);
+    std::filesystem::rename(part,destination);
+    return true;
+}
+void writeWave(const Path& path,const std::vector<int16_t>& pcm) {
+    FILE* f=_wfopen(path.c_str(),L"wbx");
+    if (!f) throw std::runtime_error("Cannot create WAV");
+    bool ok=header(f,static_cast<uint32_t>(pcm.size()/channels)) &&
+        fwrite(pcm.data(),sizeof(int16_t),pcm.size(),f)==pcm.size();
+    if (fclose(f)!=0 || !ok) throw std::runtime_error("Cannot write WAV");
+}
 void Session::drain() {
-    unsigned written = 0;
+    unsigned written = 0, flushed = 0;
     // Stop first joins the capture callback, then signals writing=false.
     while (writing || ma_pcm_rb_available_read(&queue)) {
         ma_uint32 n = 8192;
@@ -162,6 +221,10 @@ void Session::drain() {
         auto count = fwrite(data, channels * sizeof(int16_t), n, stream);
         if (count != n) failed = true;
         written += static_cast<unsigned>(count);
+        if (written-flushed>=rate) {
+            if(fflush(stream)!=0) failed=true;
+            flushed=written;
+        }
         ma_pcm_rb_commit_read(&queue, n);
     }
     if (!header(stream, written)) failed = true;
@@ -182,6 +245,7 @@ Path Session::stopRecording() {
     if (!recording()) throw std::runtime_error("No active recording");
     // Release capture before finalizing even if the endpoint has disappeared.
     disarm();
+    if (backingActive) stopPlaying();
     finishWriter();
     return destination;
 }
@@ -192,16 +256,18 @@ std::vector<int16_t> Session::readTake(const Path& file) {
     std::unique_ptr<ma_decoder, decltype(&ma_decoder_uninit)> close(&decoder, ma_decoder_uninit);
     ma_uint64 frames = 0, read = 0;
     check(ma_decoder_get_length_in_pcm_frames(&decoder, &frames), "WAV length");
-    if (!frames || frames > maxFrames) throw std::runtime_error("WAV length outside 1 frame to 120 seconds");
+    if (!frames || frames > maxFrames) throw std::runtime_error("WAV length outside 1 frame to 30 minutes");
     std::vector<int16_t> pcm(static_cast<size_t>(frames) * channels);
     auto r = ma_decoder_read_pcm_frames(&decoder, pcm.data(), frames, &read);
     if (r != MA_AT_END) check(r, "Decode WAV");
     if (read != frames) throw std::runtime_error("Incomplete WAV");
     return pcm;
 }
-void Session::play(const Path& file, const Endpoint& ep) {
+void Session::play(const Path& file, const Endpoint& ep) { play(readTake(file),ep); }
+void Session::play(std::vector<int16_t> pcm, const Endpoint& ep) {
     stopPlaying();
-    playback = readTake(file);
+    playback = std::move(pcm);
+    leadRemaining=0;
     cursor = 0; played = false;
     auto cfg = settings(ma_device_type_playback, ep, this);
     cfg.dataCallback = onPlayback;
@@ -213,19 +279,31 @@ void Session::play(const Path& file, const Endpoint& ep) {
 }
 void Session::onPlayback(ma_device* d, void* buffer, const void*, ma_uint32 frames) {
     auto& self = *static_cast<Session*>(d->pUserData);
-    auto n = std::min<size_t>(frames * channels, self.playback.size() - self.cursor);
-    auto* out = static_cast<int16_t*>(buffer);
-    std::copy_n(self.playback.data() + self.cursor, n, out);
+    if (!self.captureGate.load()) self.captureGate=true;
+    self.render(buffer,frames);
+}
+void Session::render(void* buffer,unsigned frames) {
+    auto* dst=static_cast<int16_t*>(buffer);
+    while (frames && leadRemaining) {
+        unsigned beat=(leadFrames-leadRemaining)%(rate/2);
+        int16_t click = beat<220 ? static_cast<int16_t>((220-int(beat))*12*(beat%40<20?1:-1)) : 0;
+        *dst++=click; *dst++=click;
+        --frames; --leadRemaining;
+    }
+    if (!frames) return;
+    auto n = std::min<size_t>(frames * channels, playback.size() - cursor);
+    auto* out = dst;
+    if (n) std::copy_n(playback.data() + cursor, n, out);
     std::fill(out + n, out + frames * channels, int16_t{});
-    self.cursor += n;
+    cursor += n;
     // Allow queued audio to drain before UI tears down the output.
-    if (!n) self.played = true;
+    if (!n) played = true;
 }
 bool Session::playbackEnded() const {
     return outputOpen && played;
 }
 void Session::stopPlaying() {
     if (outputOpen) ma_device_uninit(&outputDevice);
-    outputOpen = false; playback.clear();
+    outputOpen = false; backingActive=false; captureGate=true; playback.clear();
 }
 }

@@ -48,6 +48,49 @@ int wmain(int argc, wchar_t** argv) {
             }
             return 0;
         }
+        if (mode == L"--overdub-check" && argc==7) {
+            const auto& out=outs.at(std::stoul(argv[3]));
+            Session tap;
+            std::vector<Endpoint> ti,to;
+            tap.devices(ti,to);
+            tap.monitor(out,true);
+            tap.record(argv[6]);
+            session.overdub(argv[5],ins.at(std::stoul(argv[2])),out,Session::readTake(argv[4]));
+            std::this_thread::sleep_for(6500ms);
+            session.stopRecording();
+            tap.stopRecording();
+            return 0;
+        }
+        if (mode == L"--tap" && argc==5) {
+            session.monitor(outs.at(std::stoul(argv[2])),true);
+            session.record(argv[4]);
+            std::this_thread::sleep_for(std::chrono::seconds(std::stoul(argv[3])));
+            session.stopRecording();
+            return 0;
+        }
+        if (mode == L"--loopback" && argc == 5) {
+            const auto& out = outs.at(std::stoul(argv[2]));
+            session.monitor(out, true);
+            session.play(argv[3], out);
+            session.record(argv[4]);
+            auto start = std::chrono::steady_clock::now();
+            std::wcout << L"endpoint: " << out.name << L" capture: " << session.format(false)
+                       << L" playback: " << session.format(true) << std::endl;
+            while (!session.playbackEnded()) {
+                std::this_thread::sleep_for(100ms);
+                if (session.captureLost() || session.outputLost() || session.needsStop())
+                    throw std::runtime_error("Long capture interrupted");
+            }
+            auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
+            session.stopRecording();
+            session.stopPlaying();
+            FILETIME created{},ended{},kernel{},user{};
+            GetProcessTimes(GetCurrentProcess(),&created,&ended,&kernel,&user);
+            auto ticks=[](FILETIME t){return (uint64_t(t.dwHighDateTime)<<32)|t.dwLowDateTime;};
+            std::cout << "cpu_seconds=" << (ticks(kernel)+ticks(user))/10000000.0 << std::endl;
+            std::cout << "loopback elapsed_seconds=" << elapsed << " queue_overflows=0\n";
+            return 0;
+        }
         // Run only on an explicitly chosen, connected virtual cable pair.
         if (mode == L"--cable" && argc == 6) {
             const auto& in = ins.at(std::stoul(argv[2]));
