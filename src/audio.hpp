@@ -12,7 +12,7 @@
 
 namespace studio {
 using Path = std::filesystem::path;
-constexpr unsigned rate = 44100, channels = 2, maxFrames = 120 * rate;
+constexpr unsigned rate = 44100, channels = 2, maxFrames = 30 * 60 * rate;
 
 struct Endpoint {
     ma_device_id id;
@@ -31,9 +31,16 @@ public:
     Session(const Session&) = delete;
     Session& operator=(const Session&) = delete;
     void devices(std::vector<Endpoint>& inputs, std::vector<Endpoint>& outputs);
-    void monitor(const Endpoint& input);
+    void monitor(const Endpoint& input, bool loopback = false);
     void disarm();
     void record(const Path& file); // Explicitly starts a fresh take on the prepared input.
+    // Each callback clocks capture and backing with the same number of frames.
+    static constexpr unsigned leadFrames = rate * 3 / 2;
+    void overdub(const Path& file, const Endpoint& input, const Endpoint& output, std::vector<int16_t> backing);
+    void preparePerformance(std::vector<int16_t> backing);
+    void transfer(const int16_t* in,int16_t* out,unsigned frames);
+    void render(void* buffer, unsigned frames);
+    void play(std::vector<int16_t> pcm, const Endpoint& output);
     Path stopRecording();
     void play(const Path& file, const Endpoint& output);
     void stopPlaying();
@@ -41,6 +48,7 @@ public:
     bool recording() const { return writer.joinable(); }
     bool playing() const { return outputOpen; }
     bool captureLost() const;
+    void signalCaptureLoss() { interrupted=true; }
     bool playbackEnded() const;
     bool outputLost() const { return outputOpen && ma_device_get_state(&outputDevice) != ma_device_state_started; }
     bool needsStop() const { return failed || limit; }
@@ -70,5 +78,8 @@ private:
     Path destination, partial;
     std::vector<int16_t> playback;
     size_t cursor = 0;
+    unsigned leadRemaining = 0;
+    std::atomic<bool> interrupted{false};
+    std::atomic<ULONGLONG> heartbeat{0};
 };
 }

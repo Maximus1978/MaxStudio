@@ -83,7 +83,7 @@ try {
             Click 105
             $result.captureFormat = [RecorderUi]::Text((Item 112))
             Click 108
-            Start-Sleep -Milliseconds 1500
+            Start-Sleep -Milliseconds 4000 # three count-in clicks, followed by a performance
             $result.meter = [RecorderUi]::Text((Item 107))
             Click 109
             $wav = [RecorderUi]::Text((Item 113))

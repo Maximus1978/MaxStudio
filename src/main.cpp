@@ -1,5 +1,6 @@
 #include <algorithm>
-#include "audio.hpp"
+#include "project.hpp"
+#include <commdlg.h>
 #include "controls.h"
 #include <commctrl.h>
 #include <shlobj.h>
@@ -30,22 +31,47 @@ Path dataFolder() {
     CoTaskMemFree(local);
     return path;
 }
-std::wstring takeName(std::wstring track) {
-    GUID id{};
-    if (FAILED(CoCreateGuid(&id))) throw std::runtime_error("Cannot allocate take ID");
-    wchar_t guid[40]{};
-    StringFromGUID2(id, guid, 40);
-    SYSTEMTIME t{};
-    GetLocalTime(&t);
-    wchar_t date[32];
-    swprintf_s(date, L"%04u-%02u-%02u_%02u-%02u-%02u", t.wYear,t.wMonth,t.wDay,t.wHour,t.wMinute,t.wSecond);
-    for (auto& c : track) if (c < 32 || wcschr(L"<>:\"/\\|?*", c)) c = L'_';
-    return std::wstring(date) + L"_" + track + L"_" + std::wstring(guid+1,36) + L".wav";
-}
 class StudioWindow {
     HWND window{};
     Session audio;
-    Path root = dataFolder(), folder = root / L"Recordings", last;
+    Path root=dataFolder(), projects=root/L"Projects", last;
+    Project project;
+    Path initial;
+    size_t selected=0;
+    std::wstring pendingId;
+    unsigned skip=0;
+    Track& track() { return project.tracks.at(selected); }
+    bool hasMusic() const {
+        return std::any_of(project.tracks.begin(),project.tracks.end(),[](const Track& t){return !t.source.empty();});
+    }
+    Path choose(bool save,bool wav) {
+        wchar_t buffer[32768]{};
+        OPENFILENAMEW picker{sizeof(picker)};
+        picker.hwndOwner=window; picker.lpstrFile=buffer; picker.nMaxFile=32768;
+        picker.lpstrFilter=wav?L"Stereo WAV\0*.wav\0":L"MaxStudio project\0*.maxstudio\0";
+        picker.lpstrDefExt=wav?L"wav":L"maxstudio";
+        auto folder=project.manifest.parent_path().wstring();
+        picker.lpstrInitialDir=folder.c_str();
+        picker.Flags=OFN_EXPLORER|OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|(save?OFN_OVERWRITEPROMPT:OFN_FILEMUSTEXIST);
+        return (save?GetSaveFileNameW(&picker):GetOpenFileNameW(&picker))?Path(buffer):Path{};
+    }
+    void listTracks() {
+        SendDlgItemMessageW(window,ID_TRACK,CB_RESETCONTENT,0,0);
+        for (auto& t:project.tracks) {
+            auto label=t.name+(t.source.empty()?L"":L"  • WAV");
+            SendDlgItemMessageW(window,ID_TRACK,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
+        }
+        SendDlgItemMessageW(window,ID_TRACK,CB_SETCURSEL,selected,0);
+    }
+    void showTrack() {
+        audio.disarm();
+        listTracks();
+        auto name=track().name;
+        SetDlgItemTextW(window,ID_NAME,name.c_str());
+        fill(ID_INPUT,inputs,track().input.empty()?preference(L"Input"):track().input);
+        last=track().source.empty()?Path{}:project.manifest.parent_path()/(track().source+L".wav");
+        SetDlgItemTextW(window,ID_PATH,(last.empty()?project.manifest:last).c_str());
+    }
     std::vector<Endpoint> inputs, outputs;
     ULONGLONG started = 0, tail = 0;
     void say(const std::wstring& msg) {
@@ -75,6 +101,7 @@ class StudioWindow {
         auto outputKey = currentOut >= 0 ? outputs.at(currentOut).key() : preference(L"Output");
         audio.disarm();
         audio.devices(inputs, outputs);
+        if (!project.tracks.empty() && !track().input.empty()) inputKey=track().input;
         fill(ID_INPUT, inputs, inputKey); fill(ID_OUTPUT, outputs, outputKey);
         if (inputs.empty()) say(L"Входы не найдены. Подключите микрофон или Spark по USB и обновите устройства.");
         else if (selection(ID_INPUT) < 0) say(L"Прежний вход недоступен. Выберите доступный вход и нажмите «Подготовить».");
@@ -83,28 +110,32 @@ class StudioWindow {
     void controls() {
         bool busy = audio.recording() || audio.playing();
         auto en = [&](int id, bool enabled) { EnableWindow(GetDlgItem(window,id), enabled); };
-        for (int id : {ID_INPUT, ID_OUTPUT, ID_NAME, ID_REFRESH}) en(id, !busy);
+        for (int id : {ID_INPUT, ID_OUTPUT, ID_NAME, ID_REFRESH, ID_TRACK, ID_SAVE, ID_NEW, ID_LOAD, ID_LATENCY}) en(id, !busy);
         en(ID_ARM, !busy && !audio.armed() && selection(ID_INPUT) >= 0 && GetWindowTextLengthW(GetDlgItem(window,ID_NAME)) > 0);
-        en(ID_RECORD, !busy && audio.armed());
+        en(ID_ADD,!busy && project.tracks.size()==1);
+        en(ID_EXPORT,!busy && hasMusic());
+        en(ID_RECORD, !busy && audio.armed() && selection(ID_OUTPUT)>=0);
         en(ID_STOP, busy);
-        en(ID_PLAY, !busy && !last.empty() && selection(ID_OUTPUT) >= 0);
+        en(ID_PLAY, !busy && hasMusic() && selection(ID_OUTPUT) >= 0);
         en(ID_OPEN, !busy && !last.empty());
     }
     void arm() {
         const auto& ep = inputs.at(selection(ID_INPUT));
         audio.monitor(ep);
+        track().input=ep.key();
         remember(L"Input", ep.key());
         say(L"Вход готов · " + ep.name + L" · " + audio.format(false));
     }
     void stop(bool resume, bool disconnected = false) {
         if (audio.recording()) {
             bool capped = audio.needsStop();
-            last = audio.stopRecording();
+            last = project.finishTake(audio,selected,pendingId,skip);
             SetDlgItemTextW(window, ID_PATH, last.c_str());
-            remember(L"LastTake", last.filename().wstring());
+
+            listTracks();
             if (resume && !disconnected) arm();
             say(disconnected ? L"Вход отключён. Полученная часть сохранена. Обновите устройства." :
-                capped ? L"Достигнуто ограничение 120 секунд. WAV сохранён." : L"WAV сохранён. Нажмите «Прослушать» или «Открыть WAV».");
+                capped ? L"Достигнуто ограничение 30 минут. WAV сохранён." : L"WAV сохранён. Нажмите «Прослушать» или «Открыть WAV».");
         } else if (audio.playing()) {
             audio.stopPlaying(); tail = 0;
             say(L"Воспроизведение завершено.");
@@ -128,49 +159,85 @@ class StudioWindow {
         int level = static_cast<int>(std::clamp(db + 80.0, 0.0, 80.0) * 100.0/80.0);
         SendDlgItemMessageW(window, ID_METER, PBM_SETPOS, level, 0);
         std::wstring meter = peak ? std::to_wstring(static_cast<int>(std::round(db))) + L" dBFS" : L"—";
-        if (audio.recording()) meter += L"   •   " + std::to_wstring((GetTickCount64()-started)/1000) + L" с";
+        if (audio.recording() && GetTickCount64()-started<1500) meter += L"   Отсчёт " + std::to_wstring(3-(GetTickCount64()-started)/500);
+        else if (audio.recording()) meter += L"   •   " + std::to_wstring((GetTickCount64()-started)/1000) + L" с";
         SetDlgItemTextW(window, ID_PEAK, meter.c_str());
     }
 public:
+    explicit StudioWindow(Path file):initial(std::move(file)) {}
     INT_PTR handle(HWND h, UINT msg, WPARAM wp) {
         window = h;
         try {
             if (msg == WM_INITDIALOG) {
-                std::filesystem::create_directories(folder);
-                SetDlgItemTextW(h, ID_NAME, L"Аудиодорожка 1");
-                Path name = preference(L"LastTake");
-                if (!name.empty() && name == name.filename() && name.extension() == L".wav" && std::filesystem::is_regular_file(folder/name)) {
-                    last = folder/name;
-                    SetDlgItemTextW(h, ID_PATH, last.c_str());
+                try { project=initial.empty()?Project::create(projects):Project::open(initial); }
+                catch (const std::exception& ex) {
+                    MessageBoxW(h,wide(ex.what()).c_str(),L"MaxStudio",MB_ICONERROR);
+                    EndDialog(h,1); return TRUE;
                 }
+                SetDlgItemInt(h,ID_LATENCY,40,FALSE);
+                SendDlgItemMessageW(h,ID_NAME,EM_SETLIMITTEXT,64,0);
+                showTrack();
                 SetTimer(h, 1, 80, nullptr);
                 refresh(); controls(); return TRUE;
             }
             if (msg == WM_TIMER) { tick(); return TRUE; }
             if (msg == WM_CLOSE || (msg == WM_COMMAND && LOWORD(wp) == IDCANCEL)) {
                 if (audio.recording() || audio.playing()) stop(false);
+                project.save();
                 KillTimer(h,1); EndDialog(h,0); return TRUE;
             }
             if (msg != WM_COMMAND) return FALSE;
             int id = LOWORD(wp), event = HIWORD(wp);
-            if (id == ID_NAME && event == EN_CHANGE) { if (audio.armed()) audio.disarm(); controls(); return TRUE; }
+            if (id == ID_NAME && event == EN_CHANGE) { if (audio.armed()) audio.disarm();
+                wchar_t text[65]{}; GetDlgItemTextW(h,ID_NAME,text,65);
+                if (!project.tracks.empty()) track().name=text;
+                listTracks(); controls(); return TRUE; }
+            if(id==ID_TRACK && event==CBN_SELCHANGE) {
+                selected=static_cast<size_t>(selection(ID_TRACK)); showTrack(); controls(); return TRUE;
+            }
             if (id == ID_INPUT && event == CBN_SELCHANGE) {
-                audio.disarm(); say(L"Вход выбран. Нажмите «Подготовить» для проверки уровня.");
+                audio.disarm(); track().input=inputs.at(selection(ID_INPUT)).key(); say(L"Вход выбран. Нажмите «Подготовить» для проверки уровня.");
             } else if (id == ID_OUTPUT && event == CBN_SELCHANGE) {
                 remember(L"Output", outputs.at(selection(ID_OUTPUT)).key());
             } else if (event == BN_CLICKED && IsWindowEnabled(GetDlgItem(h,id))) {
                 switch (id) {
+                case ID_ADD:
+                    project.add(); selected=1; showTrack(); project.save();
+                    say(L"Выберите вход соло и нажмите «Подготовить»."); break;
+                case ID_NEW: {
+                    project.save(); auto next=Project::create(projects);
+                    project=std::move(next); selected=0; showTrack(); say(L"Новый проект."); break;
+                }
+                case ID_SAVE: {
+                    auto path=choose(true,false); if(path.empty()) break;
+                    project.saveAs(path); showTrack(); say(L"Проект сохранён: "+path.wstring()); break;
+                }
+                case ID_LOAD: {
+                    auto path=choose(false,false); if(path.empty()) break;
+                    project.save();
+                    if (!std::filesystem::equivalent(path,project.manifest)) project=Project::open(path);
+                    selected=0; showTrack(); say(L"Проект открыт: "+project.manifest.wstring()); break;
+                }
+                case ID_EXPORT: {
+                    auto path=choose(true,true); if(path.empty()) break;
+                    project.exportMix(path); say(L"Стереомикс сохранён: "+path.wstring()); break;
+                }
                 case ID_REFRESH: refresh(); break;
                 case ID_ARM: arm(); break;
                 case ID_RECORD: {
-                    wchar_t name[49]{}; GetDlgItemTextW(h, ID_NAME, name, 49);
-                    audio.record(folder/takeName(name));
-                    started = GetTickCount64(); say(L"Идёт запись. Нажмите «Стоп», чтобы сохранить WAV."); break;
+                    BOOL valid=FALSE; auto latency=GetDlgItemInt(h,ID_LATENCY,&valid,FALSE);
+                    if (!valid || latency>500) throw std::runtime_error("Latency must be 0..500 ms");
+                    auto backing=project.mix(static_cast<int>(selected));
+                    pendingId=uuid(); skip=Session::leadFrames+latency*rate/1000;
+                    project.save(); project.stageTake(selected,pendingId,skip);
+                    audio.overdub(project.manifest.parent_path()/(pendingId+L".wav"),inputs.at(selection(ID_INPUT)),
+                                  outputs.at(selection(ID_OUTPUT)),std::move(backing));
+                    started = GetTickCount64(); say(L"Три щелчка отсчёта, затем играйте. «Стоп» сохранит дубль."); break;
                 }
                 case ID_STOP: stop(true); break;
                 case ID_PLAY: {
                     const auto& output = outputs.at(selection(ID_OUTPUT));
-                    audio.play(last, output); tail = 0;
+                    audio.play(project.mix(), output); tail = 0;
                     say(L"Воспроизведение · " + output.name + L" · " + audio.format(true)); break;
                 }
                 case ID_OPEN:
@@ -198,8 +265,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     SetProcessDPIAware();
     INITCOMMONCONTROLSEX cc{sizeof(cc), ICC_PROGRESS_CLASS}; InitCommonControlsEx(&cc);
     try {
-        StudioWindow app;
-        return DialogBoxParamW(instance, MAKEINTRESOURCEW(DIALOG_MAIN), nullptr, dialog, reinterpret_cast<LPARAM>(&app)) == -1 ? 1 : 0;
+        int argc=0;
+        auto args=CommandLineToArgvW(GetCommandLineW(),&argc);
+        Path initial;
+        if (args && argc==2) initial=std::filesystem::absolute(args[1]);
+        if (args) LocalFree(args);
+        StudioWindow app(initial);
+        return DialogBoxParamW(instance, MAKEINTRESOURCEW(DIALOG_MAIN), nullptr, dialog, reinterpret_cast<LPARAM>(&app)) == 0 ? 0 : 1;
     } catch (const std::exception& e) {
         MessageBoxW(nullptr, studio::wide(e.what()).c_str(), L"MaxStudio", MB_ICONERROR);
         return 1;
