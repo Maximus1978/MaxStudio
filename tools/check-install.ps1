@@ -75,6 +75,13 @@ try {
             $window = [RecorderUi]::Window($app.Id)
         }
         if ($window -eq [IntPtr]::Zero -or (Item 108) -eq [IntPtr]::Zero) { throw 'Recorder dialog missing' }
+        # DialogBox creates controls before WM_INITDIALOG enumerates WASAPI devices.
+        # Wait for the status set at the end of initialization before checking transport.
+        for ($i=0; $i -lt 100 -and ![RecorderUi]::Text((Item 112)); $i++) {
+            Start-Sleep -Milliseconds 100
+        }
+        if (![RecorderUi]::Text((Item 112))) { throw 'Recorder initialization timed out' }
+        [void][RecorderUi]::Send($window,0,0,0)
         if ((Enabled 108) -or (Enabled 109)) { throw 'Record/Stop enabled before preparing a track' }
         $result.launch = 'PASS: native dialog, Record/Stop initially disabled'
         if ($InputName) {
