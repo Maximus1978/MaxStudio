@@ -37,6 +37,14 @@ jobs:
           $dir = 'dist/${{ matrix.arch }}'
           Copy-Item vendor/miniaudio-LICENSE.txt $dir
           @("commit=$(git rev-parse HEAD)", "host=$([Environment]::OSVersion)", "image=$env:ImageVersion", "PE=$('{0:X4}' -f $machine)", "cmake=$((cmake --version)[0])", "WiX=$((Get-Item build/wix/light.exe).VersionInfo.FileVersion)") | Set-Content "$dir/environment.txt"
+      - name: Isolate x64 recorder and audio check from the network on this disposable runner
+        if: matrix.arch == 'x64'
+        run: |
+          if ((Get-Service MpsSvc).Status -ne 'Running') { throw 'Firewall service unavailable' }
+          Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
+          foreach ($exe in @("$env:LOCALAPPDATA/Programs/MaxStudio/MaxStudio.exe", (Resolve-Path build/x64/Release/audio-check.exe).Path)) {
+            New-NetFirewallRule -DisplayName "MaxStudio offline $exe" -Direction Outbound -Action Block -Profile Any -Program ([IO.Path]::GetFullPath($exe)) -ErrorAction Stop | Select-Object DisplayName,Enabled,Action
+          }
       - name: PCM recording and decoding
         if: matrix.arch == 'x64'
         run: |
@@ -56,4 +64,32 @@ jobs:
           name: MaxStudio-0.1.0-${{ matrix.arch }}
           path: dist/${{ matrix.arch }}/
           if-no-files-found: error
+          retention-days: 90
+
+  native-arm:
+    name: Install and launch on Windows 11 ARM64
+    needs: package
+    runs-on: windows-11-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: MaxStudio-0.1.0-ARM64
+          path: package
+      - name: Verify downloaded MSI and launch native UI
+        shell: pwsh
+        run: |
+          $msi = 'package/MaxStudio-0.1.0-ARM64.msi'
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'ARM64') { throw 'ARM64 host required' }
+          if ((Get-FileHash $msi).Hash -ne ((Get-Content "$msi.sha256") -split ' ')[0]) { throw 'MSI digest mismatch' }
+          ./tools/check-install.ps1 -Package $msi -Evidence evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-11-ARM64-install-check
+          path: evidence/install-check.json
           retention-days: 90
