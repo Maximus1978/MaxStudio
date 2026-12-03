@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-03",
+  "sourceCommit": "2ca572c31885086cb30dc12da8d9a1b74ea0c717",
+  "ciRun": 47186280483,
+  "x64MsiSha256": "7c7402793a6522a3d12c3e89b51029c5958088a47f23683f5d4d57322534803e",
+  "input": "Line (Spark MINI USB)",
+  "output": "Speakers (Spark MINI USB)",
+  "monitorMethod": "WASAPI shared render loopback, PCM16 stereo 44100 Hz, four-second reference; best lag by cross-correlation, Pearson r at that lag; minimum over nonoverlapping 100 ms windows. Results equal in L and R.",
+  "engineComparison": {
+    "reference": "stage02/rhythm-solo.wav",
+    "v020": {
+      "r": 0.732158902923336,
+      "min100ms": 0.2719926987166655
+    },
+    "v021": {
+      "r": 0.9999998835376539,
+      "min100ms": 0.9999983620313485
+    }
+  },
+  "msiGui": {
+    "reference": "RhythmSolo rhythm track after its saved source offset",
+    "r": 0.9999995217562686,
+    "min100ms": 0.9999683079152897,
+    "outputPeriodFrames": 882,
+    "alignmentMs": [
+      40,
+      50,
+      40
+    ],
+    "reopenAt50ms": true,
+    "at50msSourceStartFrame": 68355,
+    "originalSoloPcmHashUnchanged": true,
+    "sparkInputTakePeakPCM16": 0,
+    "sparkProjectReopenedExportFrames": 215208,
+    "sparkProjectReopenedExportSha256": "6b75f599111153831897826d3392061333c01d85c5bdf4b2899c9ddedb204206",
+    "twoAudibleSyntheticTracksReopenedExportSha256": "6243d368acafd17969314f76e7f4e899acdceb296ba716d6a72125c3c2c46d56"
+  },
+  "x64CIInstall": {
+    "msiSha256": "7C7402793A6522A3D12C3E89B51029C5958088A47F23683F5D4D57322534803E",
+    "os": "Microsoft Windows NT 10.0.20348.0",
+    "architecture": "AMD64",
+    "elevated": true,
+    "install": "PASS",
+    "launch": "PASS: native dialog, Record/Stop initially disabled",
+    "uninstall": "PASS"
+  }
+}
