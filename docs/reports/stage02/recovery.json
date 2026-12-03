@@ -1,0 +1,14 @@
+{
+  "create": {
+    "rhythm_sha256": "5069e78ad42b79bca8aa3852de07ac9adb51e62a66a08311e2cbc4c4b8f78cd2",
+    "solo_timeline_frames": 176400
+  },
+  "disconnect": {
+    "rhythm_sha256": "5069e78ad42b79bca8aa3852de07ac9adb51e62a66a08311e2cbc4c4b8f78cd2",
+    "solo_timeline_frames": 44982
+  },
+  "interrupt": {
+    "rhythm_sha256": "5069e78ad42b79bca8aa3852de07ac9adb51e62a66a08311e2cbc4c4b8f78cd2",
+    "solo_timeline_frames": 175413
+  }
+}
