@@ -68,6 +68,8 @@ class StudioWindow {
         listTracks();
         auto name=track().name;
         SetDlgItemTextW(window,ID_NAME,name.c_str());
+        if (!track().source.empty() && track().skip>=Session::leadFrames)
+            SetDlgItemInt(window,ID_LATENCY,((track().skip-Session::leadFrames)*1000+rate/2)/rate,FALSE);
         fill(ID_INPUT,inputs,track().input.empty()?preference(L"Input"):track().input);
         last=track().source.empty()?Path{}:project.manifest.parent_path()/(track().source+L".wav");
         SetDlgItemTextW(window,ID_PATH,(last.empty()?project.manifest:last).c_str());
@@ -114,6 +116,7 @@ class StudioWindow {
         en(ID_ARM, !busy && !audio.armed() && selection(ID_INPUT) >= 0 && GetWindowTextLengthW(GetDlgItem(window,ID_NAME)) > 0);
         en(ID_ADD,!busy && project.tracks.size()==1);
         en(ID_EXPORT,!busy && hasMusic());
+        en(ID_ALIGN,!busy && !last.empty());
         en(ID_RECORD, !busy && audio.armed() && selection(ID_OUTPUT)>=0);
         en(ID_STOP, busy);
         en(ID_PLAY, !busy && hasMusic() && selection(ID_OUTPUT) >= 0);
@@ -224,6 +227,19 @@ public:
                 }
                 case ID_REFRESH: refresh(); break;
                 case ID_ARM: arm(); break;
+                case ID_ALIGN: {
+                    BOOL valid=FALSE;
+                    auto ms=GetDlgItemInt(h,ID_LATENCY,&valid,FALSE);
+                    if(!valid || ms>500) throw std::runtime_error("Latency must be 0..500 ms");
+                    auto offset=Session::leadFrames+ms*rate/1000;
+                    if(std::filesystem::file_size(last)<=44+uint64_t(offset)*4)
+                        throw std::runtime_error("Offset exceeds take length");
+                    auto previous=track().skip;
+                    track().skip=offset;
+                    try { project.save(); } catch(...) { track().skip=previous; throw; }
+                    say(L"Сдвиг сохранён для дорожки «"+track().name+L"». Прослушайте микс.");
+                    break;
+                }
                 case ID_RECORD: {
                     BOOL valid=FALSE; auto latency=GetDlgItemInt(h,ID_LATENCY,&valid,FALSE);
                     if (!valid || latency>500) throw std::runtime_error("Latency must be 0..500 ms");

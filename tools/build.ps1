@@ -18,7 +18,7 @@ if ((Get-FileHash $zip).Hash -ne '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0
 if (!(Test-Path 'build/wix/light.exe')) { Expand-Archive $zip build/wix -Force }
 $payload = (Resolve-Path "$tree/Release").Path
 Run build/wix/candle.exe @('-nologo','-arch',$Architecture.ToLowerInvariant(),"-dPayload=$payload",'-out',"$tree/MaxStudio.wixobj",'installer/MaxStudio.wxs')
-$msi = "$dist/MaxStudio-0.2.0-$Architecture.msi"
+$msi = "$dist/MaxStudio-0.2.1-$Architecture.msi"
 Run build/wix/light.exe @('-nologo','-ext','WixUIExtension','-cultures:en-us','-sval','-spdb','-out',$msi,"$tree/MaxStudio.wixobj")
 $hash = (Get-FileHash $msi).Hash.ToLowerInvariant()
 "$hash  $(Split-Path $msi -Leaf)" | Set-Content "$msi.sha256" -Encoding Ascii

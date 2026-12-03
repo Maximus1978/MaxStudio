@@ -36,7 +36,8 @@ static void record(Project& p,unsigned index,bool crash=false,bool disconnect=fa
         unsigned count=std::min(441u,offset+songFrames-i);
         for(unsigned f=0;f<count;++f)
             input[2*f]=input[2*f+1]=i+f<offset?0:instrument(index,i+f-offset);
-        audio.transfer(input.data(),output.data(),count);
+        audio.ingest(input.data(),count);
+        audio.render(output.data(),count);
         if(index) for(unsigned f=0;f<count;++f) {
             auto time=i+f;
             if(time>=Session::leadFrames && time<Session::leadFrames+songFrames)

@@ -20,3 +20,4 @@
 #define ID_EXPORT 118
 #define ID_NEW 119
 #define ID_LATENCY 120
+#define ID_ALIGN 121

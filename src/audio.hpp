@@ -34,11 +34,10 @@ public:
     void monitor(const Endpoint& input, bool loopback = false);
     void disarm();
     void record(const Path& file); // Explicitly starts a fresh take on the prepared input.
-    // Each callback clocks capture and backing with the same number of frames.
+    // Render is paced by the selected output; capture starts at the first render block.
     static constexpr unsigned leadFrames = rate * 3 / 2;
     void overdub(const Path& file, const Endpoint& input, const Endpoint& output, std::vector<int16_t> backing);
     void preparePerformance(std::vector<int16_t> backing);
-    void transfer(const int16_t* in,int16_t* out,unsigned frames);
     void render(void* buffer, unsigned frames);
     void play(std::vector<int16_t> pcm, const Endpoint& output);
     Path stopRecording();
@@ -46,7 +45,7 @@ public:
     void stopPlaying();
     bool armed() const { return inputOpen; }
     bool recording() const { return writer.joinable(); }
-    bool playing() const { return outputOpen; }
+    bool playing() const { return outputOpen && !backingActive; }
     bool captureLost() const;
     void signalCaptureLoss() { interrupted=true; }
     bool playbackEnded() const;
@@ -78,6 +77,8 @@ private:
     Path destination, partial;
     std::vector<int16_t> playback;
     size_t cursor = 0;
+    bool backingActive=false;
+    std::atomic<bool> captureGate{true};
     unsigned leadRemaining = 0;
     std::atomic<bool> interrupted{false};
     std::atomic<ULONGLONG> heartbeat{0};

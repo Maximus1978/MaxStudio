@@ -48,6 +48,19 @@ int wmain(int argc, wchar_t** argv) {
             }
             return 0;
         }
+        if (mode == L"--overdub-check" && argc==7) {
+            const auto& out=outs.at(std::stoul(argv[3]));
+            Session tap;
+            std::vector<Endpoint> ti,to;
+            tap.devices(ti,to);
+            tap.monitor(out,true);
+            tap.record(argv[6]);
+            session.overdub(argv[5],ins.at(std::stoul(argv[2])),out,Session::readTake(argv[4]));
+            std::this_thread::sleep_for(6500ms);
+            session.stopRecording();
+            tap.stopRecording();
+            return 0;
+        }
         if (mode == L"--tap" && argc==5) {
             session.monitor(outs.at(std::stoul(argv[2])),true);
             session.record(argv[4]);

@@ -30,7 +30,8 @@ BEGIN
     PUSHBUTTON "+ Дорожка", ID_ADD, 198, 245, 72, 17
     LTEXT "Сдвиг, мс", -1, 12, 272, 50, 11
     EDITTEXT ID_LATENCY, 62, 270, 34, 15, ES_NUMBER | WS_TABSTOP
-    LTEXT "Компенсация задержки для следующего дубля", -1, 102, 272, 230, 12
+    PUSHBUTTON "Применить к дублю", ID_ALIGN, 102, 269, 102, 17
+    LTEXT "Больше мс — раньше", -1, 210, 272, 123, 12
     PUSHBUTTON "Новый", ID_NEW, 12, 302, 54, 19
     PUSHBUTTON "Сохранить…", ID_SAVE, 71, 302, 77, 19
     PUSHBUTTON "Открыть проект…", ID_LOAD, 153, 302, 87, 19

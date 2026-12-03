@@ -80,7 +80,7 @@ void Session::disarm() {
     peak = 0;
 }
 bool Session::captureLost() const {
-    return (recording() && interrupted) || (inputOpen && (ma_device_get_state(&inputDevice) != ma_device_state_started ||
+    return (recording() && (interrupted || (backingActive && outputLost()))) || (inputOpen && (ma_device_get_state(&inputDevice) != ma_device_state_started ||
         (recording() && GetTickCount64()-heartbeat.load()>2500)));
 }
 std::wstring Session::format(bool out) const {
@@ -91,8 +91,9 @@ std::wstring Session::format(bool out) const {
     return std::to_wstring(hz) + L" Гц, каналов " + std::to_wstring(ch) + L", период " + std::to_wstring(period) + L" кадров";
 }
 void Session::onCapture(ma_device* d, void*, const void* data, ma_uint32 frames) {
-    static_cast<Session*>(d->pUserData)->heartbeat = GetTickCount64();
-    if (data) static_cast<Session*>(d->pUserData)->ingest(static_cast<const int16_t*>(data), frames);
+    auto& session = *static_cast<Session*>(d->pUserData);
+    session.heartbeat = GetTickCount64();
+    if (data && session.captureGate.load()) session.ingest(static_cast<const int16_t*>(data), frames);
 }
 void Session::ingest(const int16_t* data, unsigned frames) {
     int blockPeak = 0;
@@ -158,37 +159,32 @@ void Session::preparePerformance(std::vector<int16_t> backing) {
     playback=std::move(backing);
     cursor=0; played=false; leadRemaining=leadFrames;
 }
-void Session::transfer(const int16_t* in,int16_t* out,unsigned frames) {
-    if (in) {
-        heartbeat=GetTickCount64();
-        ingest(in,frames);
-    }
-    if (out) render(out,frames);
-}
 void Session::overdub(const Path& file,const Endpoint& input,const Endpoint& output,std::vector<int16_t> backing) {
     disarm();
     stopPlaying();
     preparePerformance(std::move(backing));
-    auto cfg=settings(ma_device_type_capture,input,this);
-    cfg.deviceType=ma_device_type_duplex;
-    cfg.playback.pDeviceID=&output.id;
-    cfg.playback.format=ma_format_s16; cfg.playback.channels=channels;
-    cfg.notificationCallback=[](const ma_device_notification* n) {
+    auto capture=settings(ma_device_type_capture,input,this);
+    auto outputConfig=settings(ma_device_type_playback,output,this);
+    capture.dataCallback=onCapture;
+    outputConfig.dataCallback=onPlayback;
+    capture.notificationCallback=outputConfig.notificationCallback=[](const ma_device_notification* n) {
         if (n->type==ma_device_notification_type_stopped)
             static_cast<Session*>(n->pDevice->pUserData)->signalCaptureLoss();
     };
-    cfg.dataCallback=[](ma_device* d,void* out,const void* in,ma_uint32 frames) {
-        auto& session=*static_cast<Session*>(d->pUserData);
-        session.transfer(static_cast<const int16_t*>(in),static_cast<int16_t*>(out),frames);
-    };
-    check(ma_device_init(&context,&cfg,&inputDevice),"Open duplex endpoints");
+    check(ma_device_init(&context,&capture,&inputDevice),"Open overdub input");
     inputOpen=true;
     try {
+        check(ma_device_init(&context,&outputConfig,&outputDevice),"Open backing output");
+        outputOpen=true;
+        backingActive=true;
+        captureGate=false;
         beginFile(file);
         heartbeat=GetTickCount64();
-        check(ma_device_start(&inputDevice),"Start overdub");
+        check(ma_device_start(&inputDevice),"Start overdub input");
+        check(ma_device_start(&outputDevice),"Start backing output");
     } catch (...) {
         disarm();
+        stopPlaying();
         if (recording()) finishWriter();
         throw;
     }
@@ -249,6 +245,7 @@ Path Session::stopRecording() {
     if (!recording()) throw std::runtime_error("No active recording");
     // Release capture before finalizing even if the endpoint has disappeared.
     disarm();
+    if (backingActive) stopPlaying();
     finishWriter();
     return destination;
 }
@@ -282,6 +279,7 @@ void Session::play(std::vector<int16_t> pcm, const Endpoint& ep) {
 }
 void Session::onPlayback(ma_device* d, void* buffer, const void*, ma_uint32 frames) {
     auto& self = *static_cast<Session*>(d->pUserData);
+    if (!self.captureGate.load()) self.captureGate=true;
     self.render(buffer,frames);
 }
 void Session::render(void* buffer,unsigned frames) {
@@ -306,6 +304,6 @@ bool Session::playbackEnded() const {
 }
 void Session::stopPlaying() {
     if (outputOpen) ma_device_uninit(&outputDevice);
-    outputOpen = false; playback.clear();
+    outputOpen = false; backingActive=false; captureGate=true; playback.clear();
 }
 }
