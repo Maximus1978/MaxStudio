@@ -61,10 +61,81 @@ static void verify(Project& p) {
         expect(out[f*2]==expected && out[f*2+1]==expected,"Post-reopen samples differ");
     }
 }
+static void editing(const Path& dir) {
+    std::filesystem::create_directories(dir/L"before");
+    std::filesystem::create_directories(dir/L"after");
+    auto p=Project::create(dir/L"scratch");
+    p.saveAs(dir/L"before"/L"EightBars.maxstudio");
+    constexpr unsigned total=8*barFrames, left=2*barFrames, right=4*barFrames;
+    std::vector<int16_t> original(total*channels), marker(rate*channels);
+    for(unsigned f=0;f<total;++f) original[2*f]=original[2*f+1]=instrument(0,f);
+    for(unsigned f=0;f<rate;++f) marker[2*f]=marker[2*f+1]=int16_t((int(f%100)-50)*75);
+    writeWave(dir/L"EightBars.wav",original);writeWave(dir/L"BarFive.wav",marker);
+    p.importWave(dir/L"EightBars.wav");
+    auto originalClip=*p.selectedClip();
+    p.saveAs(dir/L"after"/L"Edit.maxstudio");
+    p.cursor=left;p.rangeEnd=right;
+    auto take=uuid();
+    unsigned skip=Session::leadFrames+1764;
+    p.stageTake(0,take,skip);
+    Session audio;
+    audio.beginFile(p.media(take));
+    std::array<int16_t,882> block{};
+    for(unsigned i=0;i<skip+right-left+441;i+=441) {
+        unsigned count=std::min<unsigned>(441,skip+right-left+441-i);
+        for(unsigned f=0;f<count;++f) block[2*f]=block[2*f+1]=i+f<skip?0:instrument(1,i+f-skip);
+        audio.ingest(block.data(),count);
+        if(i%22050==0) Sleep(10);
+    }
+    p.finishTake(audio,0,take,skip);
+    auto clips=p.tracks[0].clips;
+    expect(clips.size()==3 && clips[0].id==originalClip.id && clips[0].length==left &&
+           clips[1].start==left && clips[1].length==right-left && clips[1].offset==skip &&
+           clips[2].start==right && clips[2].offset==right && clips[2].end()==total &&
+           clips[0].id!=clips[2].id,"Punch intervals or identities differ");
+    auto punched=p.mix();
+    for(unsigned f=0;f<total;++f) {
+        auto sample=f>=left && f<right?instrument(1,f-left):instrument(0,f);
+        expect(punched[2*f]==sample && punched[2*f+1]==sample,"Punch PCM mismatch");
+    }
+    p.clipId=clips[2].id;p.edit(Edit::Move,right+rate);
+    expect(p.tracks[0].clips[0].start==0 && p.selectedClip()->start==right+rate,"Independent move failed");
+    p.undo();expect(p.mix()==punched,"Undo move changed playback");
+    p.undo();expect(p.tracks[0].clips.size()==1 && p.tracks[0].clips[0].id==originalClip.id && p.mix()==original,"Single punch Undo failed");
+    p.undo(true);expect(p.mix()==punched && p.tracks[0].clips[2].id==clips[2].id,"Punch Redo failed");
+    p.clipId=clips[0].id;p.edit(Edit::Left,rate);expect(p.selectedClip()->offset==rate,"Left trim source offset");p.undo();
+    p.edit(Edit::Right,rate);expect(p.selectedClip()->end()==rate,"Right trim");p.undo();
+    p.edit(Edit::FadeIn,rate);p.edit(Edit::FadeOut,rate);
+    auto faded=p.mix();expect(faded!=punched && faded.front()==0,"Fade failed");
+    p.edit(Edit::Split,rate/2);expect(p.mix()==faded && p.tracks[0].clips.size()==4,"Split damaged fade envelope");
+    p.undo();p.undo();p.undo();
+    p.add();p.cursor=right;p.rangeEnd=0;p.importWave(dir/L"BarFive.wav");
+    auto added=p.mix(0);
+    expect(added.size()==(right+rate)*channels && std::all_of(added.begin(),added.begin()+right*channels,[](int n){return n==0;}) &&
+        std::equal(marker.begin(),marker.end(),added.begin()+right*channels),"Import audible at wrong frame");
+    auto mix=p.mix();p.exportMix(dir/L"after"/L"Mix.wav");
+    // Full coverage, two partial overlaps, and free space. The neighbouring track must stay intact.
+    p.selected=0;p.cursor=left/2;p.rangeEnd=right+rate;
+    p.placeTake(0,originalClip.source,0,total);
+    expect(p.tracks[0].clips.size()==3 && p.tracks[0].clips[2].offset==right+rate &&
+           p.mix(0)==added,"Multi-clip overwrite affected neighbour");
+    p.undo();p.cursor=total;p.rangeEnd=0;p.placeTake(0,originalClip.source,0,rate);
+    expect(p.tracks[0].clips.size()==4,"Gap append failed");p.undo();
+    p.cursor=0;p.rangeEnd=0;p.selected=0;p.clipId=clips[1].id;p.save();
+    auto file=p.manifest;p.lock.reset();auto reopened=Project::open(file);
+    expect(reopened.mix()==mix && reopened.mix()==Session::readTake(dir/L"after"/L"Mix.wav") &&
+           Session::readTake(reopened.media(originalClip.source))==original,"Reopen/export/original mismatch");
+    for(size_t i=0;i<clips.size();++i) {
+        auto& c=reopened.tracks[0].clips[i];auto& a=clips[i];
+        expect(c.id==a.id && c.source==a.source && c.start==a.start && c.offset==a.offset && c.length==a.length,"Reopened clip changed");
+    }
+    std::cout<<"Punch 176400..352800; 3 clips, Undo=1, restored 705600 frames; import first frame=352800; stereo mix identical\n";
+}
 int wmain(int argc,wchar_t** argv) {
     try {
         expect(argc==3,"project-check --create|--verify|--interrupt|--recover FILE");
         std::wstring mode=argv[1]; Path file=argv[2];
+        if(mode==L"--edit") {editing(file);return 0;}
         if(mode==L"--create" || mode==L"--interrupt" || mode==L"--disconnect") {
             auto p=Project::create(file.parent_path()/L"scratch");
             p.saveAs(file);

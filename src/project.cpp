@@ -1,3 +1,5 @@
+#include <map>
+#include <cmath>
 #include "project.hpp"
 #include <fstream>
 #include <iomanip>
@@ -30,7 +32,12 @@ static void lockProject(Project& p) {
 }
 void Project::add() {
     require(tracks.size()<2,"Two tracks per project");
-    tracks.push_back({uuid(),tracks.empty()?L"Ритм":L"Соло",L"",L"",0});
+    Arrangement next=*this;
+    next.selected=next.tracks.size();
+    next.clipId.clear();
+    next.tracks.push_back({uuid(),tracks.empty()?L"Ритм":L"Соло",L"",{}});
+    if(tracks.empty()) static_cast<Arrangement&>(*this)=std::move(next);
+    else commit(std::move(next));
 }
 Project Project::create(const Path& parent) {
     Project p;
@@ -42,13 +49,7 @@ Project Project::create(const Path& parent) {
     p.save();
     return p;
 }
-void Project::save() const {
-    // UTF-8 quoted strings preserve device IDs, names and relative media identities.
-    std::wostringstream text;
-    text << L"MAXSTUDIO 1 " << id << L" " << tracks.size() << L"\n";
-    for (const auto& t:tracks)
-        text << t.id << L" " << std::quoted(t.name) << L" " << std::quoted(t.input)
-             << L" " << std::quoted(t.source) << L" " << t.skip << L"\n";
+static void atomicText(const Path& manifest,const std::wostringstream& text) {
     auto value=text.str();
     int n=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,value.data(),static_cast<int>(value.size()),nullptr,0,nullptr,nullptr);
     require(n>0,"Invalid project text");
@@ -59,98 +60,264 @@ void Project::save() const {
     f.write(bytes.data(),bytes.size()); f.close();
     require(f.good() && MoveFileExW(temp.c_str(),manifest.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH),"Cannot commit project manifest");
 }
+void Project::save() const {
+    std::wostringstream out;
+    out<<L"MAXSTUDIO 2 "<<id<<L' '<<tracks.size()<<L' '<<selected<<L' '
+       <<std::quoted(clipId)<<L' '<<cursor<<L' '<<rangeEnd<<L'\n';
+    for(const auto& t:tracks) {
+        out<<t.id<<L' '<<std::quoted(t.name)<<L' '<<std::quoted(t.input)<<L' '<<t.clips.size()<<L'\n';
+        for(const auto& c:t.clips)
+            out<<c.id<<L' '<<c.source<<L' '<<c.start<<L' '<<c.offset<<L' '<<c.length<<L' '
+               <<c.envBegin<<L' '<<c.envEnd<<L' '<<c.fadeIn<<L' '<<c.fadeOut<<L' '<<c.captureSkip<<L'\n';
+    }
+    atomicText(manifest,out);
+}
+const Clip* Project::selectedClip() const {
+    const auto& clips=tracks.at(selected).clips;
+    auto it=std::find_if(clips.begin(),clips.end(),[&](auto& c){return c.id==clipId;});
+    return it==clips.end()?nullptr:&*it;
+}
+void Project::commit(Arrangement next) {
+    for(const auto& track:next.tracks) require(track.clips.size()<=65536,"Clip limit reached");
+    past.push_back(*this);
+    static_cast<Arrangement&>(*this)=std::move(next);
+    try {save();} catch(...) {static_cast<Arrangement&>(*this)=std::move(past.back());past.pop_back();throw;}
+    future.clear();
+    if(past.size()>128) past.erase(past.begin());
+}
+bool Project::canUndo(bool redo) const {return !(redo?future:past).empty();}
+void Project::undo(bool redo) {
+    auto& src=redo?future:past;
+    auto& dst=redo?past:future;
+    require(!src.empty(),"History is empty");
+    dst.push_back(*this);
+    static_cast<Arrangement&>(*this)=src.back();
+    try {save();} catch(...) {static_cast<Arrangement&>(*this)=std::move(dst.back());dst.pop_back();throw;}
+    src.pop_back();
+}
+static Clip slice(Clip c,unsigned first,unsigned end) {
+    c.offset+=first-c.start;
+    c.start=first;
+    c.length=end-first;
+    return c;
+}
+void Project::placeTake(size_t index,const std::wstring& source,unsigned skip,unsigned frames) {
+    require(frames>skip && cursor<maxFrames,"Empty recording interval");
+    unsigned end=cursor+std::min(frames-skip,maxFrames-cursor);
+    if(rangeEnd>cursor) end=std::min(end,rangeEnd);
+    Arrangement next=*this;
+    auto& clips=next.tracks.at(index).clips;
+    std::vector<Clip> kept;
+    for(const auto& c:clips) {
+        if(c.end()<=cursor || c.start>=end) {kept.push_back(c);continue;}
+        if(c.start<cursor) kept.push_back(slice(c,c.start,cursor));
+        if(c.end()>end) {
+            auto right=slice(c,end,c.end());
+            if(c.start<cursor) right.id=uuid();
+            kept.push_back(right);
+        }
+    }
+    kept.push_back({source,source,cursor,skip,end-cursor,skip,frames,0,0,skip});
+    std::stable_sort(kept.begin(),kept.end(),[](auto& a,auto& b){return a.start<b.start;});
+    clips=std::move(kept);
+    next.selected=index;next.clipId=source;
+    commit(std::move(next));
+}
 void Project::stageTake(size_t index,const std::wstring& source,unsigned skip) const {
-    Project next=*this;
-    next.tracks.at(index).source=source;
-    next.tracks.at(index).skip=skip;
-    next.manifest=pending();
-    next.save();
+    require(index<tracks.size() && validId(source) && cursor<maxFrames,"Invalid recording target");
+    std::wostringstream out;
+    out<<L"TAKE3 "<<id<<L' '<<tracks[index].id<<L' '<<source<<L' '<<skip<<L' '<<cursor<<L' '<<rangeEnd<<L'\n';
+    atomicText(pending(),out);
 }
 Path Project::finishTake(Session& session,size_t index,const std::wstring& source,unsigned skip) {
     auto wav=session.stopRecording();
-    if ((std::filesystem::file_size(wav)-44)/4<=skip) {
+    unsigned frames=static_cast<unsigned>((std::filesystem::file_size(wav)-44)/4);
+    if(frames<=skip) {
         std::filesystem::remove(pending());
         throw std::runtime_error("Stopped during count-in; raw WAV kept, previous take retained");
     }
-    auto& t=tracks.at(index);
-    t.source=source;
-    t.skip=skip;
-    commitTake();
+    placeTake(index,source,skip,frames);
+    std::filesystem::remove(pending());
     return wav;
 }
-void Project::commitTake() {
-    save();
-    std::filesystem::remove(pending());
+void Project::importWave(const Path& file) {
+    auto source=uuid();
+    auto path=media(source);
+    std::filesystem::copy_file(file,path);
+    try {
+        unsigned frames=static_cast<unsigned>(Session::readTake(path).size()/channels);
+        require(frames<=maxFrames-cursor,"Imported clip exceeds timeline");
+        Arrangement next=*this;
+        next.tracks.at(selected).clips.push_back({source,source,cursor,0,frames,0,frames});
+        next.clipId=source;
+        commit(std::move(next));
+    } catch(...) {std::filesystem::remove(path);throw;}
+}
+void Project::edit(Edit action,unsigned pos) {
+    Arrangement next=*this;
+    auto& clips=next.tracks.at(selected).clips;
+    auto it=std::find_if(clips.begin(),clips.end(),[&](auto& c){return c.id==clipId;});
+    require(it!=clips.end(),"Select a clip");
+    auto& c=*it;
+    switch(action) {
+    case Edit::Move:
+        require(pos<=maxFrames-c.length,"Move exceeds timeline");
+        c.start=pos;break;
+    case Edit::Split: {
+        require(pos>c.start && pos<c.end(),"Split inside the clip");
+        auto right=slice(c,pos,c.end());right.id=uuid();
+        c=slice(c,c.start,pos);
+        clips.push_back(std::move(right));break;
+    }
+    case Edit::Left: {
+        require(pos<c.end() && int64_t(c.offset)+pos>=c.start,"Left edge outside source");
+        unsigned end=c.end();
+        c.offset=unsigned(int64_t(c.offset)+pos-c.start);
+        c.start=pos;c.length=end-pos;break;
+    }
+    case Edit::Right: {
+        require(pos>c.start && pos<=maxFrames,"Invalid right edge");
+        unsigned frames=static_cast<unsigned>(Session::readTake(media(c.source)).size()/channels);
+        require(pos-c.start<=frames-c.offset,"Right edge outside source");
+        c.length=pos-c.start;break;
+    }
+    case Edit::FadeIn:
+        require(pos<=c.length,"Fade exceeds clip");c.envBegin=c.offset;c.fadeIn=pos;break;
+    case Edit::FadeOut:
+        require(pos<=c.length,"Fade exceeds clip");c.envEnd=c.offset+c.length;c.fadeOut=pos;break;
+    case Edit::Align: {
+        require(c.captureSkip && pos<=Session::leadFrames+rate/2,"Select a recorded take");
+        auto offset=int64_t(c.offset)+pos-c.captureSkip;
+        unsigned frames=static_cast<unsigned>(Session::readTake(media(c.source)).size()/channels);
+        require(offset>=0 && offset<frames,"Offset exceeds source");
+        if(c.offset+c.length==frames) c.length=frames-static_cast<unsigned>(offset);
+        else c.length=std::min(c.length,frames-static_cast<unsigned>(offset));
+        require(c.length<=maxFrames-c.start,"Alignment exceeds timeline");
+        c.offset=static_cast<unsigned>(offset);c.captureSkip=pos;break;
+    }
+    }
+    commit(std::move(next));
 }
 void Project::saveAs(const Path& file) {
-    if (file==manifest || (std::filesystem::exists(file) && std::filesystem::equivalent(file,manifest))) { save(); return; }
+    if(file==manifest || (std::filesystem::exists(file)&&std::filesystem::equivalent(file,manifest))) {save();return;}
     require(!std::filesystem::exists(file),"Choose a new project filename");
-    Project next=*this;
-    next.manifest=file;
-    lockProject(next);
-    for (auto& t:tracks) {
-        if(t.source.empty()) continue;
-        auto name=t.source+L".wav";
-        auto src=manifest.parent_path()/name, dst=file.parent_path()/name;
-        if (src!=dst) std::filesystem::copy_file(src,dst);
+    Project next=*this;next.manifest=file;lockProject(next);
+    std::set<std::wstring> sources;
+    auto collect=[&](const Arrangement& a){for(auto& t:a.tracks) for(auto& c:t.clips) sources.insert(c.source);};
+    collect(*this);
+    for(auto& a:past) collect(a);
+    for(auto& a:future) collect(a);
+    for(auto& s:sources) {
+        auto dst=next.media(s),src=media(s);
+        if(std::filesystem::exists(dst) && std::filesystem::equivalent(src,dst)) continue;
+        if(std::filesystem::exists(dst)) {
+            std::ifstream a(src,std::ios::binary),b(dst,std::ios::binary);
+            require(a && b && std::filesystem::file_size(src)==std::filesystem::file_size(dst) &&
+                std::equal(std::istreambuf_iterator<char>(a),{},std::istreambuf_iterator<char>(b)),"Different media already exists");
+        } else std::filesystem::copy_file(src,dst);
     }
-    next.save();
-    *this=std::move(next);
+    next.save();*this=std::move(next);
 }
-static Project readManifest(const Path& file,bool recovery) {
-    Project p;
-    p.manifest=file;
-    require(std::filesystem::file_size(file)<65536,"Invalid manifest size");
+static std::wistringstream readText(const Path& file) {
+    require(std::filesystem::file_size(file)<16*1024*1024,"Invalid manifest size");
     std::ifstream f(file,std::ios::binary);
     std::string bytes{std::istreambuf_iterator<char>(f),{}};
-    std::wistringstream in(wide(bytes.c_str()));
-    std::wstring magic;
-    int version=0,count=0;
-    in >> magic >> version >> p.id >> count;
-    require(magic==L"MAXSTUDIO" && version==1 && validId(p.id) && count>=1 && count<=2,"Invalid project header");
-    std::set<std::wstring> ids;
-    for (int i=0;i<count;++i) {
-        Track t;
-        in >> t.id >> std::quoted(t.name) >> std::quoted(t.input) >> std::quoted(t.source) >> t.skip;
-        require(in.good() && validId(t.id) && ids.insert(t.id).second && t.skip<=rate*3 &&
-                (t.source.empty() || validId(t.source)), "Invalid track");
-        if (!t.source.empty()) {
-            auto wav=file.parent_path()/(t.source+L".wav");
-            if(recovery && !std::filesystem::exists(wav) && !recoverWave(wav)) return {};
-            require(std::filesystem::is_regular_file(wav),"Missing source WAV; restore project folder");
-        }
-        p.tracks.push_back(std::move(t));
+    return std::wistringstream(wide(bytes.c_str()));
+}
+static Project readManifest(const Path& file,bool legacyRecovery=false) {
+    Project p;p.manifest=file;
+    auto in=readText(file);
+    std::wstring magic;unsigned version=0,count=0;
+    in>>magic>>version>>p.id>>count;
+    require(magic==L"MAXSTUDIO" && (version==1 || version==2) && validId(p.id) && count>=1 && count<=2,"Invalid project header");
+    if(version==2) {
+        in>>p.selected>>std::quoted(p.clipId)>>p.cursor>>p.rangeEnd;
+        require(p.selected<count && p.cursor<=maxFrames && p.rangeEnd<=maxFrames,"Invalid selection");
     }
+    std::set<std::wstring> tracks,clips;
+    for(unsigned i=0;i<count;++i) {
+        Track t;in>>t.id>>std::quoted(t.name)>>std::quoted(t.input);
+        require(validId(t.id)&&tracks.insert(t.id).second,"Invalid track");
+        if(version==1) {
+            std::wstring source;unsigned skip=0;in>>std::quoted(source)>>skip;
+            if(!source.empty()) {
+                require(validId(source) && skip<=3*rate,"Invalid legacy source");
+                auto wav=p.media(source);
+                if(legacyRecovery && !std::filesystem::exists(wav) && !recoverWave(wav)) return {};
+                unsigned n=static_cast<unsigned>(Session::readTake(wav).size()/channels);
+                if(n>skip) t.clips.push_back({source,source,0,skip,n-skip,skip,n,0,0,skip});
+            }
+        } else {
+            unsigned n=0;in>>n;require(n<=65536,"Invalid clip count");
+            for(unsigned j=0;j<n;++j) {
+                Clip c;in>>c.id>>c.source>>c.start>>c.offset>>c.length>>c.envBegin>>c.envEnd>>c.fadeIn>>c.fadeOut>>c.captureSkip;
+                require(in && validId(c.id)&&clips.insert(c.id).second &&validId(c.source)&&c.length &&
+                    c.length<=maxFrames && c.start<=maxFrames-c.length && c.offset<=maxFrames-c.length &&
+                    c.envBegin<=maxFrames && c.envEnd<=maxFrames && c.fadeIn<=maxFrames && c.fadeOut<=maxFrames &&
+                    c.captureSkip<=3*rate && std::filesystem::is_regular_file(p.media(c.source)),"Invalid clip or missing source WAV");
+                t.clips.push_back(std::move(c));
+            }
+        }
+        require(!in.fail(),"Incomplete track");p.tracks.push_back(std::move(t));
+    }
+    if(version==1 && !p.tracks.front().clips.empty()) p.clipId=p.tracks.front().clips.front().id;
     return p;
 }
 Project Project::open(const Path& file) {
-    Project p;
-    p.manifest=file; lockProject(p);
-    auto original=readManifest(file,false);
+    Project locked;locked.manifest=file;lockProject(locked);
+    auto p=readManifest(file);
     if(std::filesystem::exists(p.pending())) {
-        auto recovered=readManifest(p.pending(),true);
-        if (!recovered.id.empty()) {
-            require(recovered.id==original.id,"Recovery project ID mismatch");
-            original=std::move(recovered);
+        auto in=readText(p.pending());
+        std::wstring magic,projectId,trackId,source;in>>magic;
+        if(magic==L"MAXSTUDIO") {
+            auto old=readManifest(p.pending(),true);
+            if(!old.id.empty()) {
+                require(old.id==p.id,"Recovery project mismatch");
+                old.manifest=file;old.save();p=std::move(old);
+            }
+        } else {
+            unsigned skip=0,start=0,end=0;in>>projectId>>trackId>>source>>skip>>start>>end;
+            auto t=std::find_if(p.tracks.begin(),p.tracks.end(),[&](auto& v){return v.id==trackId;});
+            require(in && magic==L"TAKE3" && projectId==p.id && t!=p.tracks.end() && validId(source)
+                    && skip<=3*rate && start<maxFrames && end<=maxFrames,"Invalid recovery journal");
+            auto wav=p.media(source);
+            if(std::none_of(t->clips.begin(),t->clips.end(),[&](auto& c){return c.source==source;}) &&
+               (std::filesystem::exists(wav)||recoverWave(wav))) {
+                auto frames=(std::filesystem::file_size(wav)-44)/4;
+                if(frames>skip && frames<=maxFrames) {
+                    p.cursor=start;p.rangeEnd=end;
+                    p.placeTake(size_t(t-p.tracks.begin()),source,skip,static_cast<unsigned>(frames));
+                }
+            }
         }
-        original.manifest=file;
-        original.commitTake();
+        std::filesystem::remove(p.pending());
     }
-    original.lock=std::move(p.lock);
-    return original;
+    p.lock=std::move(locked.lock);return p;
 }
-std::vector<int16_t> Project::mix(int exclude) const {
-    std::vector<int16_t> result;
-    for (size_t i=0;i<tracks.size();++i) {
-        const auto& t=tracks[i];
-        if (static_cast<int>(i)==exclude || t.source.empty()) continue;
-        auto pcm=Session::readTake(manifest.parent_path()/(t.source+L".wav"));
-        size_t begin=std::min(pcm.size(),size_t(t.skip)*channels);
-        auto length=pcm.size()-begin;
-        result.resize(std::max(result.size(),length));
-        for (size_t j=0;j<length;++j)
-            result[j]=static_cast<int16_t>(std::clamp(int(result[j])+int(pcm[begin+j]),-32768,32767));
+std::vector<int16_t> Project::mix(int exclude,unsigned from) const {
+    std::vector<int32_t> sum;
+    std::map<std::wstring,std::vector<int16_t>> sources;
+    for(size_t i=0;i<tracks.size();++i) {
+        if(int(i)==exclude) continue;
+        for(const auto& c:tracks[i].clips) {
+            if(c.end()<=from) continue;
+            auto [it,inserted]=sources.try_emplace(c.source);
+            if(inserted) it->second=Session::readTake(media(c.source));
+            auto& pcm=it->second;
+            require(c.offset+c.length<=pcm.size()/channels,"Clip exceeds source");
+            sum.resize(std::max(sum.size(),size_t(c.end()-from)*channels));
+            for(unsigned f=std::max(c.start,from);f<c.end();++f) {
+                unsigned s=c.offset+f-c.start;
+                double gain=1;
+                if(c.fadeIn) gain*=std::clamp((double(s)-c.envBegin)/c.fadeIn,0.,1.);
+                if(c.fadeOut) gain*=std::clamp((double(c.envEnd)-1-s)/c.fadeOut,0.,1.);
+                for(unsigned ch=0;ch<channels;++ch)
+                    sum[(f-from)*channels+ch]+=int(std::round(pcm[s*channels+ch]*gain));
+            }
+        }
     }
+    std::vector<int16_t> result(sum.size());
+    std::transform(sum.begin(),sum.end(),result.begin(),[](auto v){return int16_t(std::clamp(v,-32768,32767));});
     return result;
 }
 void Project::exportMix(const Path& path) const {

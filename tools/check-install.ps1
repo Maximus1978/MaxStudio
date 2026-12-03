@@ -82,6 +82,8 @@ try {
         }
         if (![RecorderUi]::Text((Item 112))) { throw 'Recorder initialization timed out' }
         [void][RecorderUi]::Send($window,0,0,0)
+        $result.windowTitle = [RecorderUi]::Text($window)
+        if ($result.windowTitle -notmatch 'MaxStudio 0\.3\.0' -or (Item 122) -eq [IntPtr]::Zero) { throw 'Stage 03 version or timeline missing' }
         if ((Enabled 108) -or (Enabled 109)) { throw 'Record/Stop enabled before preparing a track' }
         $result.launch = 'PASS: native dialog, Record/Stop initially disabled'
         if ($InputName) {

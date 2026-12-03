@@ -3,9 +3,9 @@
 #include <commctrl.h>
 #include "controls.h"
 
-DIALOG_MAIN DIALOGEX 0, 0, 346, 334
+DIALOG_MAIN DIALOGEX 0, 0, 674, 334
 STYLE DS_SETFONT | DS_MODALFRAME | WS_MINIMIZEBOX | WS_CAPTION | WS_SYSMENU
-CAPTION "MaxStudio · Две дорожки"
+CAPTION "MaxStudio"
 FONT 10, "Segoe UI"
 BEGIN
     LTEXT "Аудиодорожка", -1, 12, 10, 240, 12
@@ -36,4 +36,33 @@ BEGIN
     PUSHBUTTON "Сохранить…", ID_SAVE, 71, 302, 77, 19
     PUSHBUTTON "Открыть проект…", ID_LOAD, 153, 302, 87, 19
     PUSHBUTTON "Экспорт WAV…", ID_EXPORT, 245, 302, 90, 19
+    LTEXT "Монтаж · 120 BPM · 4/4", -1, 348, 10, 160, 12
+    AUTOCHECKBOX "Сетка · ¼", ID_SNAP, 517, 9, 64, 14
+    PUSHBUTTON "−", ID_ZOUT, 588, 8, 17, 15
+    PUSHBUTTON "+", ID_ZIN, 606, 8, 17, 15
+    PUSHBUTTON "‹", ID_PREV, 626, 8, 17, 15
+    PUSHBUTTON "›", ID_NEXT, 644, 8, 17, 15
+    CONTROL "", ID_TIMELINE, "Static", SS_NOTIFY | WS_BORDER | WS_TABSTOP, 348, 27, 313, 88
+    LTEXT "Выбранный клип", -1, 348, 122, 80, 11
+    COMBOBOX ID_CLIPS, 430, 119, 231, 85, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Такт", -1, 348, 145, 25, 11
+    EDITTEXT ID_BAR, 375, 143, 28, 15, ES_NUMBER | WS_TABSTOP
+    PUSHBUTTON "К началу такта", ID_GO, 407, 142, 86, 17
+    PUSHBUTTON "Конец после такта", ID_END, 497, 142, 97, 17
+    PUSHBUTTON "Без конца", ID_CLEAR, 598, 142, 63, 17
+    LTEXT "Курсор, кадр", -1, 348, 169, 62, 11
+    EDITTEXT ID_CURSOR, 411, 166, 55, 15, ES_NUMBER | WS_TABSTOP
+    LTEXT "", ID_RANGE, 473, 169, 188, 12
+    PUSHBUTTON "К курсору", ID_MOVE, 348, 191, 65, 19
+    PUSHBUTTON "Левый край", ID_LEFT, 417, 191, 70, 19
+    PUSHBUTTON "Правый край", ID_RIGHT, 491, 191, 76, 19
+    PUSHBUTTON "Разрезать", ID_SPLIT, 571, 191, 90, 19
+    LTEXT "Фейд, мс", -1, 348, 224, 49, 11
+    EDITTEXT ID_FADEMS, 399, 221, 43, 15, ES_NUMBER | WS_TABSTOP
+    PUSHBUTTON "Нарастание", ID_FADEIN, 447, 220, 93, 18
+    PUSHBUTTON "Затухание", ID_FADEOUT, 544, 220, 117, 18
+    LTEXT "", ID_INFO, 348, 248, 313, 41, SS_NOPREFIX
+    PUSHBUTTON "Импорт WAV…", ID_IMPORT, 348, 302, 99, 19
+    PUSHBUTTON "Отменить", ID_UNDO, 452, 302, 98, 19
+    PUSHBUTTON "Повторить", ID_REDO, 555, 302, 106, 19
 END
