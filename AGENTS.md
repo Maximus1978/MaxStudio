@@ -4,7 +4,7 @@ Read README.md and docs/HANDOFF.md first, followed by docs/requirements.md, docs
 
 ## Project state
 
-This repository currently contains the migrated product documentation, not a working audio application. Max selected Figma v0.2 as the current working baseline on 2026-12-01; implementation, a final technology stack and all draft UX proposals are NOT thereby approved. The next project phase is prototype refinement unless the user explicitly assigns implementation.
+Stage 01 adds the Windows installation and recording probe. See docs/reports/01.md for the build, actual tests and pending hardware checks. Max selected Figma v0.2 as the current working baseline on 2026-12-01; implementation, a final technology stack and all draft UX proposals are NOT thereby approved. The next project phase is prototype refinement unless the user explicitly assigns implementation.
 
 ## Development handoff
 

@@ -1,0 +1,18 @@
+{
+  "msiSha256": "4883BFF15F2D80E4DBDF4B5685879F139EC6AAD3A930018BE07B1002800F66AA",
+  "os": "Microsoft Windows NT 10.0.22631.0",
+  "architecture": "AMD64",
+  "elevated": false,
+  "install": "PASS",
+  "launch": "PASS: native dialog, Record/Stop initially disabled",
+  "captureFormat": "Вход готов · Headset Microphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+  "meter": "-65 dBFS   •   1 с",
+  "wavBytes": 264644,
+  "frames": 66150,
+  "peakPCM16": 94,
+  "playbackFormat": "Воспроизведение · Headset Earphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+  "wavButton": "enabled",
+  "shellOpen": "Windows передала WAV выбранному по умолчанию проигрывателю.",
+  "physicalPlayback": "WASAPI completed; listening check pending",
+  "uninstall": "PASS"
+}
