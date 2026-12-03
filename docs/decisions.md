@@ -15,7 +15,7 @@
 | UX-MODEL | Одна Studio, общие команды, контекстные панели, независимые настройки | Proposal | [Упрощение](ux/simplification.md) |
 | WIN-SUPPORT | Windows 10 x64, Windows 11 x64, Windows 10 ARM64 и Windows 11 ARM64 входят в целевую матрицу. Первый прогон на Windows 11 x64 | Согласовано, испытания впереди | [Матрица](windows-feasibility.md) |
 | MIA-RELEASE | Первый выпуск — локальная студия с технической основой для будущего обмена. Пользовательская интеграция с Мией следует после локального выпуска | Согласовано | [Контракт данных](data-contracts.md) |
-| TECH-STACK | JUCE/Tracktion и Tauri + native engine — варианты оценки, не утверждённый стек | Undecided | Технический gate ещё не выполнен |
+| TECH-STACK | JUCE/Tracktion и Tauri + native engine — варианты оценки, не утверждённый стек | Производственный стек открыт | Для этапа 01 использованы Win32, WASAPI и miniaudio 0.11.23. [Обоснование и условия распространения](architecture-01.md) |
 | DATA-FORMAT | Предложенный editable project / Mia manifest / export package | Draft | [Data contracts](data-contracts.md) |
 
 Выбор рабочей версии не закрывает аудит, не утверждает архитектуру, не доказывает запись звука и не означает готовность к реализации. Исторические D01–D05 см. [архив](archive/figma-v01.md); они не получают нового статуса автоматически.
