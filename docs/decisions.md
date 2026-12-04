@@ -15,6 +15,7 @@
 | UX-MODEL | Одна Studio, общие команды, контекстные панели, независимые настройки | Proposal | [Упрощение](ux/simplification.md) |
 | WIN-SUPPORT | Windows 10 x64, Windows 11 x64, Windows 10 ARM64 и Windows 11 ARM64 входят в целевую матрицу. Первый прогон на Windows 11 x64 | Согласовано, испытания впереди | [Матрица](windows-feasibility.md) |
 | MIA-RELEASE | Первый выпуск — локальная студия с технической основой для будущего обмена. Пользовательская интеграция с Мией следует после локального выпуска | Согласовано | [Контракт данных](data-contracts.md) |
+| FIGMA-UI-PASS | Полноценная визуальная сверка с Figma v0.2 после этапа 05. Финальная проверка 07 включает результат этого прохода | Согласовано Максом | [Этап 05A](ui-figma-pass.md) |
 | TECH-STACK | JUCE/Tracktion и Tauri + native engine — варианты оценки, не утверждённый стек | Undecided | Технический gate ещё не выполнен |
 | DATA-FORMAT | Предложенный editable project / Mia manifest / export package | Draft | [Data contracts](data-contracts.md) |
 
