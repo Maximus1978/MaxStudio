@@ -1,0 +1,10 @@
+{
+  "application": "MaxStudio 0.3.0 · Монтаж",
+  "mouseTrimLeftFrame": 88200,
+  "mouseTrimRightEndFrame": 617400,
+  "moveWithQuarterNoteSnapFrame": 176400,
+  "splitFrame": 176400,
+  "fadeInFrames": 4410,
+  "fadeOutFrames": 4410,
+  "freeMoveFrame": 12345
+}
