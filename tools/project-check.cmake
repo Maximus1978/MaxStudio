@@ -1,4 +1,5 @@
 string(RANDOM LENGTH 10 ALPHABET abcdef0123456789 run)
+execute_process(COMMAND "${PROBE}" "--edit" "${ROOT}/${run}/edit" COMMAND_ERROR_IS_FATAL ANY)
 foreach(mode IN ITEMS create disconnect interrupt)
   set(dir "${ROOT}/${run}/${mode}")
   file(MAKE_DIRECTORY "${dir}")

@@ -4,27 +4,51 @@
 
 namespace studio {
 std::wstring uuid();
-struct Track {
-    std::wstring id, name, input, source;
-    unsigned skip = 0;
+constexpr unsigned barFrames = rate * 2; // 120 BPM, four quarter notes.
+struct Clip {
+    std::wstring id, source;
+    unsigned start=0, offset=0, length=0;
+    // Envelope anchors are in source frames so slicing preserves the sounding envelope.
+    unsigned envBegin=0, envEnd=0, fadeIn=0, fadeOut=0;
+    unsigned captureSkip=0;
+    unsigned end() const { return start+length; }
 };
-struct Project {
+struct Track {
+    std::wstring id, name, input;
+    std::vector<Clip> clips;
+};
+struct Arrangement {
+    std::vector<Track> tracks;
+    size_t selected=0;
+    std::wstring clipId;
+    unsigned cursor=0, rangeEnd=0;
+};
+enum class Edit { Move, Left, Right, Split, FadeIn, FadeOut, Align };
+struct Project : Arrangement {
     Path manifest;
     std::wstring id;
-    std::vector<Track> tracks;
     std::shared_ptr<void> lock;
     static Project create(const Path& parent);
     static Project open(const Path& file);
     void save() const;
     void saveAs(const Path& file);
-    void stageTake(size_t index, const std::wstring& source,unsigned skip) const;
-    void commitTake();
+    void stageTake(size_t index,const std::wstring& source,unsigned skip) const;
     Path finishTake(Session& session,size_t index,const std::wstring& source,unsigned skip);
     Path pending() const { auto p=manifest; p+=L".pending"; return p; }
+    Path media(const std::wstring& source) const {return manifest.parent_path()/(source+L".wav");}
     void add();
-    std::vector<int16_t> mix(int exclude = -1) const;
+    const Clip* selectedClip() const;
+    void edit(Edit action,unsigned position);
+    void importWave(const Path& file);
+    void placeTake(size_t index,const std::wstring& source,unsigned skip,unsigned frames);
+    void undo(bool redo=false);
+    bool canUndo(bool redo=false) const;
+    std::vector<int16_t> mix(int exclude=-1,unsigned from=0) const;
     void exportMix(const Path& path) const;
+private:
+    std::vector<Arrangement> past,future;
+    void commit(Arrangement next);
 };
 bool recoverWave(const Path& destination);
-void writeWave(const Path& path, const std::vector<int16_t>& pcm);
+void writeWave(const Path& path,const std::vector<int16_t>& pcm);
 }
