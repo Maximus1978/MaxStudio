@@ -1,6 +1,6 @@
 #include <map>
 #include <cmath>
-#include "project.hpp"
+#include "mix.hpp"
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -66,12 +66,35 @@ static void atomicText(const Path& manifest,const std::wostringstream& text) {
     f.write(bytes.data(),bytes.size()); f.close();
     require(f.good() && MoveFileExW(temp.c_str(),manifest.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH),"Cannot commit project manifest");
 }
+static void writeChannel(std::wostream& out,const Channel& c) {
+    out << c.db << ' ' << c.pan << ' ' << c.mute << ' ' << c.solo << ' ' << c.fx.size();
+    for(const auto& f:c.fx)
+        out << ' ' << int(f.type) << ' ' << f.bypass << ' ' << f.bankB << ' ' << f.amount[0] << ' ' << f.amount[1];
+    out << L'\n';
+}
+static Channel readChannel(std::wistream& in) {
+    Channel c;
+    unsigned count=0;
+    in >> c.db >> c.pan >> c.mute >> c.solo >> count;
+    require(count<=8,"Invalid FX count");
+    for(unsigned i=0;i<count;++i) {
+        Slot f;int type=-1;
+        in >> type >> f.bypass >> f.bankB >> f.amount[0] >> f.amount[1];
+        require(type>=0 && type<=2,"Invalid effect type");
+        f.type=Effect(type);
+        c.fx.push_back(f);
+    }
+    require(!in.fail(),"Incomplete mixer settings");
+    validate(c);
+    return c;
+}
 void Project::save() const {
     std::wostringstream out;
-    out<<L"MAXSTUDIO 3 "<<id<<L' '<<tracks.size()<<L' '<<selected<<L' '
+    out<<L"MAXSTUDIO 4 "<<id<<L' '<<tracks.size()<<L' '<<selected<<L' '
        <<std::quoted(clipId)<<L' '<<cursor<<L' '<<rangeEnd<<L'\n';
     for(const auto& t:tracks) {
         out<<t.id<<L' '<<std::quoted(t.name)<<L' '<<std::quoted(t.input)<<L' '<<t.clips.size()<<L' '<<unsigned(t.kind)<<L' '<<t.sound<<L' '<<std::quoted(t.port)<<L'\n';
+        writeChannel(out,t.channel);
         for(const auto& c:t.clips) {
             out<<c.id<<L' '<<c.source<<L' '<<c.start<<L' '<<c.offset<<L' '<<c.length<<L' '
                <<c.envBegin<<L' '<<c.envEnd<<L' '<<c.fadeIn<<L' '<<c.fadeOut<<L' '<<c.captureSkip<<L'\n';
@@ -86,6 +109,8 @@ void Project::save() const {
             }
         }
     }
+    out << bool(mixUndo) << L'\n';
+    if(mixUndo) {out << mixUndo->track << L'\n';writeChannel(out,mixUndo->before);}
     atomicText(manifest,out);
 }
 const Clip* Project::selectedClip() const {
@@ -93,7 +118,15 @@ const Clip* Project::selectedClip() const {
     auto it=std::find_if(clips.begin(),clips.end(),[&](auto& c){return c.id==clipId;});
     return it==clips.end()?nullptr:&*it;
 }
-void Project::commit(Arrangement next) {
+void Project::setChannel(Channel channel) {
+    validate(channel);
+    Arrangement next=*this;
+    next.mixUndo=MixUndo{tracks.at(selected).id,tracks[selected].channel};
+    next.tracks[selected].channel=std::move(channel);
+    commit(std::move(next),true);
+}
+void Project::commit(Arrangement next,bool mixer) {
+    if(!mixer)next.mixUndo.reset();
     for(const auto& track:next.tracks) require(track.clips.size()<=65536,"Clip limit reached");
     past.push_back(*this);
     static_cast<Arrangement&>(*this)=std::move(next);
@@ -245,7 +278,7 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
     auto in=readText(file);
     std::wstring magic;unsigned version=0,count=0;
     in>>magic>>version>>p.id>>count;
-    require(magic==L"MAXSTUDIO" && (version>=1 && version<=3) && validId(p.id) && count>=1 && count<=8,"Invalid project header");
+    require(magic==L"MAXSTUDIO" && (version>=1 && version<=4) && validId(p.id) && count>=1 && count<=8,"Invalid project header");
     if(version>=2) {
         in>>p.selected>>std::quoted(p.clipId)>>p.cursor>>p.rangeEnd;
         require(p.selected<count && p.cursor<=maxFrames && p.rangeEnd<=maxFrames,"Invalid selection");
@@ -269,6 +302,7 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
                 unsigned kind=0;in>>kind>>t.sound>>std::quoted(t.port);
                 require(kind<=3 && t.sound<=1,"Invalid instrument");t.kind=Instrument(kind);
             }
+            if(version>=4)t.channel=readChannel(in);
             for(unsigned j=0;j<n;++j) {
                 Clip c;in>>c.id>>c.source>>c.start>>c.offset>>c.length>>c.envBegin>>c.envEnd>>c.fadeIn>>c.fadeOut>>c.captureSkip;
                 require(in && validId(c.id)&&clips.insert(c.id).second &&validId(c.source)&&c.length &&
@@ -300,12 +334,26 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
         }
         require(!in.fail(),"Incomplete track");p.tracks.push_back(std::move(t));
     }
+    if(version>=4) {
+        bool has=false;in>>has;require(!in.fail(),"Missing mixer history");
+        if(has) {
+            std::wstring track;in>>track;
+            require(tracks.count(track)!=0,"Invalid mixer history");
+            p.mixUndo=MixUndo{track,readChannel(in)};
+        }
+    }
     if(version==1 && !p.tracks.front().clips.empty()) p.clipId=p.tracks.front().clips.front().id;
     return p;
 }
 Project Project::open(const Path& file) {
     Project locked;locked.manifest=file;lockProject(locked);
     auto p=readManifest(file);
+    if(p.mixUndo) {
+        Arrangement before=p;
+        for(auto& track:before.tracks)if(track.id==p.mixUndo->track)track.channel=p.mixUndo->before;
+        before.mixUndo.reset();
+        p.past.push_back(std::move(before));
+    }
     if(std::filesystem::exists(p.pending())) {
         auto in=readText(p.pending());
         std::wstring magic,projectId,trackId,source;in>>magic;
@@ -334,50 +382,7 @@ Project Project::open(const Path& file) {
     }
     p.lock=std::move(locked.lock);return p;
 }
-std::vector<int16_t> Project::mix(int exclude,unsigned from) const {
-    std::vector<int32_t> sum;
-    std::map<std::wstring,std::vector<int16_t>> sources;
-    for(size_t i=0;i<tracks.size();++i) {
-        if(int(i)==exclude) continue;
-        for(const auto& c:tracks[i].clips) {
-            if(c.end()<=from) continue;
-            if(tracks[i].kind!=Instrument::Audio) {
-                auto pattern=renderPattern(c,tracks[i].kind,tracks[i].sound);
-                sum.resize(std::max(sum.size(),size_t(c.end()-from)*channels));
-                for(unsigned frame=std::max(from,c.start);frame<c.end();++frame)
-                    for(unsigned ch=0;ch<channels;++ch)sum[(frame-from)*channels+ch]+=pattern[(frame-c.start)*channels+ch];
-                continue;
-            }
-            auto [it,inserted]=sources.try_emplace(c.source);
-            if(inserted) it->second=Session::readTake(media(c.source));
-            auto& pcm=it->second;
-            require(c.offset+c.length<=pcm.size()/channels,"Clip exceeds source");
-            sum.resize(std::max(sum.size(),size_t(c.end()-from)*channels));
-            for(unsigned f=std::max(c.start,from);f<c.end();++f) {
-                unsigned s=c.offset+f-c.start;
-                double gain=1;
-                if(c.fadeIn) gain*=std::clamp((double(s)-c.envBegin)/c.fadeIn,0.,1.);
-                if(c.fadeOut) gain*=std::clamp((double(c.envEnd)-1-s)/c.fadeOut,0.,1.);
-                for(unsigned ch=0;ch<channels;++ch)
-                    sum[(f-from)*channels+ch]+=int(std::round(pcm[s*channels+ch]*gain));
-            }
-        }
-    }
-    std::vector<int16_t> result(sum.size());
-    std::transform(sum.begin(),sum.end(),result.begin(),[](auto v){return int16_t(std::clamp(v,-32768,32767));});
-    return result;
-}
 void Project::exportMix(const Path& path) const {
-    for (const auto& entry:std::filesystem::directory_iterator(manifest.parent_path())) {
-        if (entry.path().extension()==L".wav" && validId(entry.path().stem().wstring()) &&
-            std::filesystem::exists(path) && std::filesystem::equivalent(path,entry.path()))
-            throw std::runtime_error("Choose a new file; original source is protected");
-    }
-    require(path.extension()==L".wav","Choose a .wav export file");
-    auto pcm=mix();
-    require(!pcm.empty(),"Empty project");
-    Path temp=path.parent_path()/(uuid()+L".tmp");
-    writeWave(temp,pcm);
-    require(MoveFileExW(temp.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH),"Cannot commit exported WAV");
+    exportAudio(*this,path,{});
 }
 }

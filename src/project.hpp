@@ -1,6 +1,9 @@
 #pragma once
 #include "midi.hpp"
 #include <memory>
+#include <optional>
+#include <array>
+#include <functional>
 
 namespace studio {
 std::wstring uuid();
@@ -15,18 +18,32 @@ struct Clip {
     std::vector<std::wstring> origins;
     unsigned end() const { return start+length; }
 };
+enum class Effect { EQ, Compressor, Delay };
+struct Slot {
+    Effect type=Effect::EQ;
+    bool bypass=false, bankB=false;
+    std::array<int,2> amount{};
+};
+struct Channel {
+    int db=0, pan=0;
+    bool mute=false, solo=false;
+    std::vector<Slot> fx;
+};
+struct MixUndo { std::wstring track; Channel before; };
 struct Track {
     std::wstring id, name, input;
     std::vector<Clip> clips;
     Instrument kind=Instrument::Audio;
     unsigned sound=0;
     std::wstring port;
+    Channel channel;
 };
 struct Arrangement {
     std::vector<Track> tracks;
     size_t selected=0;
     std::wstring clipId;
     unsigned cursor=0, rangeEnd=0;
+    std::optional<MixUndo> mixUndo;
 };
 enum class Edit { Move, Left, Right, Split, FadeIn, FadeOut, Align };
 struct Project : Arrangement {
@@ -55,10 +72,12 @@ struct Project : Arrangement {
     void undo(bool redo=false);
     bool canUndo(bool redo=false) const;
     std::vector<int16_t> mix(int exclude=-1,unsigned from=0) const;
+    unsigned duration() const;
+    void setChannel(Channel channel);
     void exportMix(const Path& path) const;
 private:
     std::vector<Arrangement> past,future;
-    void commit(Arrangement next);
+    void commit(Arrangement next,bool mixer=false);
 };
 bool recoverWave(const Path& destination);
 void writeWave(const Path& path,const std::vector<int16_t>& pcm);

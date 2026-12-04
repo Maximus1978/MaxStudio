@@ -300,6 +300,11 @@ void Session::render(void* buffer,unsigned frames) {
     // Allow queued audio to drain before UI tears down the output.
     if(layer) layer->render(out,frames);
     else if (!n) played = true;
+    int highest=0;
+    for(unsigned i=0;i<frames*channels;++i)highest=std::max(highest,std::abs(int(out[i])));
+    int old=masterPeak.load();
+    while(old<highest && !masterPeak.compare_exchange_weak(old,highest)){}
+
 }
 bool Session::playbackEnded() const {
     return outputOpen && played;

@@ -55,6 +55,7 @@ public:
     bool playbackEnded() const;
     bool outputLost() const { return outputOpen && ma_device_get_state(&outputDevice) != ma_device_state_started; }
     bool needsStop() const { return failed || limit; }
+    int readMasterPeak(){return masterPeak.exchange(0);}
     int readPeak() { return peak.exchange(0); }
     std::wstring format(bool output) const;
 
@@ -73,7 +74,7 @@ private:
     ma_device inputDevice{}, outputDevice{};
     bool inputOpen = false, outputOpen = false;
     ma_pcm_rb queue{};
-    std::atomic<int> peak{0};
+    std::atomic<int> peak{0},masterPeak{0};
     std::atomic<bool> writing{false}, failed{false}, limit{false}, played{false};
     unsigned submitted = 0;
     std::thread writer;

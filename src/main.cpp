@@ -1,5 +1,5 @@
 #include <algorithm>
-#include "project.hpp"
+#include "export-dialog.hpp"
 #include "midi-input.hpp"
 #include <commdlg.h>
 #include "controls.h"
@@ -35,6 +35,10 @@ Path dataFolder() {
 class StudioWindow {
     HWND window{};
     MidiLayer layer;
+    std::unique_ptr<Mixer> liveMix;
+    bool mixerVisible=false;
+    size_t fxIndex=0;
+    ExportSettings exportSettings;
     Session audio;
     MidiInput midiIn;
     MidiPass pass;
@@ -194,7 +198,8 @@ class StudioWindow {
             fill({0,top,gutter,top+row},i==project.selected?RGB(202,220,237):RGB(229,234,239));
             RECT label={2,top+2,gutter-1,top+row};auto& t=project.tracks[i];
             SetTextColor(dc,RGB(28,45,66));
-            DrawTextW(dc,t.name.c_str(),-1,&label,DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);
+            auto caption=(t.channel.mute?std::wstring(L"M "):L"")+(t.channel.solo?L"S ":L"")+t.name;
+            DrawTextW(dc,caption.c_str(),-1,&label,DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);
             for(auto& c:t.clips) {
                 if(c.end()<=pageStart || c.start>=pageStart+pageBars*barFrames) continue;
                 RECT box={std::max(gutter,xAt(c.start,r.right)),top+3,std::min<int>(r.right,std::max(xAt(c.start,r.right)+1,xAt(c.end(),r.right))),top+row-3};
@@ -309,6 +314,88 @@ class StudioWindow {
         }
         midiArmed=false;CheckDlgButton(window,ID_REPLACE,BST_UNCHECKED);
     }
+    static const wchar_t* fxName(Effect type) {
+        switch(type){case Effect::EQ:return L"EQ";case Effect::Compressor:return L"Compressor";default:return L"Delay";}
+    }
+    void numeric(int id,int lo,int hi,int current){
+        if(SendDlgItemMessage(window,id,CB_GETCOUNT,0,0)!=hi-lo+1 || id==ID_PARAM){
+            std::vector<std::wstring> numbers;
+            for(int i=lo;i<=hi;++i)numbers.push_back(std::to_wstring(i));
+            combo(id,numbers,current-lo);
+        }else SendDlgItemMessage(window,id,CB_SETCURSEL,current-lo,0);
+    }
+    void mixerControls() {
+        auto& c=track().channel;
+        bool active=!busy() || (liveMix && audio.playing());
+        bool fx=fxIndex<c.fx.size();
+        for(int id:{ID_CHANNELS,ID_DB,ID_PAN,ID_MUTE,ID_SOLO,ID_ADDTYPE})EnableWindow(GetDlgItem(window,id),active);
+        EnableWindow(GetDlgItem(window,ID_FXADD),active && c.fx.size()<8);
+        for(int id:{ID_CHAIN,ID_BYPASS,ID_BANK,ID_PARAM,ID_FXDEL})EnableWindow(GetDlgItem(window,id),active && fx);
+        EnableWindow(GetDlgItem(window,ID_FXUP),active && fx && fxIndex>0);
+        EnableWindow(GetDlgItem(window,ID_FXDOWN),active && fx && fxIndex+1<c.fx.size());
+    }
+    void mixerLayout(){
+        for(int id=ID_CHANNELS;id<=ID_PARAM;++id)ShowWindow(GetDlgItem(window,id),mixerVisible?SW_SHOW:SW_HIDE);
+        SetDlgItemTextW(window,ID_MIXER,mixerVisible?L"Монтаж":L"Mixer");
+        if(!mixerVisible)return;
+        auto& c=track().channel;
+        auto list=GetDlgItem(window,ID_CHANNELS);
+        SendMessage(list,LB_RESETCONTENT,0,0);
+        for(auto& t:project.tracks){
+            auto label=(t.channel.mute?std::wstring(L"M · "):L"")+(t.channel.solo?L"S · ":L"")+t.name+L"  "+std::to_wstring(t.channel.db)+L" дБ";
+            SendMessage(list,LB_ADDSTRING,0,LPARAM(label.c_str()));
+        }
+        SendMessage(list,LB_SETCURSEL,project.selected,0);
+        numeric(ID_DB,-60,12,c.db);numeric(ID_PAN,-100,100,c.pan);
+        CheckDlgButton(window,ID_MUTE,c.mute);CheckDlgButton(window,ID_SOLO,c.solo);
+        std::vector<std::wstring> chain;
+        for(auto& fx:c.fx)chain.push_back(std::to_wstring(chain.size()+1)+L". "+fxName(fx.type)+(fx.bypass?L" · bypass":L""));
+        fxIndex=c.fx.empty()?0:std::min(fxIndex,c.fx.size()-1);
+        combo(ID_CHAIN,chain,c.fx.empty()?-1:int(fxIndex));
+        if(!c.fx.empty()){
+            auto& f=c.fx[fxIndex];CheckDlgButton(window,ID_BYPASS,f.bypass);
+            SendDlgItemMessage(window,ID_BANK,CB_SETCURSEL,f.bankB,0);
+            auto [lo,hi]=limits(f.type);numeric(ID_PARAM,lo,hi,f.amount[f.bankB]);
+            SetDlgItemTextW(window,ID_PARAMLABEL,f.type==Effect::EQ?L"Верхние частоты, дБ":f.type==Effect::Delay?L"Эхо 250 мс, %":L"Порог 4:1, дБFS");
+        }else{
+            SetDlgItemTextW(window,ID_PARAMLABEL,L"");SendDlgItemMessage(window,ID_PARAM,CB_RESETCONTENT,0,0);
+            CheckDlgButton(window,ID_BYPASS,FALSE);SendDlgItemMessage(window,ID_BANK,CB_SETCURSEL,-1,0);
+        }
+        mixerControls();
+    }
+    bool mixCommand(int id,int event) {
+        if(id==ID_MIXER && event==BN_CLICKED){
+            mixerVisible=!mixerVisible;editorId.clear();midiLayout();controls();return true;
+        }
+        if(!mixerVisible || id<ID_CHANNELS || id>ID_PARAM || !IsWindowEnabled(GetDlgItem(window,id)))return false;
+        if(id==ID_CHANNELS && event==LBN_SELCHANGE){
+            project.selected=size_t(SendDlgItemMessage(window,id,LB_GETCURSEL,0,0));
+            project.clipId=track().clips.empty()?L"":track().clips.back().id;fxIndex=0;showTrack();controls();return true;
+        }
+        bool button=id==ID_MUTE || id==ID_SOLO || id==ID_BYPASS || id==ID_FXADD || id==ID_FXDEL || id==ID_FXUP || id==ID_FXDOWN;
+        if(event!=(button?BN_CLICKED:CBN_SELCHANGE))return false;
+        Channel c=track().channel;
+        switch(id){
+        case ID_CHAIN:fxIndex=size_t(selection(id));mixerLayout();return true;
+        case ID_DB:c.db=selection(id)-60;break;
+        case ID_PAN:c.pan=selection(id)-100;break;
+        case ID_MUTE:c.mute=IsDlgButtonChecked(window,id)!=0;break;
+        case ID_SOLO:c.solo=IsDlgButtonChecked(window,id)!=0;break;
+        case ID_FXADD:c.fx.push_back(defaultSlot(Effect(selection(ID_ADDTYPE))));fxIndex=c.fx.size()-1;break;
+        case ID_FXDEL:c.fx.erase(c.fx.begin()+fxIndex);break;
+        case ID_FXUP:std::swap(c.fx.at(fxIndex),c.fx.at(fxIndex-1));--fxIndex;break;
+        case ID_FXDOWN:std::swap(c.fx.at(fxIndex),c.fx.at(fxIndex+1));++fxIndex;break;
+        case ID_BYPASS:c.fx.at(fxIndex).bypass=IsDlgButtonChecked(window,id)!=0;break;
+        case ID_BANK:c.fx.at(fxIndex).bankB=selection(id)==1;break;
+        case ID_PARAM:{
+            auto& f=c.fx.at(fxIndex);f.amount[f.bankB]=limits(f.type).first+selection(id);break;
+        }
+        default:return false;
+        }
+        project.setChannel(c);
+        if(liveMix)liveMix->channel(project.selected,c);
+        mixerLayout();listTracks();controls();InvalidateRect(GetDlgItem(window,ID_TIMELINE),nullptr,FALSE);return true;
+    }
     void midiLayout() {
         auto edited=editorTrack();bool ins=instrument(),open=edited!=nullptr;
         auto show=[&](int id,bool on){ShowWindow(GetDlgItem(window,id),on?SW_SHOW:SW_HIDE);};
@@ -319,9 +406,10 @@ class StudioWindow {
         SetDlgItemTextW(window,ID_INPUTLABEL,ins?L"MIDI-вход":L"Вход");
         SetDlgItemTextW(window,ID_IMPORT,ins?L"Импорт MIDI…":L"Импорт WAV…");
         for(int id:{ID_CURSORLABEL,ID_CURSOR,ID_BARLABEL,ID_BAR,ID_GO,ID_END,ID_CLEAR,ID_RANGE,ID_MOVE,ID_LEFT,ID_RIGHT,ID_SPLIT,
-                    ID_FADELABEL,ID_FADEMS,ID_FADEIN,ID_FADEOUT,ID_INFO})show(id,!open);
-        for(int id:{ID_GRIDTITLE,ID_GRID,ID_BARBACK,ID_BARFORWARD,ID_DOWN,ID_UP,ID_LOOP,ID_QUANT,ID_PORTHELP,ID_VELOCITY,ID_LEN,ID_PATTERN})show(id,open);
-        show(ID_EDITOR,open || (ins && project.selectedClip()));
+                    ID_FADELABEL,ID_FADEMS,ID_FADEIN,ID_FADEOUT,ID_INFO})show(id,!open && !mixerVisible);
+        for(int id:{ID_GRIDTITLE,ID_GRID,ID_BARBACK,ID_BARFORWARD,ID_DOWN,ID_UP,ID_LOOP,ID_QUANT,ID_PORTHELP,ID_VELOCITY,ID_LEN,ID_PATTERN})show(id,open && !mixerVisible);
+        show(ID_EDITOR,!mixerVisible && (open || (ins && project.selectedClip())));
+        mixerLayout();
         if(open){
             SetDlgItemTextW(window,ID_EDITOR,editorVisible() || !ins?L"Монтаж":L"Редактор");
             std::wstring title=(edited->kind==Instrument::Drums?L"Шаги Drums":L"Piano roll · "+edited->name)+
@@ -331,6 +419,7 @@ class StudioWindow {
         } else SetDlgItemTextW(window,ID_EDITOR,L"Редактор");
     }
     void openEditor() {
+        mixerVisible=false;
         if(instrument() && project.selectedClip()){
             editorId=project.clipId;gridPage=0;
             basePitch=track().kind==Instrument::Bass?36:60;
@@ -476,6 +565,7 @@ class StudioWindow {
         for(int id:{ID_DOWN,ID_UP,ID_BARBACK,ID_BARFORWARD,ID_QUANT,ID_VELOCITY,ID_LEN})en(id,editorVisible() && (!busy || looping));
         en(ID_PATTERN,!busy && editorVisible());en(ID_GRID,editorVisible());
         en(ID_LOOP,editorVisible() && (!busy || looping) && selection(ID_OUTPUT)>=0);
+        if(mixerVisible)mixerControls();
         en(ID_EXPORT,!busy && hasMusic());
         auto clip=project.selectedClip();
         en(ID_ALIGN,!busy && clip && clip->captureSkip);
@@ -511,7 +601,7 @@ class StudioWindow {
             say(disconnected ? L"Вход отключён. Полученная часть сохранена. Обновите устройства." :
                 capped ? L"Достигнуто ограничение 30 минут. WAV сохранён." : L"WAV сохранён. Нажмите «Прослушать» или «Открыть WAV».");
         } else if (audio.playing()) {
-            audio.stopPlaying(); tail = 0;
+            audio.stopPlaying(); liveMix.reset(); tail = 0;
             say(L"Воспроизведение завершено.");
         }
     }
@@ -531,13 +621,16 @@ class StudioWindow {
         bool punchEnd=project.rangeEnd>project.cursor && GetTickCount64()-started>
             (uint64_t(skip)+project.rangeEnd-project.cursor)*1000/rate+200;
         if (audio.recording() && (audio.needsStop() || punchEnd)) { stop(true); controls(); }
-        if (audio.playing() && audio.playbackEnded()) {
+        if (audio.playing() && (audio.playbackEnded() || (liveMix && liveMix->ended()))) {
             if (!tail) tail = GetTickCount64();
             if (GetTickCount64() - tail > 200) { stop(false); controls(); }
         } else if (audio.playing() && audio.outputLost()) {
-            looping=false;SetDlgItemTextW(window,ID_LOOP,L"Цикл");audio.stopPlaying(); say(L"Выход отключён. Обновите устройства и выберите другой выход."); controls();
+            looping=false;SetDlgItemTextW(window,ID_LOOP,L"Цикл");audio.stopPlaying(); liveMix.reset(); say(L"Выход отключён. Обновите устройства и выберите другой выход."); controls();
         }
         InvalidateRect(GetDlgItem(window,ID_TIMELINE),nullptr,FALSE);
+        int master=audio.readMasterPeak();
+        auto masterText=master?L"Master "+std::to_wstring(int(std::round(20*std::log10(master/32768.))))+L" дБFS":L"Master —";
+        SetDlgItemTextW(window,ID_MASTER,masterText.c_str());
         int peak = audio.readPeak();
         double db = peak ? 20.0 * std::log10(peak/32768.0) : -90;
         int level = static_cast<int>(std::clamp(db + 80.0, 0.0, 80.0) * 100.0/80.0);
@@ -574,6 +667,7 @@ public:
                     DestroyWindow(h); return TRUE;
                 }
                 SetWindowTextW(h,L"MaxStudio " STUDIO_VERSION L" · Аудио и MIDI");
+                combo(ID_ADDTYPE,{L"EQ",L"Compressor",L"Delay"},0);combo(ID_BANK,{L"A",L"B"},0);
                 combo(ID_TYPE,{L"Audio",L"Drums",L"Bass",L"Keys"},0);
                 SetDlgItemInt(h,ID_VELOCITY,96,FALSE);SetDlgItemInt(h,ID_LEN,1,FALSE);
                 SetWindowSubclass(GetDlgItem(h,ID_GRID),gridProc,1,reinterpret_cast<DWORD_PTR>(this));
@@ -598,6 +692,7 @@ public:
             }
             if (msg != WM_COMMAND) return FALSE;
             int id = LOWORD(wp), event = HIWORD(wp);
+            if(mixCommand(id,event))return TRUE;
             if (id == ID_NAME && event == EN_CHANGE) { if (audio.armed()) audio.disarm();
                 wchar_t text[65]{}; GetDlgItemTextW(h,ID_NAME,text,65);
                 if (!project.tracks.empty()) track().name=text;
@@ -640,8 +735,8 @@ public:
                     reveal(project.cursor); showTrack(); say(L"Проект открыт: "+project.manifest.wstring()); break;
                 }
                 case ID_EXPORT: {
-                    auto path=choose(true,true); if(path.empty()) break;
-                    project.exportMix(path); say(L"Стереомикс сохранён: "+path.wstring()); break;
+                    auto path=exportDialog(h,project,exportSettings);
+                    say(path.empty()?L"Экспорт отменён.":L"Экспорт завершён · "+path.wstring());break;
                 }
                 case ID_GO: case ID_END: {
                     BOOL ok;unsigned bar=GetDlgItemInt(h,ID_BAR,&ok,FALSE);
@@ -720,8 +815,9 @@ public:
                 case ID_STOP: stop(true); break;
                 case ID_PLAY: {
                     const auto& output = outputs.at(selection(ID_OUTPUT));
-                    auto pcm=project.mix(-1,project.cursor); if(pcm.empty()) throw std::runtime_error("No audio after cursor");
-                    audio.play(std::move(pcm), output); started=GetTickCount64();tail = 0;
+                    if(project.cursor>=project.duration())throw std::runtime_error("No audio after cursor");
+                    auto mixer=std::make_unique<Mixer>(project,project.cursor,project.duration());
+                    audio.play({},output,mixer.get());liveMix=std::move(mixer); started=GetTickCount64();tail = 0;
                     say(L"Воспроизведение · " + output.name + L" · " + audio.format(true)); break;
                 }
                 case ID_OPEN:
@@ -746,6 +842,7 @@ INT_PTR CALLBACK dialog(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 }
 }
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
+    CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
     SetProcessDPIAware();
     INITCOMMONCONTROLSEX cc{sizeof(cc), ICC_PROGRESS_CLASS}; InitCommonControlsEx(&cc);
     try {
