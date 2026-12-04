@@ -1,0 +1,14 @@
+{
+  "title": "MaxStudio 0.4.0 · Аудио и MIDI",
+  "winmmInputCount": 0,
+  "mouseStepsAndLiveLoop": true,
+  "drumEventsBeforeAfterUndo": [
+    5,
+    6,
+    6,
+    6
+  ],
+  "keysSavedAfterStopAndSimulatedLoss": true,
+  "reopenedExportSha256": "B4A2554FDBD6EC055A5AAFFEE508C8A2D5A6FB4BED549C44F7FB468A8EBA9BF5",
+  "totalNotes": 29
+}

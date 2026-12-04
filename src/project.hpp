@@ -1,5 +1,5 @@
 #pragma once
-#include "audio.hpp"
+#include "midi.hpp"
 #include <memory>
 
 namespace studio {
@@ -11,11 +11,16 @@ struct Clip {
     // Envelope anchors are in source frames so slicing preserves the sounding envelope.
     unsigned envBegin=0, envEnd=0, fadeIn=0, fadeOut=0;
     unsigned captureSkip=0;
+    std::vector<Note> notes;
+    std::vector<std::wstring> origins;
     unsigned end() const { return start+length; }
 };
 struct Track {
     std::wstring id, name, input;
     std::vector<Clip> clips;
+    Instrument kind=Instrument::Audio;
+    unsigned sound=0;
+    std::wstring port;
 };
 struct Arrangement {
     std::vector<Track> tracks;
@@ -36,7 +41,13 @@ struct Project : Arrangement {
     Path finishTake(Session& session,size_t index,const std::wstring& source,unsigned skip);
     Path pending() const { auto p=manifest; p+=L".pending"; return p; }
     Path media(const std::wstring& source) const {return manifest.parent_path()/(source+L".wav");}
-    void add();
+    void add(Instrument kind=Instrument::Audio);
+    void newPattern();
+    void setSound(unsigned index);
+    void setNotes(std::vector<Note> notes);
+    void importMidi(const Path& file);
+    void midiTake(unsigned first,unsigned end,const std::vector<Note>& notes,bool replace);
+    std::vector<int16_t> renderPattern(const Clip& clip,Instrument kind,unsigned sound) const;
     const Clip* selectedClip() const;
     void edit(Edit action,unsigned position);
     void importWave(const Path& file);

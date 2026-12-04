@@ -1,4 +1,4 @@
-name: Windows stage 03
+name: Windows stage 04
 on:
   pull_request:
     paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
@@ -54,14 +54,14 @@ jobs:
           if ((Get-FileHash dist/x64/synthetic-tone.wav).Hash -ne (Get-FileHash docs/reports/media/synthetic-tone.wav).Hash) { throw 'Reference WAV mismatch' }
       - name: Install, launch native dialog and uninstall on runner
         if: matrix.arch == 'x64'
-        run: ./tools/check-install.ps1 -Package dist/x64/MaxStudio-0.3.0-x64.msi -Evidence build/evidence
+        run: ./tools/check-install.ps1 -Package dist/x64/MaxStudio-0.4.0-x64.msi -Evidence build/evidence
       - name: Include install result
         if: matrix.arch == 'x64'
         run: Copy-Item build/evidence/install-check.json dist/x64/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: MaxStudio-0.3.0-${{ matrix.arch }}
+          name: MaxStudio-0.4.0-${{ matrix.arch }}
           path: dist/${{ matrix.arch }}/
           if-no-files-found: error
           retention-days: 90
@@ -78,12 +78,12 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: MaxStudio-0.3.0-ARM64
+          name: MaxStudio-0.4.0-ARM64
           path: package
       - name: Verify downloaded MSI and launch native UI
         shell: pwsh
         run: |
-          $msi = 'package/MaxStudio-0.3.0-ARM64.msi'
+          $msi = 'package/MaxStudio-0.4.0-ARM64.msi'
           if ($env:PROCESSOR_ARCHITECTURE -ne 'ARM64') { throw 'ARM64 host required' }
           if ((Get-FileHash $msi).Hash -ne ((Get-Content "$msi.sha256") -split ' ')[0]) { throw 'MSI digest mismatch' }
           ./tools/check-install.ps1 -Package $msi -Evidence evidence

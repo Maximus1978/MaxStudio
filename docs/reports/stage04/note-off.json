@@ -1,0 +1,21 @@
+{
+  "output": "Realtek Digital Output (Realtek(R) Audio)",
+  "source": "final packaged EXE 041d8d2, keyboard events sent to app window",
+  "method": "WASAPI shared loopback with silent 7 s reference; two held notes, Stop then simulated MIDI input loss. Peaks in 10 ms windows; exclude 70 ms from sounding edges.",
+  "frames": 311346,
+  "soundingIntervalsSeconds": [
+    [
+      0.66,
+      1.31
+    ],
+    [
+      2.01,
+      2.79
+    ]
+  ],
+  "peakDuringVoices": 2345,
+  "quietAfterStopSeconds": 0.57,
+  "peakAfterStopPCM16": 0,
+  "quietAfterLossSeconds": 4.2,
+  "peakAfterLossPCM16": 0
+}

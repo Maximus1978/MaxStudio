@@ -30,12 +30,18 @@ static void lockProject(Project& p) {
     require(h!=INVALID_HANDLE_VALUE,"Project is busy or read-only");
     p.lock = std::shared_ptr<void>(h,CloseHandle);
 }
-void Project::add() {
-    require(tracks.size()<2,"Two tracks per project");
+void Project::add(Instrument kind) {
+    require(tracks.size()<8,"Eight tracks per project");
     Arrangement next=*this;
     next.selected=next.tracks.size();
     next.clipId.clear();
     next.tracks.push_back({uuid(),tracks.empty()?L"Ритм":L"Соло",L"",{}});
+    if(kind!=Instrument::Audio) {
+        auto& t=next.tracks.back();t.kind=kind;
+        t.name=kind==Instrument::Drums?L"Drums":kind==Instrument::Bass?L"Bass":L"Keys";
+        require(cursor<=maxFrames-barFrames,"No room for a MIDI pattern");
+        auto id=uuid();t.clips.push_back({id,id,cursor,0,barFrames});next.clipId=id;
+    }
     if(tracks.empty()) static_cast<Arrangement&>(*this)=std::move(next);
     else commit(std::move(next));
 }
@@ -62,13 +68,23 @@ static void atomicText(const Path& manifest,const std::wostringstream& text) {
 }
 void Project::save() const {
     std::wostringstream out;
-    out<<L"MAXSTUDIO 2 "<<id<<L' '<<tracks.size()<<L' '<<selected<<L' '
+    out<<L"MAXSTUDIO 3 "<<id<<L' '<<tracks.size()<<L' '<<selected<<L' '
        <<std::quoted(clipId)<<L' '<<cursor<<L' '<<rangeEnd<<L'\n';
     for(const auto& t:tracks) {
-        out<<t.id<<L' '<<std::quoted(t.name)<<L' '<<std::quoted(t.input)<<L' '<<t.clips.size()<<L'\n';
-        for(const auto& c:t.clips)
+        out<<t.id<<L' '<<std::quoted(t.name)<<L' '<<std::quoted(t.input)<<L' '<<t.clips.size()<<L' '<<unsigned(t.kind)<<L' '<<t.sound<<L' '<<std::quoted(t.port)<<L'\n';
+        for(const auto& c:t.clips) {
             out<<c.id<<L' '<<c.source<<L' '<<c.start<<L' '<<c.offset<<L' '<<c.length<<L' '
                <<c.envBegin<<L' '<<c.envEnd<<L' '<<c.fadeIn<<L' '<<c.fadeOut<<L' '<<c.captureSkip<<L'\n';
+            if(t.kind!=Instrument::Audio) {
+                out<<c.origins.size()<<L' '<<c.notes.size()<<L'\n';
+                for(auto& origin:c.origins)out<<origin<<L'\n';
+                for(auto& n:c.notes) {
+                    out<<n.start<<L' '<<n.length<<L' '<<n.pitch<<L' '<<n.velocity<<L' '<<n.channel;
+                    if(n.originalLength)out<<L' '<<n.voiceOffset<<L' '<<n.originalLength;
+                    out<<L'\n';
+                }
+            }
+        }
     }
     atomicText(manifest,out);
 }
@@ -203,12 +219,12 @@ void Project::saveAs(const Path& file) {
     require(!std::filesystem::exists(file),"Choose a new project filename");
     Project next=*this;next.manifest=file;lockProject(next);
     std::set<std::wstring> sources;
-    auto collect=[&](const Arrangement& a){for(auto& t:a.tracks) for(auto& c:t.clips) sources.insert(c.source);};
+    auto collect=[&](const Arrangement& a){for(auto& t:a.tracks) for(auto& c:t.clips) {if(t.kind==Instrument::Audio)sources.insert(c.source+L".wav");for(auto& origin:c.origins)sources.insert(origin+L".mid");}};
     collect(*this);
     for(auto& a:past) collect(a);
     for(auto& a:future) collect(a);
     for(auto& s:sources) {
-        auto dst=next.media(s),src=media(s);
+        auto dst=next.manifest.parent_path()/s,src=manifest.parent_path()/s;
         if(std::filesystem::exists(dst) && std::filesystem::equivalent(src,dst)) continue;
         if(std::filesystem::exists(dst)) {
             std::ifstream a(src,std::ios::binary),b(dst,std::ios::binary);
@@ -229,8 +245,8 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
     auto in=readText(file);
     std::wstring magic;unsigned version=0,count=0;
     in>>magic>>version>>p.id>>count;
-    require(magic==L"MAXSTUDIO" && (version==1 || version==2) && validId(p.id) && count>=1 && count<=2,"Invalid project header");
-    if(version==2) {
+    require(magic==L"MAXSTUDIO" && (version>=1 && version<=3) && validId(p.id) && count>=1 && count<=8,"Invalid project header");
+    if(version>=2) {
         in>>p.selected>>std::quoted(p.clipId)>>p.cursor>>p.rangeEnd;
         require(p.selected<count && p.cursor<=maxFrames && p.rangeEnd<=maxFrames,"Invalid selection");
     }
@@ -249,12 +265,36 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
             }
         } else {
             unsigned n=0;in>>n;require(n<=65536,"Invalid clip count");
+            if(version>=3) {
+                unsigned kind=0;in>>kind>>t.sound>>std::quoted(t.port);
+                require(kind<=3 && t.sound<=1,"Invalid instrument");t.kind=Instrument(kind);
+            }
             for(unsigned j=0;j<n;++j) {
                 Clip c;in>>c.id>>c.source>>c.start>>c.offset>>c.length>>c.envBegin>>c.envEnd>>c.fadeIn>>c.fadeOut>>c.captureSkip;
                 require(in && validId(c.id)&&clips.insert(c.id).second &&validId(c.source)&&c.length &&
                     c.length<=maxFrames && c.start<=maxFrames-c.length && c.offset<=maxFrames-c.length &&
                     c.envBegin<=maxFrames && c.envEnd<=maxFrames && c.fadeIn<=maxFrames && c.fadeOut<=maxFrames &&
-                    c.captureSkip<=3*rate && std::filesystem::is_regular_file(p.media(c.source)),"Invalid clip or missing source WAV");
+                    c.captureSkip<=3*rate && (t.kind!=Instrument::Audio || std::filesystem::is_regular_file(p.media(c.source))),"Invalid clip or missing source WAV");
+                if(t.kind!=Instrument::Audio) {
+                    unsigned sources=0,events=0;in>>sources>>events;
+                    require(sources<=65536 && events<=65536,"Invalid MIDI pattern size");
+                    for(unsigned s=0;s<sources;++s) {
+                        std::wstring origin;in>>origin;
+                        require(validId(origin) && std::filesystem::is_regular_file(file.parent_path()/(origin+L".mid")),"Missing MIDI source");
+                        c.origins.push_back(origin);
+                    }
+                    for(unsigned k=0;k<events;++k) {
+                        Note note;in>>note.start>>note.length>>note.pitch>>note.velocity>>note.channel;
+                        require(in && note.length && note.length<=c.length && note.start<=c.length-note.length && note.velocity && note.velocity<=127 && note.pitch<=127 && note.channel<=15,"Invalid MIDI note");
+                        std::wstring extra;std::getline(in,extra);
+                        if(extra.find_first_not_of(L" \t\r")!=std::wstring::npos) {
+                            std::wistringstream slice(extra);slice>>note.voiceOffset>>note.originalLength;
+                            require(!slice.fail() && note.originalLength<=maxFrames &&
+                                note.length<=note.originalLength && note.voiceOffset<=note.originalLength-note.length,"Invalid MIDI note slice");
+                        }
+                        c.notes.push_back(note);
+                    }
+                }
                 t.clips.push_back(std::move(c));
             }
         }
@@ -301,6 +341,13 @@ std::vector<int16_t> Project::mix(int exclude,unsigned from) const {
         if(int(i)==exclude) continue;
         for(const auto& c:tracks[i].clips) {
             if(c.end()<=from) continue;
+            if(tracks[i].kind!=Instrument::Audio) {
+                auto pattern=renderPattern(c,tracks[i].kind,tracks[i].sound);
+                sum.resize(std::max(sum.size(),size_t(c.end()-from)*channels));
+                for(unsigned frame=std::max(from,c.start);frame<c.end();++frame)
+                    for(unsigned ch=0;ch<channels;++ch)sum[(frame-from)*channels+ch]+=pattern[(frame-c.start)*channels+ch];
+                continue;
+            }
             auto [it,inserted]=sources.try_emplace(c.source);
             if(inserted) it->second=Session::readTake(media(c.source));
             auto& pcm=it->second;
