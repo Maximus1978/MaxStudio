@@ -264,8 +264,9 @@ std::vector<int16_t> Session::readTake(const Path& file) {
     return pcm;
 }
 void Session::play(const Path& file, const Endpoint& ep) { play(readTake(file),ep); }
-void Session::play(std::vector<int16_t> pcm, const Endpoint& ep) {
+void Session::play(std::vector<int16_t> pcm, const Endpoint& ep,AudioLayer* extra) {
     stopPlaying();
+    layer=extra;
     playback = std::move(pcm);
     leadRemaining=0;
     cursor = 0; played = false;
@@ -297,13 +298,15 @@ void Session::render(void* buffer,unsigned frames) {
     std::fill(out + n, out + frames * channels, int16_t{});
     cursor += n;
     // Allow queued audio to drain before UI tears down the output.
-    if (!n) played = true;
+    if(layer) layer->render(out,frames);
+    else if (!n) played = true;
 }
 bool Session::playbackEnded() const {
     return outputOpen && played;
 }
 void Session::stopPlaying() {
     if (outputOpen) ma_device_uninit(&outputDevice);
+    layer=nullptr;
     outputOpen = false; backingActive=false; captureGate=true; playback.clear();
 }
 }

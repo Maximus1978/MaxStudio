@@ -24,6 +24,10 @@ struct Endpoint {
 std::wstring wide(const char* utf8);
 void check(ma_result result, const char* operation);
 
+struct AudioLayer {
+    virtual void render(int16_t* output,unsigned frames)=0;
+    virtual ~AudioLayer()=default;
+};
 class Session {
 public:
     Session();
@@ -39,7 +43,7 @@ public:
     void overdub(const Path& file, const Endpoint& input, const Endpoint& output, std::vector<int16_t> backing);
     void preparePerformance(std::vector<int16_t> backing);
     void render(void* buffer, unsigned frames);
-    void play(std::vector<int16_t> pcm, const Endpoint& output);
+    void play(std::vector<int16_t> pcm, const Endpoint& output,AudioLayer* layer=nullptr);
     Path stopRecording();
     void play(const Path& file, const Endpoint& output);
     void stopPlaying();
@@ -76,6 +80,7 @@ private:
     FILE* stream = nullptr;
     Path destination, partial;
     std::vector<int16_t> playback;
+    AudioLayer* layer=nullptr;
     size_t cursor = 0;
     bool backingActive=false;
     std::atomic<bool> captureGate{true};
