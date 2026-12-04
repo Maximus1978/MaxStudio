@@ -27,3 +27,6 @@ enable_testing()
 add_test(NAME two-tracks COMMAND ${CMAKE_COMMAND} -DPROBE=$<TARGET_FILE:project-check>
   -DROOT=${CMAKE_CURRENT_BINARY_DIR}/checks -P ${CMAKE_CURRENT_SOURCE_DIR}/tools/project-check.cmake)
 add_test(NAME wav-round-trip COMMAND audio-check --round-trip "${CMAKE_CURRENT_BINARY_DIR}/synthetic-tone.wav")
+add_executable(midi-check tools/midi-check.cpp)
+target_link_libraries(midi-check PRIVATE audio)
+add_test(NAME midi-instruments COMMAND midi-check "${CMAKE_CURRENT_BINARY_DIR}/midi-checks")
