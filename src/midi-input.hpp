@@ -42,11 +42,14 @@ public:
             throw std::runtime_error("Cannot open MIDI input");
         if(midiInStart(device)){close();throw std::runtime_error("Cannot start MIDI input");}
     }
-    void close() {
+    template<class Receiver> void stop(Receiver receive) {
         if(!device)return;
         midiInStop(device);midiInReset(device);midiInClose(device);device=nullptr;
-        MSG msg;while(PeekMessageW(&msg,window,packet,lost,PM_REMOVE)){}
+        MSG msg;
+        while(PeekMessageW(&msg,window,packet,lost,PM_REMOVE))
+            if(msg.message==packet)receive(unsigned(msg.wParam),DWORD(msg.lParam));
     }
+    void close(){stop([](unsigned,DWORD){});}
     ~MidiInput(){close();}
 };
 }

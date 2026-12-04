@@ -277,11 +277,20 @@ class StudioWindow {
         return n;
     }
     static unsigned stepFrame(unsigned step){return (uint64_t(step)*barFrames+8)/16;}
-    unsigned pitchAt(unsigned row) const {
-        static const unsigned drums[]={46,42,45,39,38,36};
-        return project.tracks[project.selected].kind==Instrument::Drums?drums[row]:basePitch+11-row;
+    const Track* editorTrack() const {
+        if(editorId.empty())return nullptr;
+        for(const auto& t:project.tracks)for(const auto& c:t.clips)if(c.id==editorId)return &t;
+        return nullptr;
     }
-    unsigned rowCount() const {return project.tracks[project.selected].kind==Instrument::Drums?6:12;}
+    const Clip* editorClip(const Track& t) const {
+        auto found=std::find_if(t.clips.begin(),t.clips.end(),[&](auto& c){return c.id==editorId;});
+        return found==t.clips.end()?nullptr:&*found;
+    }
+    unsigned pitchAt(unsigned row,Instrument kind) const {
+        static const unsigned drums[]={46,42,45,39,38,36};
+        return kind==Instrument::Drums?drums[row]:basePitch+11-row;
+    }
+    static unsigned rowCount(Instrument kind) {return kind==Instrument::Drums?6:12;}
     void combo(int control,const std::vector<std::wstring>& choices,int current) {
         auto h=GetDlgItem(window,control);SendMessageW(h,CB_RESETCONTENT,0,0);
         for(auto& name:choices)SendMessageW(h,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name.c_str()));
@@ -301,7 +310,7 @@ class StudioWindow {
         midiArmed=false;CheckDlgButton(window,ID_REPLACE,BST_UNCHECKED);
     }
     void midiLayout() {
-        bool ins=instrument(),open=editorVisible();
+        auto edited=editorTrack();bool ins=instrument(),open=edited!=nullptr;
         auto show=[&](int id,bool on){ShowWindow(GetDlgItem(window,id),on?SW_SHOW:SW_HIDE);};
         show(ID_INPUT,!ins);show(ID_PORT,ins);show(ID_SOUND,ins);show(ID_LATENCY,!ins);
         SetDlgItemTextW(window,ID_LEVELTITLE,ins?L"Исполнение":L"Уровень входа");
@@ -312,11 +321,11 @@ class StudioWindow {
         for(int id:{ID_CURSORLABEL,ID_CURSOR,ID_BARLABEL,ID_BAR,ID_GO,ID_END,ID_CLEAR,ID_RANGE,ID_MOVE,ID_LEFT,ID_RIGHT,ID_SPLIT,
                     ID_FADELABEL,ID_FADEMS,ID_FADEIN,ID_FADEOUT,ID_INFO})show(id,!open);
         for(int id:{ID_GRIDTITLE,ID_GRID,ID_BARBACK,ID_BARFORWARD,ID_DOWN,ID_UP,ID_LOOP,ID_QUANT,ID_PORTHELP,ID_VELOCITY,ID_LEN,ID_PATTERN})show(id,open);
-        show(ID_EDITOR,ins && project.selectedClip());
+        show(ID_EDITOR,open || (ins && project.selectedClip()));
         if(open){
-            SetDlgItemTextW(window,ID_EDITOR,L"Монтаж");
-            std::wstring title=(track().kind==Instrument::Drums?L"Шаги Drums":L"Piano roll · "+track().name)+
-                std::wstring(L" · такт ")+std::to_wstring(gridPage+1)+L" · 1/16";
+            SetDlgItemTextW(window,ID_EDITOR,editorVisible() || !ins?L"Монтаж":L"Редактор");
+            std::wstring title=(edited->kind==Instrument::Drums?L"Шаги Drums":L"Piano roll · "+edited->name)+
+                std::wstring(L" · такт клипа ")+std::to_wstring(gridPage+1)+L" · 1/16";
             SetDlgItemTextW(window,ID_GRIDTITLE,title.c_str());
             InvalidateRect(GetDlgItem(window,ID_GRID),nullptr,FALSE);
         } else SetDlgItemTextW(window,ID_EDITOR,L"Редактор");
@@ -338,17 +347,17 @@ class StudioWindow {
     void paintGrid(HWND h) {
         PAINTSTRUCT ps;auto dc=BeginPaint(h,&ps);RECT r;GetClientRect(h,&r);
         FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
-        if(editorVisible()){
+        if(auto edited=editorTrack()){
             auto font=SelectObject(dc,reinterpret_cast<HFONT>(SendMessageW(window,WM_GETFONT,0,0)));
             SetBkMode(dc,TRANSPARENT);
             constexpr int margin=62;
-            auto rows=rowCount();auto clip=project.selectedClip();
+            auto rows=rowCount(edited->kind);auto clip=editorClip(*edited);
             auto x=[&](unsigned local){return margin+int(int64_t(local-gridPage*barFrames)*(r.right-margin)/barFrames);};
             for(unsigned row=0;row<rows;++row){
-                auto pitch=pitchAt(row);
+                auto pitch=pitchAt(row,edited->kind);
                 static const wchar_t* names[]={L"C",L"C♯",L"D",L"D♯",L"E",L"F",L"F♯",L"G",L"G♯",L"A",L"A♯",L"B"};
                 static const wchar_t* drums[]={L"Open hat",L"Hi-hat",L"Tom",L"Clap",L"Snare",L"Kick"};
-                std::wstring label=track().kind==Instrument::Drums?drums[row]:names[pitch%12]+std::to_wstring(int(pitch/12)-1);
+                std::wstring label=edited->kind==Instrument::Drums?drums[row]:names[pitch%12]+std::to_wstring(int(pitch/12)-1);
                 RECT key={0,LONG(row*r.bottom/rows),margin,LONG((row+1)*r.bottom/rows)};
                 SetTextColor(dc,RGB(27,48,62));
                 DrawTextW(dc,label.c_str(),-1,&key,DT_CENTER|DT_VCENTER|DT_SINGLELINE);
@@ -382,8 +391,8 @@ class StudioWindow {
     }
     void gridMouse(HWND h,UINT msg,int x,int y,WPARAM flags) {
         if(!editorVisible() || (busy() && !midiRecording && !looping))return;
-        RECT r;GetClientRect(h,&r);constexpr int margin=62;auto rows=rowCount();
-        unsigned row=std::clamp<int>(y*int(rows)/std::max(1L,r.bottom),0,rows-1),pitch=pitchAt(row);
+        RECT r;GetClientRect(h,&r);constexpr int margin=62;auto rows=rowCount(track().kind);
+        unsigned row=std::clamp<int>(y*int(rows)/std::max(1L,r.bottom),0,rows-1),pitch=pitchAt(row,track().kind);
         unsigned col=std::clamp<int>((x-margin)*16/std::max(1L,r.right-margin),0,15);
         unsigned step=gridPage*16+col,frame=stepFrame(step),end=stepFrame(step+1);
         if(msg==WM_LBUTTONUP && mousePitch>=0){keyEvent(mousePitch,false);mousePitch=-1;ReleaseCapture();return;}
@@ -447,7 +456,11 @@ class StudioWindow {
     }
     void finishMidi(bool lostPort) {
         unsigned end=std::max(lastEvent,midiTime());
-        midiIn.close();midiRecording=false;layer.silence();audio.stopPlaying();pass.finish(end);
+        midiIn.stop([&](unsigned data,DWORD ms){
+            auto frame=uint64_t(ms)*rate/1000;
+            if(frame<=end)receive(data,unsigned(frame));
+        });
+        midiRecording=false;layer.silence();audio.stopPlaying();pass.finish(end);
         project.midiTake(project.cursor,project.cursor+end,pass.notes,replacing);
         midiArmed=!lostPort;mousePitch=-1;pcDown.fill(-1);if(GetCapture()==GetDlgItem(window,ID_GRID))ReleaseCapture();CheckDlgButton(window,ID_REPLACE,BST_UNCHECKED);
         editorId=project.clipId;syncTimeline();controls();
@@ -460,8 +473,9 @@ class StudioWindow {
         en(ID_ARM, !busy && (instrument()?(!midiArmed && selection(ID_PORT)>=0):(!audio.armed() && selection(ID_INPUT)>=0)) && GetWindowTextLengthW(GetDlgItem(window,ID_NAME)) > 0);
         en(ID_ADD,!busy && project.tracks.size()<8);
         for(int id:{ID_TYPE,ID_PORT,ID_SOUND,ID_REPLACE,ID_EDITOR,ID_PATTERN})en(id,!busy);
-        for(int id:{ID_DOWN,ID_UP,ID_BARBACK,ID_BARFORWARD,ID_QUANT,ID_VELOCITY,ID_LEN})en(id,!busy || looping);
-        en(ID_LOOP,(!busy || looping) && selection(ID_OUTPUT)>=0);
+        for(int id:{ID_DOWN,ID_UP,ID_BARBACK,ID_BARFORWARD,ID_QUANT,ID_VELOCITY,ID_LEN})en(id,editorVisible() && (!busy || looping));
+        en(ID_PATTERN,!busy && editorVisible());en(ID_GRID,editorVisible());
+        en(ID_LOOP,editorVisible() && (!busy || looping) && selection(ID_OUTPUT)>=0);
         en(ID_EXPORT,!busy && hasMusic());
         auto clip=project.selectedClip();
         en(ID_ALIGN,!busy && clip && clip->captureSkip);
@@ -662,7 +676,7 @@ public:
                     showTrack();say(instrument()?L"MIDI добавлен на курсоре.":L"WAV добавлен на курсоре.");break;
                 }
                 case ID_REFRESH: refresh();setupMidiTrack();midiLayout();break;
-                case ID_EDITOR: if(editorVisible()){editorId.clear();midiLayout();}else openEditor();break;
+                case ID_EDITOR: if(editorVisible() || !instrument()){editorId.clear();midiLayout();}else openEditor();break;
                 case ID_DOWN:basePitch=basePitch>=12?basePitch-12:0;midiLayout();break;
                 case ID_UP:basePitch=std::min(116u,basePitch+12);midiLayout();break;
                 case ID_BARBACK:if(gridPage)--gridPage;midiLayout();break;
