@@ -78,7 +78,11 @@ void Project::save() const {
             if(t.kind!=Instrument::Audio) {
                 out<<c.origins.size()<<L' '<<c.notes.size()<<L'\n';
                 for(auto& origin:c.origins)out<<origin<<L'\n';
-                for(auto& n:c.notes)out<<n.start<<L' '<<n.length<<L' '<<n.pitch<<L' '<<n.velocity<<L' '<<n.channel<<L'\n';
+                for(auto& n:c.notes) {
+                    out<<n.start<<L' '<<n.length<<L' '<<n.pitch<<L' '<<n.velocity<<L' '<<n.channel;
+                    if(n.originalLength)out<<L' '<<n.voiceOffset<<L' '<<n.originalLength;
+                    out<<L'\n';
+                }
             }
         }
     }
@@ -282,6 +286,12 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
                     for(unsigned k=0;k<events;++k) {
                         Note note;in>>note.start>>note.length>>note.pitch>>note.velocity>>note.channel;
                         require(in && note.length && note.length<=c.length && note.start<=c.length-note.length && note.velocity && note.velocity<=127 && note.pitch<=127 && note.channel<=15,"Invalid MIDI note");
+                        std::wstring extra;std::getline(in,extra);
+                        if(extra.find_first_not_of(L" \t\r")!=std::wstring::npos) {
+                            std::wistringstream slice(extra);slice>>note.voiceOffset>>note.originalLength;
+                            require(!slice.fail() && note.originalLength<=maxFrames &&
+                                note.length<=note.originalLength && note.voiceOffset<=note.originalLength-note.length,"Invalid MIDI note slice");
+                        }
                         c.notes.push_back(note);
                     }
                 }

@@ -7,6 +7,8 @@ namespace studio {
 enum class Instrument : unsigned {Audio, Drums, Bass, Keys};
 struct Note {
     unsigned start=0, length=1, pitch=60, velocity=96, channel=0;
+    // A punch may retain a slice of a sounding note. Continue its original oscillator and envelope.
+    unsigned voiceOffset=0,originalLength=0;
     unsigned end() const {return start+length;}
 };
 struct HeldNote {Note note; bool released=false;};

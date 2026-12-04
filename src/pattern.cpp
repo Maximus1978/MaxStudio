@@ -48,8 +48,9 @@ void Project::midiTake(unsigned first,unsigned end,const std::vector<Note>& note
         for(auto n:c.notes) {
             unsigned a=c.start+n.start,b=a+n.length;
             if(b<=first || a>=end){keep.push_back(n);continue;}
+            if(!n.originalLength)n.originalLength=n.length;
             if(a<first){auto left=n;left.length=first-a;keep.push_back(left);}
-            if(b>end){n.start=end-c.start;n.length=b-end;keep.push_back(n);}
+            if(b>end){n.voiceOffset+=end-a;n.start=end-c.start;n.length=b-end;keep.push_back(n);}
         }
         c.notes=std::move(keep);
     }
@@ -67,10 +68,11 @@ void Project::midiTake(unsigned first,unsigned end,const std::vector<Note>& note
 std::vector<int16_t> Project::renderPattern(const Clip& c,Instrument kind,unsigned sound) const {
     std::vector<int32_t> mono(c.length);
     for(const auto& n:c.notes) {
-        auto length=voiceDuration(kind,n.pitch,n.length);
-        for(unsigned age=0;age<length;++age) {
+        auto length=voiceDuration(kind,n.pitch,n.originalLength?n.originalLength:n.length);
+        for(unsigned f=0;f<n.length && n.voiceOffset+f<length;++f) {
+            unsigned age=n.voiceOffset+f;
             double release=std::min(1.,double(length-1-age)/64.);
-            mono[n.start+age]+=int(midiSample(kind,sound,n.pitch,n.velocity,age)*release);
+            mono[n.start+f]+=int(midiSample(kind,sound,n.pitch,n.velocity,age)*release);
         }
     }
     std::vector<int16_t> stereo(size_t(c.length)*channels);

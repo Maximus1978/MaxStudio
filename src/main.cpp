@@ -414,7 +414,7 @@ class StudioWindow {
                 dragNote=int(it-notes.begin());dragStep=step;SetCapture(h);return;
             }
             auto length=stepFrame(step+number(ID_LEN,16))-frame,velocity=number(ID_VELOCITY,127);
-            if(it!=notes.end()){it->length=length;it->velocity=velocity;}
+            if(it!=notes.end()){it->length=length;it->velocity=velocity;it->voiceOffset=it->originalLength=0;}
             else notes.push_back({frame,length,pitch,velocity,track().kind==Instrument::Drums?9u:0u});
             updateNotes(std::move(notes));
         }else if(msg==WM_LBUTTONUP && dragNote>=0){

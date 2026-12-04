@@ -64,11 +64,18 @@ int wmain(int argc,wchar_t** argv) {
         writeMidi(dir/L"Bass.mid",bass);p.importMidi(dir/L"Bass.mid");
         verify(same(p.selectedClip()->notes,bass),"Bass MIDI import changed events");
         p.add(Instrument::Keys);p.midiTake(0,span,chords,false);p.midiTake(0,span,melody,false);
-        auto keys=p.selectedClip()->notes;
+        auto keys=p.selectedClip()->notes;auto beforeReplace=p.mix();
         p.midiTake(beat,beat*2,{{0,beat,79,84}},true);
         auto sliced=p.selectedClip()->notes;
         verify(sliced.size()==keys.size()+4,"Wrong Keys replace count");
         for(auto& n:sliced) if(n.pitch!=79)verify(n.end()<=beat || n.start>=2*beat,"Old Keys note inside replace range");
+        auto afterReplace=p.mix();
+        for(unsigned f=0;f<span;++f)if(f<beat || f>=2*beat)
+            verify(afterReplace[f*2]==beforeReplace[f*2] && afterReplace[f*2+1]==beforeReplace[f*2+1],"Replace changed PCM outside punch");
+        auto saved=p.manifest;p.lock.reset();
+        {auto restored=Project::open(saved);verify(restored.mix()==afterReplace,"Reopen lost note envelope");}
+        // Reacquire the lock while retaining this session's undo history.
+        p.lock=Project::open(saved).lock;
         p.undo();verify(same(keys,p.selectedClip()->notes),"Keys Undo did not restore chord and melody");
         p.undo(true);verify(same(sliced,p.selectedClip()->notes),"Keys Redo failed");p.undo();
         verify(same(p.tracks[1].clips[0].notes,full),"Editing Keys modified Drums");
