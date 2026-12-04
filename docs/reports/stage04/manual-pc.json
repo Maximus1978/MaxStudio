@@ -1,0 +1,12 @@
+{
+  "input": "ordinary PC keyboard, manually played by Max",
+  "instrument": "Keys",
+  "output": "Speakers (Spark MINI USB)",
+  "captureRevision": "fa6b21c7c8c23e75efaf3f325b552dfbd54da1fb",
+  "takeNoteOns": 28,
+  "takeNoteOffs": 28,
+  "heldCMajorTriadDetected": true,
+  "activeNotesAtEnd": 0,
+  "totalProjectNotes": 31,
+  "takeSha256": "c3ffdf04f43cf429c5b9725cd918b91f1c7f65ebbb333fa05fc9573840dd9fc2"
+}
