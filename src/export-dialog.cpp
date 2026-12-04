@@ -72,6 +72,12 @@ Path exportDialog(HWND h,const Project& p,ExportSettings& cfg) {
     if(cfg.stems){
         BROWSEINFOW pick{};pick.hwndOwner=h;pick.ulFlags=BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE;
         pick.lpszTitle=L"Выберите папку для нового комплекта stems";
+        auto initial=p.manifest.parent_path().wstring();
+        pick.lParam=LPARAM(initial.c_str());
+        pick.lpfn=[](HWND dialog,UINT message,LPARAM,LPARAM path)->int {
+            if(message==BFFM_INITIALIZED)SendMessageW(dialog,BFFM_SETSELECTIONW,TRUE,path);
+            return 0;
+        };
         auto pid=SHBrowseForFolderW(&pick);if(!pid)return {};
         wchar_t path[MAX_PATH]{};bool ok=SHGetPathFromIDListW(pid,path);CoTaskMemFree(pid);
         if(!ok)throw std::runtime_error("Choose a local directory");
