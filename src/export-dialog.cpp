@@ -1,5 +1,5 @@
 #include "export-dialog.hpp"
-#include "controls.h"
+#include "studio-ui.hpp"
 #include <commctrl.h>
 #include <commdlg.h>
 #include <shlobj.h>
@@ -11,20 +11,31 @@ struct Options {ExportSettings settings; bool range;};
 INT_PTR CALLBACK options(HWND h,UINT msg,WPARAM w,LPARAM l) {
     auto* opt=reinterpret_cast<Options*>(GetWindowLongPtrW(h,DWLP_USER));
     if(msg==WM_INITDIALOG){
-        opt=reinterpret_cast<Options*>(l);SetWindowLongPtrW(h,DWLP_USER,l);
+        ink::style(h);opt=reinterpret_cast<Options*>(l);SetWindowLongPtrW(h,DWLP_USER,l);
         auto fill=[&](int id,const wchar_t* a,const wchar_t* b,bool second){
             SendDlgItemMessage(h,id,CB_ADDSTRING,0,LPARAM(a));SendDlgItemMessage(h,id,CB_ADDSTRING,0,LPARAM(b));
             SendDlgItemMessage(h,id,CB_SETCURSEL,second,0);
         };
-        fill(ID_MODE,L"Общий микс",L"Все дорожки (stems)",opt->settings.stems);
+
+        CheckRadioButton(h,ID_MIXMODE,ID_STEMMODE,opt->settings.stems?ID_STEMMODE:ID_MIXMODE);
         fill(ID_INTERVAL,L"Весь проект",L"Выбранный диапазон",opt->range && opt->settings.selection);
         EnableWindow(GetDlgItem(h,ID_INTERVAL),opt->range);
         fill(ID_HZ,L"44100",L"48000",opt->settings.hz==48000);
         fill(ID_BITS,L"16",L"24",opt->settings.bits==24);return TRUE;
     }
+    if(auto color=ink::colors(msg,w,l))return color;
+    if(msg==WM_DRAWITEM){
+        auto& item=*reinterpret_cast<DRAWITEMSTRUCT*>(l);
+        return ink::button(item,opt && item.CtlID==(opt->settings.stems?ID_STEMMODE:ID_MIXMODE));
+    }
+    if(msg==WM_COMMAND && (LOWORD(w)==ID_MIXMODE || LOWORD(w)==ID_STEMMODE)){
+        opt->settings.stems=LOWORD(w)==ID_STEMMODE;
+        for(auto id:{ID_MIXMODE,ID_STEMMODE})InvalidateRect(GetDlgItem(h,id),nullptr,TRUE);
+        return TRUE;
+    }
     if(msg==WM_COMMAND && LOWORD(w)==IDOK){
         auto second=[&](int id){return SendDlgItemMessage(h,id,CB_GETCURSEL,0,0)==1;};
-        opt->settings={second(ID_HZ)?48000u:rate,second(ID_BITS)?24u:16u,second(ID_MODE),second(ID_INTERVAL)};
+        opt->settings={second(ID_HZ)?48000u:rate,second(ID_BITS)?24u:16u,opt->settings.stems,second(ID_INTERVAL)};
         EndDialog(h,IDOK);return TRUE;
     }
     if(msg==WM_CLOSE || (msg==WM_COMMAND && LOWORD(w)==IDCANCEL)){EndDialog(h,IDCANCEL);return TRUE;}
