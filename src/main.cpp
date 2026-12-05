@@ -48,7 +48,7 @@ class StudioWindow {
     }
     int rowHeight(int height) const {return std::max(1,std::min(ui.px(94),(height-ruler)/int(std::max<size_t>(1,project.tracks.size()))));}
     void panel(Lower target){
-        if(ui.inspector){RECT r;GetClientRect(window,&r);if(r.right<ui.px(1060)||r.bottom<ui.px(640))ui.inspector=false;}
+        if(ui.inspector){RECT r;GetClientRect(window,&r);if(r.right<=ui.px(1280)||r.bottom<ui.px(640))ui.inspector=false;}
         ui.lower=target;mixerVisible=target==Lower::Mixer || target==Lower::Effects;
         if(target==Lower::Audio && instrument() && project.selectedClip()){openEditor();return;}
         editorId.clear();midiLayout();controls();
@@ -224,7 +224,9 @@ class StudioWindow {
         EndPaint(h,&paint);return 0;
     }
     void paintTimeline(HWND h) {
-        PAINTSTRUCT ps;auto dc=BeginPaint(h,&ps);RECT r;GetClientRect(h,&r);
+        PAINTSTRUCT ps;auto target=BeginPaint(h,&ps);RECT r;GetClientRect(h,&r);
+        auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,std::max<LONG>(1,r.right),std::max<LONG>(1,r.bottom));
+        auto oldBitmap=SelectObject(dc,bitmap);
         auto font=SelectObject(dc,reinterpret_cast<HFONT>(SendMessageW(window,WM_GETFONT,0,0)));
         SetBkMode(dc,TRANSPARENT);
         auto fill=[&](RECT area,COLORREF color){auto brush=CreateSolidBrush(color);FillRect(dc,&area,brush);DeleteObject(brush);};
@@ -299,7 +301,8 @@ class StudioWindow {
         if(x>=gutter) fill({x,0,x+2,r.bottom},RGB(255,204,96));
         if(dragX>=0 && previewX>=gutter) fill({previewX,0,previewX+2,r.bottom},ink::mint);
         if(GetFocus()==h)FrameRect(dc,&r,ink::brush(ink::mint));
-        SelectObject(dc,font);EndPaint(h,&ps);
+        SelectObject(dc,font);BitBlt(target,0,0,r.right,r.bottom,dc,0,0,SRCCOPY);
+        SelectObject(dc,oldBitmap);DeleteObject(bitmap);DeleteDC(dc);EndPaint(h,&ps);
     }
     static LRESULT CALLBACK timelineProc(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR data) {
         auto& app=*reinterpret_cast<StudioWindow*>(data);
@@ -429,7 +432,7 @@ class StudioWindow {
         EnableWindow(GetDlgItem(window,ID_FXDOWN),active && fx && fxIndex+1<c.fx.size());
     }
     void mixerLayout(){
-        
+
         SetDlgItemTextW(window,ID_MIXER,L"Mixer");
         if(!mixerVisible)return;
         auto& c=track().channel;
@@ -806,7 +809,7 @@ public:
                 SetWindowTextW(h,L"MaxStudio " STUDIO_VERSION L" · Локальная студия");
                 SetDialogDpiChangeBehavior(h,DDC_DISABLE_ALL,DDC_DISABLE_ALL);
                 ui.init(h);fresh=initial.empty();initialized=true;
-                SetDlgItemTextW(h,ID_TEMPO,L"120 BPM   4/4");SetDlgItemTextW(h,ID_FOOTER,L"MaxStudio " STUDIO_VERSION);
+                SetDlgItemTextW(h,ID_PORTHELP,L"Velocity / шаги");SetDlgItemTextW(h,ID_TEMPO,L"120 BPM   4/4");SetDlgItemTextW(h,ID_FOOTER,L"MaxStudio " STUDIO_VERSION);
                 SetDlgItemTextW(h,ID_ARM,L"Подготовить");SetDlgItemTextW(h,ID_OPEN,L"Открыть WAV");
                 SetDlgItemTextW(h,ID_ADD,L"+ Дорожка");SetDlgItemTextW(h,ID_EXPORT,L"Экспорт");
                 MONITORINFO mi{sizeof(mi)};GetMonitorInfo(MonitorFromWindow(h,MONITOR_DEFAULTTOPRIMARY),&mi);
@@ -896,7 +899,7 @@ public:
             }
             if(id==ID_CURSOR && event==EN_KILLFOCUS && !updating && !busy()) {
                 BOOL ok;auto pos=GetDlgItemInt(h,ID_CURSOR,&ok,FALSE);
-                if(ok && pos<=maxFrames) setCursor(snapped(pos));else syncTimeline();
+                if(ok && pos<=maxFrames){if(pos!=project.cursor)setCursor(snapped(pos));}else syncTimeline();
                 return TRUE;
             }
             if(id==ID_SOUND && event==CBN_SELCHANGE){project.setSound(selection(ID_SOUND));syncTimeline();controls();return TRUE;}

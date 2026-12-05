@@ -139,7 +139,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     int W=MulDiv(r.right,96,dpi),H=MulDiv(r.bottom,96,dpi);
     if(W<100 || H<100)return;
     const auto& t=p.tracks.at(p.selected);bool midi=t.kind!=Instrument::Audio;
-    bool compact=H<640,drawer=W<1060 || H<640,side=inspector&&!drawer;
+    bool compact=H<640,drawer=W<=1280 || H<640,side=inspector&&!drawer;
     int head=compact?42:60,trans=compact?40:64,tools=compact?36:46;
     toolbarEnd=head+trans+tools;
     int pad=24,gap=8,b=compact?26:32;
@@ -221,7 +221,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
             }else if(notesOpen){
                 int bottom=footer-step-4;
                 place(ID_GRID,pad,first,std::min(area-pad*2,t.kind==Instrument::Drums?860:1080),bottom-first-4);
-                row(pad,bottom,{{ID_BARBACK,56},{ID_BARFORWARD,56},{ID_DOWN,50},{ID_UP,50},{ID_LOOP,62},{ID_QUANT,68},{ID_PATTERN,65},{ID_PORTHELP,134},{ID_VELOCITY,42},{ID_LEN,38}});
+                row(pad,bottom,{{ID_BARBACK,56},{ID_BARFORWARD,56},{ID_DOWN,50},{ID_UP,50},{ID_LOOP,62},{ID_QUANT,68},{ID_PATTERN,65},{ID_PORTHELP,145},{ID_VELOCITY,42},{ID_LEN,38}});
                 text(ID_CTITLE,t.name+L"  /  "+(t.kind==Instrument::Drums?L"Шаги":L"Piano roll")+L" · 1/16");
             }else if(t.clips.empty() && !side){
                 text(ID_HEADLINE,armed?L"Дорожка готова к записи":L"Подготовка дорожки");
