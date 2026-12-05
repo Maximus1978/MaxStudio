@@ -116,7 +116,7 @@ void StudioUI::fonts(unsigned value){
 static LRESULT CALLBACK focusHint(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR data){
     HWND tip=reinterpret_cast<HWND>(data);
     if(msg==WM_SETFOCUS || msg==WM_KILLFOCUS){
-        TOOLINFOW t{sizeof(t)};t.hwnd=GetParent(h);t.uId=GetDlgCtrlID(h);t.uFlags=TTF_TRACK|TTF_ABSOLUTE;
+        TOOLINFOW t{TTTOOLINFOW_V2_SIZE};t.hwnd=GetParent(h);t.uId=GetDlgCtrlID(h);t.uFlags=TTF_TRACK|TTF_ABSOLUTE;
         RECT r;GetWindowRect(h,&r);SendMessage(tip,TTM_TRACKPOSITION,0,MAKELPARAM(r.left,r.bottom+3));
         SendMessage(tip,TTM_TRACKACTIVATE,msg==WM_SETFOCUS,LPARAM(&t));
     }
@@ -124,10 +124,13 @@ static LRESULT CALLBACK focusHint(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR,DWO
 }
 void StudioUI::hint(int id,const wchar_t* text){
     auto ctrl=GetDlgItem(window,id);
-    TOOLINFOW tool{sizeof(tool)};tool.uFlags=TTF_IDISHWND|TTF_SUBCLASS;
+    TOOLINFOW tool{TTTOOLINFOW_V2_SIZE};tool.uFlags=TTF_IDISHWND|TTF_SUBCLASS;
     tool.hwnd=window;tool.uId=UINT_PTR(ctrl);tool.lpszText=const_cast<wchar_t*>(text);
     SendMessage(tip,TTM_ADDTOOLW,0,LPARAM(&tool));
     tool.uFlags=TTF_TRACK|TTF_ABSOLUTE;tool.uId=id;SendMessage(tip,TTM_ADDTOOLW,0,LPARAM(&tool));
+    // A disabled child receives no mouse messages. Its parent owns the hover area in that state.
+    tool.uFlags=TTF_SUBCLASS;tool.uId=0x10000+id;
+    SendMessage(tip,TTM_ADDTOOLW,0,LPARAM(&tool));
     SetWindowSubclass(ctrl,focusHint,1,DWORD_PTR(tip));
 }
 void StudioUI::init(HWND h){
@@ -301,6 +304,15 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
         if(!next.count(GetDlgCtrlID(c)) && (GetWindowLongPtr(c,GWL_STYLE)&WS_VISIBLE))ShowWindow(c,SW_HIDE);
     if(moves)EndDeferWindowPos(moves);
 
+    for(int id:{ID_PLAY,ID_STOP,ID_RECORD,ID_UNDO,ID_REDO,ID_INSPECT,ID_FXTAB}){
+        TOOLINFOW area{TTTOOLINFOW_V2_SIZE};area.hwnd=window;area.uId=0x10000+id;
+        auto child=GetDlgItem(window,id);
+        if(next.count(id)){
+            GetWindowRect(child,&area.rect);
+            MapWindowPoints(nullptr,window,reinterpret_cast<POINT*>(&area.rect),2);
+        }
+        SendMessage(tip,TTM_NEWTOOLRECTW,0,LPARAM(&area));
+    }
     if(lost)SetFocus(GetDlgItem(window,ID_INSPECT));
     InvalidateRect(window,nullptr,TRUE);
 }
