@@ -65,11 +65,27 @@ INT_PTR colors(UINT msg,WPARAM w,LPARAM l){
     SetTextColor(dc,IsWindowEnabled(h)?(id==ID_SOURCE || id==ID_MASTER?mint:text):muted);
     return INT_PTR(brush(bg));
 }
+static LRESULT CALLBACK paintButton(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR){
+    if(msg==WM_PAINT || msg==WM_PRINTCLIENT){
+        PAINTSTRUCT paint{};auto dc=msg==WM_PAINT?BeginPaint(h,&paint):reinterpret_cast<HDC>(w);
+        DRAWITEMSTRUCT item{};item.CtlType=ODT_BUTTON;item.CtlID=GetDlgCtrlID(h);item.hwndItem=h;item.hDC=dc;
+        item.itemAction=ODA_DRAWENTIRE;GetClientRect(h,&item.rcItem);
+        if(GetFocus()==h)item.itemState|=ODS_FOCUS;
+        if(!IsWindowEnabled(h))item.itemState|=ODS_DISABLED;
+        if(SendMessage(h,BM_GETSTATE,0,0)&BST_PUSHED)item.itemState|=ODS_SELECTED;
+        SendMessage(GetParent(h),WM_DRAWITEM,item.CtlID,LPARAM(&item));
+        if(msg==WM_PAINT)EndPaint(h,&paint);return 0;
+    }
+    auto result=DefSubclassProc(h,msg,w,l);
+    if(msg==WM_SETFOCUS || msg==WM_KILLFOCUS || msg==BM_SETSTATE || msg==WM_ENABLE)
+        InvalidateRect(h,nullptr,FALSE);
+    return result;
+}
 void style(HWND h){
     for(HWND c=GetWindow(h,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT)){
         wchar_t cls[32]{};GetClassNameW(c,cls,32);auto style=GetWindowLongPtr(c,GWL_STYLE);
-        if(!_wcsicmp(cls,L"Button") && ((style&BS_TYPEMASK)==BS_PUSHBUTTON || (style&BS_TYPEMASK)==BS_DEFPUSHBUTTON))
-            SetWindowLongPtr(c,GWL_STYLE,(style&~BS_TYPEMASK)|BS_OWNERDRAW);
+        if(!_wcsicmp(cls,L"Button") && ((style&BS_TYPEMASK)==BS_PUSHBUTTON || (style&BS_TYPEMASK)==BS_DEFPUSHBUTTON || (style&BS_PUSHLIKE)))
+            SetWindowSubclass(c,paintButton,1,0);
         else if(!_wcsicmp(cls,L"ComboBox") || !_wcsicmp(cls,L"Edit") || !_wcsicmp(cls,L"Button"))
             SetWindowTheme(c,L"DarkMode_Explorer",nullptr);
     }
