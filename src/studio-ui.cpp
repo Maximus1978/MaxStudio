@@ -1,0 +1,283 @@
+#include "studio-ui.hpp"
+#include <uxtheme.h>
+#include <map>
+#include <initguid.h>
+#include <oleacc.h>
+#include <cwchar>
+namespace studio::ink {
+HBRUSH brush(COLORREF c){
+    static std::map<COLORREF,HBRUSH> brushes;
+    auto& h=brushes[c];if(!h)h=CreateSolidBrush(c);return h;
+}
+void fill(HDC dc,const RECT& r,COLORREF c){FillRect(dc,&r,brush(c));}
+void label(HDC dc,const RECT& area,const std::wstring& s,COLORREF color,UINT flags){
+    RECT r=area;SetBkMode(dc,TRANSPARENT);SetTextColor(dc,color);
+    DrawTextW(dc,s.c_str(),-1,&r,flags|DT_NOPREFIX);
+}
+bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
+    if(item.CtlType!=ODT_BUTTON)return false;
+    auto id=item.CtlID;auto dc=item.hDC;auto r=item.rcItem;
+    bool disabled=item.itemState&ODS_DISABLED;
+    bool primary=active || id==ID_PLAY || id==ID_EXPORT || id==IDOK;
+    COLORREF bg=disabled?RGB(34,39,46):primary?mint:control;
+    if(!disabled && (item.itemState&ODS_SELECTED))bg=RGB(79,125,122);
+    HPEN pen=CreatePen(PS_SOLID,1,strip && active?mint:bg);
+    auto oldPen=SelectObject(dc,pen),oldBrush=SelectObject(dc,brush(strip?control:bg));
+    RoundRect(dc,r.left,r.top,r.right,r.bottom,6,6);
+    SelectObject(dc,oldPen);DeleteObject(pen);SelectObject(dc,oldBrush);
+    wchar_t name[200]{};GetWindowTextW(item.hwndItem,name,200);
+    const wchar_t* glyph=id==ID_PLAY?L"▶":id==ID_STOP?L"■":id==ID_RECORD?L"●":id==ID_UNDO?L"↶":id==ID_REDO?L"↷":nullptr;
+    COLORREF fg=disabled?RGB(118,128,141):id==ID_RECORD?red:primary?canvas:text;
+    if(glyph && (id==ID_PLAY || id==ID_STOP || id==ID_RECORD)){
+        int cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,n=std::max(5,int(r.bottom-r.top)/5);
+        auto pen=SelectObject(dc,GetStockObject(NULL_PEN));auto brushOld=SelectObject(dc,brush(fg));
+        if(id==ID_RECORD)Ellipse(dc,cx-n,cy-n,cx+n+1,cy+n+1);
+        else if(id==ID_STOP)Rectangle(dc,cx-n,cy-n,cx+n,cy+n);
+        else {POINT pts[]={{cx-n/2,cy-n},{cx+n,cy},{cx-n/2,cy+n}};Polygon(dc,pts,3);}
+        SelectObject(dc,brushOld);SelectObject(dc,pen);glyph=L"";
+    }
+    auto oldFont=SelectObject(dc,reinterpret_cast<HFONT>(SendMessage(item.hwndItem,WM_GETFONT,0,0)));
+    if(strip){
+        int pad=MulDiv(10,GetDpiForWindow(item.hwndItem),96),height=r.bottom-r.top;
+        RECT title={pad,2,r.right-pad,height/2};
+        label(dc,title,strip->name,text);
+        RECT values={pad,height/2,r.right-pad,r.bottom-3};
+        std::wstring detail=std::to_wstring(strip->channel.db)+L" дБ  ·  "+std::to_wstring(strip->channel.pan);
+        if(strip->channel.mute)detail+=L"  M";if(strip->channel.solo)detail+=L"  S";
+        label(dc,values,detail,muted);
+        fill(dc,{pad,r.bottom-3,pad+LONG((r.right-pad*2)*(strip->channel.db+60)/72),r.bottom-1},mint);
+    }else {
+        std::wstring visible=glyph?glyph:name;
+        visible.erase(std::remove(visible.begin(),visible.end(),L'&'),visible.end());
+        label(dc,r,visible,fg,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
+    }
+    if(item.itemState&ODS_FOCUS){InflateRect(&r,-3,-3);FrameRect(dc,&r,brush(primary?canvas:text));}
+    SelectObject(dc,oldFont);return true;
+}
+INT_PTR colors(UINT msg,WPARAM w,LPARAM l){
+    if(msg==WM_CTLCOLORDLG)return INT_PTR(brush(panel));
+    if(msg!=WM_CTLCOLORSTATIC && msg!=WM_CTLCOLOREDIT && msg!=WM_CTLCOLORLISTBOX && msg!=WM_CTLCOLORBTN)return 0;
+    auto dc=reinterpret_cast<HDC>(w);auto h=reinterpret_cast<HWND>(l);
+    bool field=msg==WM_CTLCOLOREDIT || msg==WM_CTLCOLORLISTBOX;
+    auto id=GetDlgCtrlID(h);COLORREF bg=field?canvas:panel;
+    if(id==ID_CLOCK || id==ID_TEMPO || id==ID_SOURCE)bg=canvas;
+    SetBkColor(dc,bg);SetBkMode(dc,TRANSPARENT);
+    SetTextColor(dc,IsWindowEnabled(h)?(id==ID_SOURCE || id==ID_MASTER?mint:text):muted);
+    return INT_PTR(brush(bg));
+}
+void style(HWND h){
+    for(HWND c=GetWindow(h,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT)){
+        wchar_t cls[32]{};GetClassNameW(c,cls,32);auto style=GetWindowLongPtr(c,GWL_STYLE);
+        if(!_wcsicmp(cls,L"Button") && ((style&BS_TYPEMASK)==BS_PUSHBUTTON || (style&BS_TYPEMASK)==BS_DEFPUSHBUTTON))
+            SetWindowLongPtr(c,GWL_STYLE,(style&~BS_TYPEMASK)|BS_OWNERDRAW);
+        else if(!_wcsicmp(cls,L"ComboBox") || !_wcsicmp(cls,L"Edit") || !_wcsicmp(cls,L"Button"))
+            SetWindowTheme(c,L"DarkMode_Explorer",nullptr);
+    }
+}
+}
+namespace studio {
+StudioUI::~StudioUI(){if(normal)DeleteObject(normal);if(heading)DeleteObject(heading);}
+void StudioUI::fonts(unsigned value){
+    dpi=value;
+    auto create=[&](int height,int weight){return CreateFontW(-px(height),0,0,0,weight,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
+        OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");};
+    HFONT next=create(14,FW_NORMAL),bold=create(18,FW_SEMIBOLD);
+    SendMessage(window,WM_SETFONT,WPARAM(next),FALSE);
+    for(HWND c=GetWindow(window,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT)){
+        int id=GetDlgCtrlID(c);bool heavy=id==ID_BRAND || id==ID_CLOCK || id==ID_HEADLINE || id==ID_CTITLE;
+        SendMessage(c,WM_SETFONT,WPARAM(heavy?bold:next),FALSE);
+    }
+    if(normal)DeleteObject(normal);if(heading)DeleteObject(heading);normal=next;heading=bold;
+}
+static LRESULT CALLBACK focusHint(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR data){
+    HWND tip=reinterpret_cast<HWND>(data);
+    if(msg==WM_SETFOCUS || msg==WM_KILLFOCUS){
+        TOOLINFOW t{sizeof(t)};t.hwnd=GetParent(h);t.uId=GetDlgCtrlID(h);t.uFlags=TTF_TRACK|TTF_ABSOLUTE;
+        RECT r;GetWindowRect(h,&r);SendMessage(tip,TTM_TRACKPOSITION,0,MAKELPARAM(r.left,r.bottom+3));
+        SendMessage(tip,TTM_TRACKACTIVATE,msg==WM_SETFOCUS,LPARAM(&t));
+    }
+    return DefSubclassProc(h,msg,w,l);
+}
+void StudioUI::hint(int id,const wchar_t* text){
+    auto ctrl=GetDlgItem(window,id);
+    TOOLINFOW tool{sizeof(tool)};tool.uFlags=TTF_IDISHWND|TTF_SUBCLASS;
+    tool.hwnd=window;tool.uId=UINT_PTR(ctrl);tool.lpszText=const_cast<wchar_t*>(text);
+    SendMessage(tip,TTM_ADDTOOLW,0,LPARAM(&tool));
+    tool.uFlags=TTF_TRACK|TTF_ABSOLUTE;tool.uId=id;SendMessage(tip,TTM_ADDTOOLW,0,LPARAM(&tool));
+    SetWindowSubclass(ctrl,focusHint,1,DWORD_PTR(tip));
+}
+void StudioUI::init(HWND h){
+    window=h;ink::style(h);fonts(GetDpiForWindow(h));
+    tip=CreateWindowEx(WS_EX_TOPMOST,TOOLTIPS_CLASS,nullptr,WS_POPUP|TTS_ALWAYSTIP|TTS_NOPREFIX,
+        CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,h,nullptr,GetModuleHandle(nullptr),nullptr);
+    IAccPropServices* props=nullptr;
+    if(SUCCEEDED(CoCreateInstance(CLSID_AccPropServices,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&props)))){
+        for(auto [id,name]:{std::pair{ID_GRID,L"Сетка нот · стрелки, Enter и Delete"},{ID_TIMELINE,L"Таймлайн · выбор дорожки и курсора"},
+            {ID_LEN,L"Длина ноты в шагах"},{ID_VELOCITY,L"Сила ноты Velocity"},{ID_INPUT,L"Аудиовход"},{ID_PORT,L"MIDI-вход"},
+            {ID_OUTPUT,L"Аудиовыход"},{ID_NAME,L"Название дорожки"},{ID_DB,L"Громкость в децибелах"},{ID_PAN,L"Панорама"},
+            {ID_TYPE,L"Тип новой дорожки"},{ID_SOUND,L"Тембр"},{ID_BANK,L"Банк параметров A или B"},{ID_PARAM,L"Параметр эффекта"},
+            {ID_FADEMS,L"Длительность фейда в миллисекундах"},{ID_PREVIEW,L"Форма волны выбранного клипа"}})
+            props->SetHwndPropStr(GetDlgItem(h,id),DWORD(OBJID_CLIENT),CHILDID_SELF,PROPID_ACC_NAME,name);
+        props->Release();
+    }
+    hint(ID_PLAY,L"Воспроизведение · Пробел");hint(ID_STOP,L"Остановить воспроизведение или запись");
+    hint(ID_RECORD,L"Записать · R. Сначала выберите вход и подготовьте дорожку.");
+    hint(ID_UNDO,L"Отменить · Ctrl+Z");hint(ID_REDO,L"Повторить · Ctrl+Y");
+    hint(ID_INSPECT,L"Показать или свернуть инспектор · F4");hint(ID_FXTAB,L"Эффекты выбранной дорожки");
+}
+void StudioUI::paint(HDC dc) const {
+    RECT r;GetClientRect(window,&r);ink::fill(dc,r,ink::panel);
+    int head=toolbarEnd>128?60:42, trans=toolbarEnd>128?64:40;
+    ink::fill(dc,{0,px(head),r.right,px(head+trans)},ink::canvas);
+    ink::fill(dc,{0,px(panelTop)-1,r.right,px(panelTop)},ink::line);
+    if(sideX)ink::fill(dc,{px(sideX),px(toolbarEnd),px(sideX)+1,r.bottom-px(26)},ink::line);
+    ink::fill(dc,{0,r.bottom-px(26),r.right,r.bottom-px(25)},ink::line);
+}
+void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
+    if(!window || p.tracks.empty())return;
+    RECT r;GetClientRect(window,&r);
+    int W=MulDiv(r.right,96,dpi),H=MulDiv(r.bottom,96,dpi);
+    if(W<100 || H<100)return;
+    const auto& t=p.tracks.at(p.selected);bool midi=t.kind!=Instrument::Audio;
+    bool compact=H<640,drawer=W<=1280 || H<640,side=inspector&&!drawer;
+    int head=compact?42:60,trans=compact?40:64,tools=compact?36:46;
+    toolbarEnd=head+trans+tools;
+    int pad=24,gap=8,b=compact?26:32;
+    sideX=side?W-270:0;int area=side?sideX:W;
+    bool dock=inspector&&drawer;
+    int lowerHeight=std::clamp(H/3,compact?166:212,300);
+    panelTop=H-26-lowerHeight;logicalWidth=W;
+    std::set<int> next; HWND order=HWND_TOP;
+    HDWP moves=BeginDeferWindowPos(84);
+    auto place=[&](int id,int x,int y,int width,int height=0){
+        auto c=GetDlgItem(window,id);if(!c || width<1)return;
+        next.insert(id);int h=height?height:b;
+        wchar_t cls[24]{};GetClassNameW(c,cls,24);
+        int physicalHeight=px(!_wcsicmp(cls,L"ComboBox")?h+154:h);
+        moves=DeferWindowPos(moves,c,order,px(x),px(y),px(width),physicalHeight,SWP_NOACTIVATE|SWP_SHOWWINDOW);
+        order=c;
+    };
+    auto text=[&](int id,const std::wstring& s){SetDlgItemTextW(window,id,s.c_str());};
+    auto row=[&](int x,int y,std::initializer_list<std::pair<int,int>> ids){
+        for(auto [id,w]:ids){place(id,x,y,w);x+=w+gap;}
+    };
+    int y=(head-b)/2;int right=W-pad, group=134+96+102+gap*2;
+    place(ID_BRAND,pad,y,137);place(ID_PROJECT,pad+144,y,76);
+    int nameX=pad+228;text(ID_PROJECTNAME,p.manifest.stem()==L"Studio"?L"Локальный проект":p.manifest.stem().wstring());
+    place(ID_PROJECTNAME,nameX,y,right-group-gap-nameX);
+    row(right-group,y,{{ID_AUDIOSET,134},{ID_EXPORT,96},{ID_INSPECT,102}});
+    y=head+(trans-b)/2;row(pad,y,{{ID_START,84},{ID_STOP,40},{ID_PLAY,40},{ID_RECORD,40},{ID_CLOCK,144},{ID_TEMPO,112}});
+    place(ID_SOURCE,pad+520,y,W-pad*2-520);
+    y=head+trans+(tools-b)/2;
+    row(pad,y,{{ID_TYPE,76},{ID_ADD,111},{ID_IMPORT,120},{ID_UNDO,38},{ID_REDO,38},{ID_SNAP,88},{ID_PREV,32},{ID_ZOUT,32},{ID_ZIN,32},{ID_NEXT,32}});
+    int footer=H-26;place(ID_STATUS,pad,footer+2,W-pad*2-125,22);
+    place(ID_FOOTER,W-pad-112,footer+2,112,22);
+    bool welcome=fresh&&!inspector;
+    if(welcome){
+        int x=W/6,cy=toolbarEnd+(footer-toolbarEnd)/3;
+        text(ID_HEADLINE,L"Начните новую запись");text(ID_PROMPT,L"Подготовьте дорожку и выберите вход или откройте сохранённый проект.");
+        place(ID_HEADLINE,x,cy,W-x-pad,32);place(ID_PROMPT,x,cy+37,W-x-pad,25);
+        row(x,cy+70,{{ID_ARM,135},{ID_LOAD,150}});
+    }else{
+        place(ID_TIMELINE,0,toolbarEnd,area,panelTop-toolbarEnd);
+        int top=panelTop+gap;
+        row(pad,top,{{ID_EDITTAB,92},{ID_MIXER,76},{ID_FXTAB,50}});
+        text(ID_CTITLE,t.name+(lower==Lower::Effects?L"  /  Эффекты":lower==Lower::Mixer?L"  /  Сведение":L""));
+        if(!dock)place(ID_CTITLE,pad+250,top,area-pad*2-250);
+        int first=top+b+gap,step=b+gap;
+        if(!dock){
+            if(lower==Lower::Mixer){
+                int n=int(p.tracks.size()),cols=std::min(n,4),rows=(n+cols-1)/cols;
+                int card=std::min(255,(area-pad*2-gap*(cols-1))/cols);
+                int ch=std::min(158,(footer-first-step-14)/rows);
+                for(int i=0;i<n;++i){
+                    text(ID_STRIP+i,p.tracks[i].name+L" · "+std::to_wstring(p.tracks[i].channel.db)+L" дБ");
+                    int x=pad+(card+gap)*(i%cols),y=first+(ch+3)*(i/cols);
+                    bool slider=ch>=54;
+                    place(ID_STRIP+i,x,y,card,slider?ch-25:ch);
+                    if(slider){
+                        auto fader=GetDlgItem(window,ID_FADER+i);
+                        SendMessage(fader,TBM_SETRANGE,FALSE,MAKELPARAM(0,72));
+                        SendMessage(fader,TBM_SETPOS,TRUE,60+p.tracks[i].channel.db);
+                        place(ID_FADER+i,x,y+ch-25,card,25);
+                    }
+                }
+                row(pad,footer-step,{{ID_DBLABEL,82},{ID_DB,58},{ID_PANLABEL,40},{ID_PAN,65},{ID_MUTE,62},{ID_SOLO,55},{ID_MASTER,135}});
+            }else if(lower==Lower::Effects){
+                int fxY=first;
+                if(!t.channel.fx.empty() && footer-first>3*step){
+                    int count=int(t.channel.fx.size()),cols=std::min(4,count);
+                    int width=std::min(245,(area-2*pad-gap*(cols-1))/cols);
+                    for(int i=0;i<count;++i){
+                        const auto& slot=t.channel.fx[i];
+                        auto name=slot.type==Effect::EQ?L"EQ":slot.type==Effect::Delay?L"Delay":L"Compressor";
+                        text(ID_FXSLOT+i,std::to_wstring(i+1)+L"   "+name+(slot.bankB?L"  ·  B":L"  ·  A")+(slot.bypass?L"  /  bypass":L""));
+                        place(ID_FXSLOT+i,pad+(i%cols)*(width+gap),first+(i/cols)*step,width);
+                    }
+                    fxY+=((count+cols-1)/cols)*step;
+                }
+                row(pad,fxY,{{ID_CHAINLABEL,93},{ID_CHAIN,174},{ID_BYPASS,78},{ID_BANK,56},{ID_FXUP,66},{ID_FXDOWN,66}});
+                row(pad,fxY+step,{{ID_ADDTYPE,134},{ID_FXADD,64},{ID_FXDEL,82},{ID_PARAMLABEL,150},{ID_PARAM,72}});
+            }else if(notesOpen){
+                int bottom=footer-step-4;
+                place(ID_GRID,pad,first,std::min(area-pad*2,t.kind==Instrument::Drums?860:1080),bottom-first-4);
+                row(pad,bottom,{{ID_BARBACK,56},{ID_BARFORWARD,56},{ID_DOWN,50},{ID_UP,50},{ID_LOOP,62},{ID_QUANT,68},{ID_PATTERN,65},{ID_PORTHELP,145},{ID_VELOCITY,42},{ID_LEN,38}});
+                text(ID_CTITLE,t.name+L"  /  "+(t.kind==Instrument::Drums?L"Шаги":L"Piano roll")+L" · 1/16");
+            }else if(t.clips.empty() && !side){
+                text(ID_HEADLINE,armed?L"Дорожка готова к записи":L"Подготовка дорожки");
+                place(ID_HEADLINE,pad,first,area-pad*2);
+                row(pad,first+step,{{ID_INPUTLABEL,86},{midi?ID_PORT:ID_INPUT,std::min(335,area-330)},{ID_ARM,142}});
+            }else if(!t.clips.empty()){
+                row(pad,first,{{ID_BARLABEL,42},{ID_BAR,44},{ID_GO,112},{ID_END,145},{ID_CLEAR,89},{ID_CURSORLABEL,95},{ID_CURSOR,88}});
+                row(pad,first+step,{{ID_MOVE,82},{ID_LEFT,92},{ID_RIGHT,101},{ID_SPLIT,88},{ID_FADELABEL,65},{ID_FADEMS,40},{ID_FADEIN,100},{ID_FADEOUT,85}});
+                int previewY=first+step*2;
+                if(footer-previewY>55 && !midi) {
+                    place(ID_PREVIEW,pad,previewY,area-pad*2,std::min(70,footer-previewY-28));
+                    previewY+=std::min(70,footer-previewY-28)+3;
+                }
+                if(previewY+19<footer)place(ID_INFO,pad,previewY,area-pad*2,footer-previewY);
+            }
+        }
+        if(inspector){
+            int x=side?sideX+14:pad,iw=side?242:W-2*pad;
+            int iy=side?toolbarEnd+10:first;
+            if(side){
+                text(ID_HEADLINE,devices?L"Аудиоустройства":L"Инспектор");
+                place(ID_HEADLINE,x,iy,iw);iy+=step;
+            }
+            if(devices){
+                if(dock){
+                    int half=(iw-gap)/2;
+                    place(ID_INPUTLABEL,x,iy,half);place(midi?ID_PORT:ID_INPUT,x,iy+b,half);
+                    place(ID_OUTPUTLABEL,x+half+gap,iy,half);place(ID_OUTPUT,x+half+gap,iy+b,half);
+                    row(x,iy+step*2,{{ID_REFRESH,154},{ID_ARM,133},{ID_LEVELTITLE,96},{ID_PEAK,76}});
+                }else{
+                    for(auto id:{ID_INPUTLABEL,midi?ID_PORT:ID_INPUT,ID_OUTPUTLABEL,ID_OUTPUT,ID_REFRESH,ID_ARM,ID_LEVELTITLE,ID_PEAK})
+                        {place(id,x,iy,iw);iy+=step;}
+                    if(!midi)place(ID_METER,x,iy,iw,9);
+                }
+            }else if(dock){
+                int col=(iw-gap*3)/4;
+                for(auto [i,id]:{std::pair{0,ID_TRACKLABEL},{1,ID_NAMELABEL},{2,ID_INPUTLABEL},{3,ID_CLIPLABEL}})place(id,x+i*(col+gap),iy,col);
+                for(auto [i,id]:{std::pair{0,ID_TRACK},{1,ID_NAME},{2,midi?ID_PORT:ID_INPUT},{3,ID_CLIPS}})place(id,x+i*(col+gap),iy+b,col);
+                if(midi)row(x,iy+step*2,{{ID_ARM,130},{ID_SOUND,155},{ID_REPLACE,280}});
+                else row(x,iy+step*2,{{ID_ARM,130},{ID_LATLABEL,80},{ID_LATENCY,55},{ID_ALIGN,146},{ID_OPEN,110}});
+            }else{
+                for(auto id:{ID_TRACKLABEL,ID_TRACK,ID_NAMELABEL,ID_NAME,ID_INPUTLABEL,midi?ID_PORT:ID_INPUT,ID_ARM,ID_CLIPLABEL,ID_CLIPS}){
+                    place(id,x,iy,iw);iy+=compact?27:34;
+                }
+                if(midi){place(ID_SOUND,x,iy,iw);iy+=step;place(ID_REPLACE,x,iy,iw);}
+                else{row(x,iy,{{ID_LATLABEL,85},{ID_LATENCY,57}});iy+=step;row(x,iy,{{ID_ALIGN,133},{ID_OPEN,101}});}
+            }
+        }
+    }
+    HWND focused=GetFocus();
+    bool lost=focused && IsChild(window,focused) && !next.count(GetDlgCtrlID(focused));
+    for(HWND c=GetWindow(window,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT))
+        if(!next.count(GetDlgCtrlID(c)) && (GetWindowLongPtr(c,GWL_STYLE)&WS_VISIBLE))ShowWindow(c,SW_HIDE);
+    if(moves)EndDeferWindowPos(moves);
+
+    if(lost)SetFocus(GetDlgItem(window,ID_INSPECT));
+    InvalidateRect(window,nullptr,TRUE);
+}
+}

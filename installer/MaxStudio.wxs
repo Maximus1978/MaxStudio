@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="MaxStudio" Language="1033" Version="0.5.0" Manufacturer="MaxStudio"
+  <Product Id="*" Name="MaxStudio" Language="1033" Version="0.5.1" Manufacturer="MaxStudio"
            UpgradeCode="BAC8CF2A-4D94-465D-8967-0237AF716B45">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"/>
     <MajorUpgrade DowngradeErrorMessage="A newer version of MaxStudio is already installed."/>
