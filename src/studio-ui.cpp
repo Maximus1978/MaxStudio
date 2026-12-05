@@ -36,6 +36,14 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
         else {POINT pts[]={{cx-n/2,cy-n},{cx+n,cy},{cx-n/2,cy+n}};Polygon(dc,pts,3);}
         SelectObject(dc,brushOld);SelectObject(dc,pen);glyph=L"";
     }
+    if(id==ID_INSPECT){
+        const int half=MulDiv(8,GetDpiForWindow(item.hwndItem),96);
+        const int x=(r.right+r.left)/2,y=(r.top+r.bottom)/2;
+        RECT outline{x-half,y-half+1,x+half+1,y+half};
+        FrameRect(dc,&outline,brush(fg));
+        fill(dc,{x+half/3,y-half+2,x+half/3+1,y+half-1},fg);
+        glyph=L"";
+    }
     auto oldFont=SelectObject(dc,reinterpret_cast<HFONT>(SendMessage(item.hwndItem,WM_GETFONT,0,0)));
     if(strip){
         int pad=MulDiv(10,GetDpiForWindow(item.hwndItem),96),height=r.bottom-r.top;
@@ -137,7 +145,7 @@ void StudioUI::init(HWND h){
         props->Release();
     }
     hint(ID_PLAY,L"Воспроизведение · Пробел");hint(ID_STOP,L"Остановить воспроизведение или запись");
-    hint(ID_RECORD,L"Записать · R. Сначала выберите вход и подготовьте дорожку.");
+    hint(ID_RECORD,L"Записать · R. Сначала создайте или подготовьте дорожку и выберите вход.");
     hint(ID_UNDO,L"Отменить · Ctrl+Z");hint(ID_REDO,L"Повторить · Ctrl+Y");
     hint(ID_INSPECT,L"Показать или свернуть инспектор · F4");hint(ID_FXTAB,L"Эффекты выбранной дорожки");
 }
@@ -177,11 +185,11 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     auto row=[&](int x,int y,std::initializer_list<std::pair<int,int>> ids){
         for(auto [id,w]:ids){place(id,x,y,w);x+=w+gap;}
     };
-    int y=(head-b)/2;int right=W-pad, group=134+96+102+gap*2;
+    int y=(head-b)/2;int right=W-pad, group=134+96+40+gap*2;
     place(ID_BRAND,pad,y,137);place(ID_PROJECT,pad+144,y,76);
     int nameX=pad+228;text(ID_PROJECTNAME,p.manifest.stem()==L"Studio"?L"Локальный проект":p.manifest.stem().wstring());
     place(ID_PROJECTNAME,nameX,y,right-group-gap-nameX);
-    row(right-group,y,{{ID_AUDIOSET,134},{ID_EXPORT,96},{ID_INSPECT,102}});
+    row(right-group,y,{{ID_AUDIOSET,134},{ID_EXPORT,96},{ID_INSPECT,40}});
     y=head+(trans-b)/2;row(pad,y,{{ID_START,84},{ID_STOP,40},{ID_PLAY,40},{ID_RECORD,40},{ID_CLOCK,144},{ID_TEMPO,112}});
     place(ID_SOURCE,pad+520,y,W-pad*2-520);
     y=head+trans+(tools-b)/2;
@@ -221,7 +229,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                 row(pad,footer-step,{{ID_DBLABEL,82},{ID_DB,58},{ID_PANLABEL,40},{ID_PAN,65},{ID_MUTE,62},{ID_SOLO,55},{ID_MASTER,135}});
             }else if(lower==Lower::Effects){
                 int fxY=first;
-                if(!t.channel.fx.empty() && footer-first>3*step){
+                if(!t.channel.fx.empty() && footer-first>=int((t.channel.fx.size()+3)/4+2)*step){
                     int count=int(t.channel.fx.size()),cols=std::min(4,count);
                     int width=std::min(245,(area-2*pad-gap*(cols-1))/cols);
                     for(int i=0;i<count;++i){
