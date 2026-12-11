@@ -211,9 +211,10 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     int nameX=pad+228;text(ID_PROJECTNAME,p.manifest.stem()==L"Studio"?L"Локальный проект":p.manifest.stem().wstring());
     place(ID_PROJECTNAME,nameX,y,right-group-gap-nameX);
     row(right-group,y,{{ID_AUDIOSET,134},{ID_EXPORT,96},{ID_INSPECT,40}});
-    y=head+(trans-b)/2;row(pad,y,{{ID_START,84},{ID_STOP,40},{ID_PLAY,40},{ID_RECORD,40},{ID_CLOCK,144},{ID_TEMPO,112}});
-    row(pad+465,y,{{ID_LOOP,63},{ID_CLICK,56},{ID_COUNTIN,112}});
-    place(ID_SOURCE,pad+721,y,W-pad*2-721);
+    y=head+(trans-b)/2;row(pad,y,{{ID_START,84},{ID_STOP,40},{ID_PLAY,40},{ID_RECORD,40},{ID_CLOCK,144},{ID_TEMPO,112},
+                        {ID_LOOP,63},{ID_CLICK,56},{ID_COUNTIN,112}});
+    constexpr int transportWidth=84+40+40+40+144+112+63+56+112+9*8;
+    place(ID_SOURCE,pad+transportWidth,y,W-pad*2-transportWidth);
     y=head+trans+(tools-b)/2;
     row(pad,y,{{ID_TYPE,76},{ID_ADD,111},{ID_IMPORT,120},{ID_UNDO,38},{ID_REDO,38},{ID_SNAP,88},{ID_PREV,32},{ID_ZOUT,32},{ID_ZIN,32},{ID_NEXT,32}});
     int footer=H-26;place(ID_STATUS,pad,footer+2,W-pad*2-125,22);
@@ -343,7 +344,12 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                 int col=(iw-gap*3)/4;
                 for(auto [i,id]:{std::pair{0,ID_TRACKLABEL},{1,ID_NAMELABEL},{2,ID_INPUTLABEL},{3,ID_CLIPLABEL}})place(id,x+i*(col+gap),iy,col);
                 for(auto [i,id]:{std::pair{0,ID_TRACK},{1,ID_NAME},{2,midi?ID_PORT:ID_INPUT},{3,ID_CLIPS}})place(id,x+i*(col+gap),iy+b,col);
-                if(midi)row(x,iy+step*2,{{ID_ARM,130},{ID_SOUND,155},{ID_REPLACE,280}});
+                if(midi){
+                    int controlsY=iy+step*2;
+                    row(x,controlsY,{{ID_ARM,130},{ID_SOUND,155}});
+                    int labelX=x+130+155+2*gap;
+                    place(ID_REPLACE,labelX,controlsY,std::min(450,iw-(labelX-x)),44);
+                }
                 else row(x,iy+step*2,{{ID_ARM,130},{ID_LATLABEL,80},{ID_LATENCY,55},{ID_ALIGN,146},{ID_OPEN,110}});
             }else{
                 for(auto id:{ID_TRACKLABEL,ID_TRACK,ID_NAMELABEL,ID_NAME,ID_INPUTLABEL,midi?ID_PORT:ID_INPUT,ID_ARM,ID_CLIPLABEL,ID_CLIPS}){
