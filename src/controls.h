@@ -123,3 +123,24 @@
 #define ID_FXSLOT 280
 #define ID_MIXMODE 291
 #define ID_STEMMODE 292
+
+// Each bank reserves one control per track (at most eight tracks).
+#define ID_HEADER_MUTE 300
+#define ID_HEADER_SOLO 308
+#define ID_HEADER_ARM 316
+#define ID_CARD_MUTE 324
+#define ID_CARD_SOLO 332
+#define ID_CARD_PAN 340
+#define ID_INSPECT_MUTE 348
+#define ID_INSPECT_SOLO 349
+#define DIALOG_ADD_TRACK 350
+#define ID_NEW_KIND 351
+#define ID_NEW_NAME 352
+#define ID_NEW_INPUT 353
+#define ID_NEW_SOUND 354
+#define ID_NEW_INPUT_LABEL 355
+#define ID_NEW_SOUND_LABEL 356
+#define ID_CLICK 357
+#define ID_COUNTIN 358
+#define ID_RENDER_PEAK 359
+#define ID_FXRESET 360

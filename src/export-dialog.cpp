@@ -4,10 +4,53 @@
 #include <commdlg.h>
 #include <shlobj.h>
 #include <stdexcept>
+#include <future>
+#include <cmath>
 
 namespace studio {
 namespace {
-struct Options {ExportSettings settings; bool range;};
+struct Options {
+    ExportSettings settings;
+    bool range;
+    const Project& project;
+    std::future<float> peak;
+    std::atomic<bool> cancel{false};
+    bool requested=true;
+    ~Options(){cancel=true;if(peak.valid())peak.wait();}
+};
+void updatePeak(HWND h,Options& opt){
+    if(opt.peak.valid()){
+        if(opt.peak.wait_for(std::chrono::seconds(0))!=std::future_status::ready)return;
+        try{
+            float value=opt.peak.get();
+            if(!opt.cancel){
+                wchar_t text[96]{};
+                if(value>0)swprintf_s(text,L"Master · %.1f дБFS · %s",20*std::log10(value/32768.f),
+                                       value>32767?L"перегрузка":L"без перегрузки");
+                else wcscpy_s(text,L"Master · тишина");
+                SetDlgItemTextW(h,ID_RENDER_PEAK,text);
+            }
+        }catch(const std::exception&){SetDlgItemTextW(h,ID_RENDER_PEAK,L"Пик недоступен · проверьте исходники");}
+    }
+    if(!opt.requested)return;
+    opt.requested=false;opt.cancel=false;
+    if(opt.settings.stems){SetDlgItemTextW(h,ID_RENDER_PEAK,L"Дорожки · общий старт и длительность");return;}
+    bool range=SendDlgItemMessage(h,ID_INTERVAL,CB_GETCURSEL,0,0)==1;
+    unsigned first=range?opt.project.cursor:0,end=range?opt.project.rangeEnd:opt.project.duration();
+    SetDlgItemTextW(h,ID_RENDER_PEAK,L"Расчёт пика микса…");
+    try{
+        opt.peak=std::async(std::launch::async,[&opt,first,end](){
+            Mixer mixer(opt.project,first,end);
+            std::array<float,4096> pcm;float peak=0;
+            while(!opt.cancel){
+                unsigned n=mixer.block(pcm.data(),unsigned(pcm.size()/2));
+                if(!n)break;
+                for(unsigned i=0;i<n*2;++i)peak=std::max(peak,std::abs(pcm[i]));
+            }
+            return peak;
+        });
+    }catch(const std::exception&){SetDlgItemTextW(h,ID_RENDER_PEAK,L"Не удалось запустить расчёт пика");}
+}
 INT_PTR CALLBACK options(HWND h,UINT msg,WPARAM w,LPARAM l) {
     auto* opt=reinterpret_cast<Options*>(GetWindowLongPtrW(h,DWLP_USER));
     if(msg==WM_INITDIALOG){
@@ -21,7 +64,11 @@ INT_PTR CALLBACK options(HWND h,UINT msg,WPARAM w,LPARAM l) {
         fill(ID_INTERVAL,L"Весь проект",L"Выбранный диапазон",opt->range && opt->settings.selection);
         EnableWindow(GetDlgItem(h,ID_INTERVAL),opt->range);
         fill(ID_HZ,L"44100",L"48000",opt->settings.hz==48000);
-        fill(ID_BITS,L"16",L"24",opt->settings.bits==24);return TRUE;
+        fill(ID_BITS,L"16",L"24",opt->settings.bits==24);SetTimer(h,1,120,nullptr);return TRUE;
+    }
+    if(msg==WM_TIMER && opt){updatePeak(h,*opt);return TRUE;}
+    if(msg==WM_COMMAND && LOWORD(w)==ID_INTERVAL && HIWORD(w)==CBN_SELCHANGE){
+        opt->cancel=true;opt->requested=true;SetDlgItemTextW(h,ID_RENDER_PEAK,L"Расчёт пика микса…");return TRUE;
     }
     if(auto color=ink::colors(msg,w,l))return color;
     if(msg==WM_DRAWITEM){
@@ -29,7 +76,7 @@ INT_PTR CALLBACK options(HWND h,UINT msg,WPARAM w,LPARAM l) {
         return ink::button(item,opt && item.CtlID==(opt->settings.stems?ID_STEMMODE:ID_MIXMODE));
     }
     if(msg==WM_COMMAND && (LOWORD(w)==ID_MIXMODE || LOWORD(w)==ID_STEMMODE)){
-        opt->settings.stems=LOWORD(w)==ID_STEMMODE;
+        opt->settings.stems=LOWORD(w)==ID_STEMMODE;opt->cancel=true;opt->requested=true;
         for(auto id:{ID_MIXMODE,ID_STEMMODE})InvalidateRect(GetDlgItem(h,id),nullptr,TRUE);
         return TRUE;
     }
@@ -77,7 +124,7 @@ INT_PTR CALLBACK progress(HWND h,UINT msg,WPARAM w,LPARAM l) {
 }
 }
 Path exportDialog(HWND h,const Project& p,ExportSettings& cfg) {
-    auto module=GetModuleHandle(nullptr);Options opt{cfg,p.rangeEnd>p.cursor};
+    auto module=GetModuleHandle(nullptr);Options opt{cfg,p.rangeEnd>p.cursor,p};
     if(DialogBoxParam(module,MAKEINTRESOURCE(DIALOG_EXPORT),h,options,LPARAM(&opt))!=IDOK)return {};
     cfg=opt.settings;Path dest;
     if(cfg.stems){

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include "export-dialog.hpp"
+#include "track-dialog.hpp"
 #include "midi-input.hpp"
 #include <commdlg.h>
 #include "studio-ui.hpp"
@@ -198,6 +199,7 @@ class StudioWindow {
         SetDlgItemTextW(window,ID_INFO,info.c_str());
         auto source=instrument()?track().name:audio.armed()?track().name+L" · вход готов":L"Вход · "+track().name;
         SetDlgItemTextW(window,ID_SOURCE,source.c_str());
+        SetDlgItemTextW(window,ID_COUNTIN,instrument()?L"MIDI · сразу":L"Отсчёт · 3 доли");
         midiLayout();InvalidateRect(GetDlgItem(window,ID_TIMELINE),nullptr,FALSE);
     }
     void setCursor(unsigned pos) {
@@ -253,13 +255,19 @@ class StudioWindow {
             auto& t=project.tracks[i];
             bool selected=i==project.selected;
             fill({0,top,gutter,top+row-1},selected?RGB(38,49,57):ink::panel);
-            RECT label={ui.px(12),top+1,gutter-ui.px(5),top+std::min(row,ui.px(29))};
+            RECT label={ui.px(12),top+1,gutter-ui.px(row>=ui.px(63)?8:84),top+std::min(row,ui.px(29))};
             auto caption=std::to_wstring(i+1)+L"   "+t.name;
             ink::label(dc,label,caption,ink::text);
             if(row>=ui.px(44)){
-                RECT detail={label.left,label.bottom,gutter,top+row-2};
-                std::wstring value=(t.channel.mute?std::wstring(L"M  "):L"")+(t.channel.solo?L"S  ":L"")+
-                    (t.kind==Instrument::Audio?L"Audio":L"MIDI")+L"  ·  "+std::to_wstring(t.channel.db)+L" дБ";
+                RECT detail={label.left,label.bottom,label.right,top+row-2};
+                std::wstring value=t.kind==Instrument::Audio?L"Audio":L"MIDI";
+                for(const auto& ep:inputs)if(t.kind==Instrument::Audio && ep.key()==t.input)value=ep.name;
+                value+=L" · "+std::to_wstring(t.channel.db)+L" дБ";
+                if(row>=ui.px(63)){
+                    detail.top=top+ui.px(20);detail.bottom=top+row-ui.px(26);
+                    std::wstring pan=t.channel.pan==0?L"C":(t.channel.pan<0?L"L ":L"R ")+std::to_wstring(std::abs(t.channel.pan));
+                    ink::label(dc,{ui.px(94),top+row-ui.px(28),gutter,top+row-2},std::to_wstring(t.channel.db)+L" дБ · "+pan,ink::muted);
+                }
                 ink::label(dc,detail,value,ink::muted);
             }
             for(auto& c:t.clips) {
@@ -428,6 +436,7 @@ class StudioWindow {
         for(int id:{ID_CHANNELS,ID_DB,ID_PAN,ID_MUTE,ID_SOLO,ID_ADDTYPE})EnableWindow(GetDlgItem(window,id),active);
         EnableWindow(GetDlgItem(window,ID_FXADD),active && c.fx.size()<8);
         for(int id:{ID_CHAIN,ID_BYPASS,ID_BANK,ID_PARAM,ID_FXDEL})EnableWindow(GetDlgItem(window,id),active && fx);
+        EnableWindow(GetDlgItem(window,ID_FXRESET),active && fx);
         EnableWindow(GetDlgItem(window,ID_FXUP),active && fx && fxIndex>0);
         EnableWindow(GetDlgItem(window,ID_FXDOWN),active && fx && fxIndex+1<c.fx.size());
     }
@@ -460,9 +469,44 @@ class StudioWindow {
         }
         mixerControls();
     }
+    void applyChannel(size_t index,const Channel& channel){
+        project.setChannel(index,channel);
+        if(liveMix)liveMix->channel(index,channel);
+        mixerLayout();layout();controls();
+        InvalidateRect(GetDlgItem(window,ID_TIMELINE),nullptr,FALSE);
+    }
+    bool trackCommand(int id,int event){
+        if(event!=BN_CLICKED || !IsWindowEnabled(GetDlgItem(window,id)))return false;
+        if(id>=ID_HEADER_ARM && id<ID_HEADER_ARM+8){
+            size_t index=id-ID_HEADER_ARM;
+            if(index>=project.tracks.size() || busy() || midiRecording)return true;
+            bool disarm=index==project.selected && (midiArmed || audio.armed());
+            selectStrip(index);
+            if(disarm){audio.disarm();midiArmed=false;say(L"Подготовка снята.");}
+            else if(IsWindowEnabled(GetDlgItem(window,ID_ARM)))arm();
+            else{ui.inspector=true;ui.devices=false;say(L"Выберите доступный вход и нажмите «Подготовить».");}
+            syncTimeline();controls();return true;
+        }
+        size_t index=project.selected;
+        bool mute=id==ID_INSPECT_MUTE;
+        if(id!=ID_INSPECT_MUTE && id!=ID_INSPECT_SOLO){
+            if(id<ID_HEADER_MUTE || id>=ID_CARD_PAN)return false;
+            index=(id-ID_HEADER_MUTE)%8;
+            mute=id<ID_HEADER_SOLO || (id>=ID_CARD_MUTE && id<ID_CARD_SOLO);
+        }
+        if(index>=project.tracks.size())return false;
+        auto channel=project.tracks[index].channel;
+        if(mute)channel.mute=!channel.mute;else channel.solo=!channel.solo;
+        applyChannel(index,channel);return true;
+    }
     bool mixCommand(int id,int event) {
         if(id==ID_MIXER && event==BN_CLICKED){
             panel(Lower::Mixer);return true;
+        }
+        if(id==ID_FXRESET && event==BN_CLICKED && IsWindowEnabled(GetDlgItem(window,id))){
+            Channel c=track().channel;auto& slot=c.fx.at(fxIndex);
+            slot.amount[slot.bankB]=defaultSlot(slot.type).amount[slot.bankB];
+            applyChannel(project.selected,c);return true;
         }
         if(!mixerVisible || id<ID_CHANNELS || id>ID_PARAM || !IsWindowEnabled(GetDlgItem(window,id)))return false;
         if(id==ID_CHANNELS && event==LBN_SELCHANGE){
@@ -489,9 +533,7 @@ class StudioWindow {
         }
         default:return false;
         }
-        project.setChannel(c);
-        if(liveMix)liveMix->channel(project.selected,c);
-        mixerLayout();layout();listTracks();controls();InvalidateRect(GetDlgItem(window,ID_TIMELINE),nullptr,FALSE);return true;
+        applyChannel(project.selected,c);return true;
     }
     void midiLayout() {
         auto edited=editorTrack();bool ins=instrument(),open=edited!=nullptr;
@@ -644,6 +686,7 @@ class StudioWindow {
         midiLimit=(project.rangeEnd>project.cursor?project.rangeEnd:maxFrames)-project.cursor;
         replacing=IsDlgButtonChecked(window,ID_REPLACE)==BST_CHECKED;
         lastEvent=0;pass={};pcDown.fill(-1);mousePitch=-1;layer.prepare(track().kind,track().sound);
+        audio.beginBeatAt(project.cursor);
         auto backing=project.mix(replacing?int(project.selected):-1,project.cursor);
         audio.play(std::move(backing),outputs.at(selection(ID_OUTPUT)),&layer);
         started=GetTickCount64();
@@ -692,7 +735,12 @@ class StudioWindow {
         en(ID_OPEN, !busy && !last.empty());
         en(ID_START,!busy && hasMusic());en(ID_EDITTAB,!busy);en(ID_FXTAB,!busy || bool(liveMix));
         en(ID_MIXER,!busy || bool(liveMix));en(ID_PROJECT,!busy);
-        for(size_t i=0;i<project.tracks.size();++i){en(ID_STRIP+int(i),!busy || bool(liveMix));en(ID_FADER+int(i),!busy || bool(liveMix));}
+        for(size_t i=0;i<project.tracks.size();++i){
+            for(int bank:{ID_STRIP,ID_FADER,ID_HEADER_MUTE,ID_HEADER_SOLO,ID_CARD_MUTE,ID_CARD_SOLO,ID_CARD_PAN})
+                en(bank+int(i),!busy || bool(liveMix));
+            en(ID_HEADER_ARM+int(i),!busy && !midiRecording);
+        }
+        en(ID_INSPECT_MUTE,!busy || bool(liveMix));en(ID_INSPECT_SOLO,!busy || bool(liveMix));
     }
     void arm() {
         if(instrument()){
@@ -808,6 +856,8 @@ public:
                 }
                 SetWindowTextW(h,L"MaxStudio " STUDIO_VERSION L" · Локальная студия");
                 SetDialogDpiChangeBehavior(h,DDC_DISABLE_ALL,DDC_DISABLE_ALL);
+                auto timeline=GetDlgItem(h,ID_TIMELINE);
+                SetWindowLongPtr(timeline,GWL_STYLE,GetWindowLongPtr(timeline,GWL_STYLE)|WS_CLIPSIBLINGS);
                 ui.init(h);fresh=initial.empty();initialized=true;
                 SetDlgItemTextW(h,ID_PORTHELP,L"Velocity / шаги");SetDlgItemTextW(h,ID_TEMPO,L"120 BPM   4/4");SetDlgItemTextW(h,ID_FOOTER,L"MaxStudio " STUDIO_VERSION);
                 SetDlgItemTextW(h,ID_ARM,L"Подготовить");SetDlgItemTextW(h,ID_OPEN,L"Открыть WAV");
@@ -845,14 +895,14 @@ public:
             }
             if(msg==WM_HSCROLL && lp){
                 auto source=reinterpret_cast<HWND>(lp);
-                int index=GetDlgCtrlID(source)-ID_FADER;
+                int id=GetDlgCtrlID(source);
+                bool pan=id>=ID_CARD_PAN && id<ID_CARD_PAN+8;
+                int index=id-(pan?ID_CARD_PAN:ID_FADER);
                 if(index>=0 && index<int(project.tracks.size()) && IsWindowEnabled(source) && LOWORD(wp)!=TB_THUMBTRACK){
-                    int db=int(SendMessage(source,TBM_GETPOS,0,0))-60;
-                    if(db!=project.tracks[index].channel.db){
-                        selectStrip(index);auto channel=track().channel;channel.db=db;project.setChannel(channel);
-                        if(liveMix)liveMix->channel(index,channel);
-                        mixerLayout();layout();controls();
-                    }
+                    auto channel=project.tracks[index].channel;
+                    int value=int(SendMessage(source,TBM_GETPOS,0,0))-(pan?100:60);
+                    int& parameter=pan?channel.pan:channel.db;
+                    if(parameter!=value){parameter=value;applyChannel(index,channel);}
                     return TRUE;
                 }
             }
@@ -885,7 +935,7 @@ public:
             if(event==BN_CLICKED && id>=ID_FXSLOT && id<ID_FXSLOT+int(track().channel.fx.size())){
                 fxIndex=id-ID_FXSLOT;mixerLayout();layout();return TRUE;
             }
-            if(mixCommand(id,event))return TRUE;
+            if(trackCommand(id,event) || mixCommand(id,event))return TRUE;
             if (id == ID_NAME && event == EN_CHANGE) { if (audio.armed()) audio.disarm();
                 wchar_t text[65]{}; GetDlgItemTextW(h,ID_NAME,text,65);
                 if (!project.tracks.empty()) track().name=text;
@@ -918,10 +968,15 @@ public:
                 }
                 case ID_EDITTAB:panel(Lower::Audio);break;
                 case ID_FXTAB:panel(Lower::Effects);break;
-                case ID_ADD:
-                    if(!fresh || hasMusic() || selection(ID_TYPE)!=0)project.add(Instrument(selection(ID_TYPE)));
-                    fresh=false;ui.inspector=true;ui.devices=false; showTrack(); project.save();
-                    say(instrument()?L"Двойной щелчок по клипу откроет редактор MIDI.":L"Выберите вход и нажмите «Подготовить»."); break;
+                case ID_ADD:{
+                    auto setup=chooseTrack(h,Instrument(selection(ID_TYPE)),fresh?L"Ритм":L"Аудиодорожка",preference(L"Input"));
+                    if(!setup)break;
+                    Track created;created.kind=setup->kind;created.name=setup->name;
+                    created.input=setup->input;created.port=setup->port;created.sound=setup->sound;
+                    project.addTrack(std::move(created),fresh && !hasMusic());
+                    fresh=false;ui.inspector=false;ui.devices=false;ui.lower=Lower::Audio;mixerVisible=false;
+                    refresh();showTrack();arm();syncTimeline();break;
+                }
                 case ID_NEW: {
                     project.save(); auto next=Project::create(projects);
                     project=std::move(next);fresh=true;ui.inspector=false;panel(Lower::Audio);pageStart=0; showTrack(); say(L"Новый проект."); break;
@@ -986,15 +1041,19 @@ public:
                 case ID_PATTERN: {
                     project.newPattern();openEditor();syncTimeline();break;
                 }
+                case ID_CLICK:
+                    audio.enableClick(IsDlgButtonChecked(h,ID_CLICK)==BST_CHECKED);
+                    InvalidateRect(GetDlgItem(h,ID_CLICK),nullptr,FALSE);break;
                 case ID_LOOP:
                     if(looping)stop(false);
                     else {
                         layer.prepare(track().kind,track().sound);
+                        audio.beginBeatAt(0);
                         layer.pattern(project.renderPattern(*project.selectedClip(),track().kind,track().sound));
                         audio.play({},outputs.at(selection(ID_OUTPUT)),&layer);looping=true;started=GetTickCount64();SetDlgItemTextW(h,ID_LOOP,L"Стоп");
                     }break;
                 case ID_ARM:
-                    if(fresh && !ui.inspector){fresh=false;ui.inspector=true;ui.devices=false;layout();SetFocus(GetDlgItem(h,ID_INPUT));break;}
+                    if(fresh){PostMessage(h,WM_COMMAND,ID_ADD,0);break;}
                     arm();fresh=false;syncTimeline();break;
                 case ID_ALIGN: {
                     BOOL valid=FALSE;
@@ -1012,6 +1071,7 @@ public:
                     auto backing=project.mix(static_cast<int>(project.selected),project.cursor);
                     pendingId=uuid(); skip=Session::leadFrames+latency*rate/1000;
                     project.save(); project.stageTake(project.selected,pendingId,skip);
+                    audio.beginBeatAt(project.cursor);
                     audio.overdub(project.manifest.parent_path()/(pendingId+L".wav"),inputs.at(selection(ID_INPUT)),
                                   outputs.at(selection(ID_OUTPUT)),std::move(backing));
                     started = GetTickCount64(); say(L"Три щелчка отсчёта, затем играйте. «Стоп» сохранит дубль."); break;
@@ -1021,6 +1081,7 @@ public:
                     const auto& output = outputs.at(selection(ID_OUTPUT));
                     if(project.cursor>=project.duration())throw std::runtime_error("No audio after cursor");
                     auto mixer=std::make_unique<Mixer>(project,project.cursor,project.duration());
+                    audio.beginBeatAt(project.cursor);
                     audio.play({},output,mixer.get());liveMix=std::move(mixer); started=GetTickCount64();tail = 0;
                     say(L"Воспроизведение · " + output.name + L" · " + audio.format(true)); break;
                 }

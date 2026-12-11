@@ -31,17 +31,23 @@ static void lockProject(Project& p) {
     p.lock = std::shared_ptr<void>(h,CloseHandle);
 }
 void Project::add(Instrument kind) {
-    require(tracks.size()<8,"Eight tracks per project");
+    Track track;track.kind=kind;
+    track.name=kind==Instrument::Audio?(tracks.empty()?L"Ритм":L"Соло"):
+               kind==Instrument::Drums?L"Drums":kind==Instrument::Bass?L"Bass":L"Keys";
+    addTrack(std::move(track),false);
+}
+void Project::addTrack(Track track,bool reuseEmpty){
+    require(!reuseEmpty || (tracks.size()==1 && tracks.front().clips.empty()),"First track already contains material");
+    require(tracks.size()<8 || reuseEmpty,"Eight tracks per project");
     Arrangement next=*this;
-    next.selected=next.tracks.size();
+    track.id=reuseEmpty?tracks.front().id:uuid();
     next.clipId.clear();
-    next.tracks.push_back({uuid(),tracks.empty()?L"Ритм":L"Соло",L"",{}});
-    if(kind!=Instrument::Audio) {
-        auto& t=next.tracks.back();t.kind=kind;
-        t.name=kind==Instrument::Drums?L"Drums":kind==Instrument::Bass?L"Bass":L"Keys";
+    if(track.kind!=Instrument::Audio){
         require(cursor<=maxFrames-barFrames,"No room for a MIDI pattern");
-        auto id=uuid();t.clips.push_back({id,id,cursor,0,barFrames});next.clipId=id;
+        auto id=uuid();track.clips.push_back({id,id,cursor,0,barFrames});next.clipId=id;
     }
+    if(reuseEmpty){next.tracks.front()=std::move(track);next.selected=0;}
+    else{next.selected=next.tracks.size();next.tracks.push_back(std::move(track));}
     if(tracks.empty()) static_cast<Arrangement&>(*this)=std::move(next);
     else commit(std::move(next));
 }
@@ -118,11 +124,11 @@ const Clip* Project::selectedClip() const {
     auto it=std::find_if(clips.begin(),clips.end(),[&](auto& c){return c.id==clipId;});
     return it==clips.end()?nullptr:&*it;
 }
-void Project::setChannel(Channel channel) {
+void Project::setChannel(size_t index,Channel channel) {
     validate(channel);
     Arrangement next=*this;
-    next.mixUndo=MixUndo{tracks.at(selected).id,tracks[selected].channel};
-    next.tracks[selected].channel=std::move(channel);
+    next.mixUndo=MixUndo{tracks.at(index).id,tracks[index].channel};
+    next.tracks[index].channel=std::move(channel);
     commit(std::move(next),true);
 }
 void Project::commit(Arrangement next,bool mixer) {

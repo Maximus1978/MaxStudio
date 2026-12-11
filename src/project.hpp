@@ -59,6 +59,7 @@ struct Project : Arrangement {
     Path pending() const { auto p=manifest; p+=L".pending"; return p; }
     Path media(const std::wstring& source) const {return manifest.parent_path()/(source+L".wav");}
     void add(Instrument kind=Instrument::Audio);
+    void addTrack(Track track,bool reuseEmpty);
     void newPattern();
     void setSound(unsigned index);
     void setNotes(std::vector<Note> notes);
@@ -73,7 +74,8 @@ struct Project : Arrangement {
     bool canUndo(bool redo=false) const;
     std::vector<int16_t> mix(int exclude=-1,unsigned from=0) const;
     unsigned duration() const;
-    void setChannel(Channel channel);
+    void setChannel(size_t index,Channel channel);
+    void setChannel(Channel channel){setChannel(selected,std::move(channel));}
     void exportMix(const Path& path) const;
 private:
     std::vector<Arrangement> past,future;
