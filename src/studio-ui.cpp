@@ -53,12 +53,17 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
     auto oldFont=SelectObject(dc,reinterpret_cast<HFONT>(SendMessage(item.hwndItem,WM_GETFONT,0,0)));
     if(strip){
         int pad=MulDiv(10,GetDpiForWindow(item.hwndItem),96),height=r.bottom-r.top;
-        RECT title={pad,0,r.right-pad,height<30?height:height/2};
+        RECT title={pad,0,r.right-pad,height<30?height:std::min(height/2,pad*4)};
         label(dc,title,strip->name,text);
-        RECT values={pad,height/2,r.right-pad,r.bottom-3};
+        RECT values={pad,title.bottom,r.right-pad,std::min<LONG>(title.bottom+pad*3,r.bottom-2)};
         std::wstring detail=std::to_wstring(strip->channel.db)+L" дБ  ·  Pan "+std::to_wstring(strip->channel.pan);
         if(strip->channel.mute)detail+=L"  M";if(strip->channel.solo)detail+=L"  S";
-        if(height>=30)label(dc,values,detail,muted);
+        if(height>=pad*7)label(dc,values,detail,muted);
+        if(height>=pad*13){
+            bool enabled=std::any_of(strip->channel.fx.begin(),strip->channel.fx.end(),[](const Slot& s){return !s.bypass;});
+            RECT fx={pad,values.bottom,r.right-pad,values.bottom+pad*2};
+            label(dc,fx,strip->channel.fx.empty()?L"FX · нет":enabled?L"FX · включены":L"FX · bypass",muted);
+        }
         fill(dc,{pad,r.bottom-3,pad+LONG((r.right-pad*2)*(strip->channel.db+60)/72),r.bottom-1},mint);
     }else {
         std::wstring visible=glyph?glyph:name;
@@ -185,13 +190,13 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     if(W<100 || H<100)return;
     const auto& t=p.tracks.at(p.selected);bool midi=t.kind!=Instrument::Audio;
     bool compact=H<640,drawer=W<=1280 || H<640,side=inspector&&!drawer;
-    int head=compact?42:60,trans=compact?40:64,tools=compact?36:46;
+    int head=compact?42:60,trans=compact?40:64,tools=compact?36:40;
     toolbarEnd=head+trans+tools;
     int pad=24,gap=8,b=compact?26:32;
     sideX=side?W-270:0;int area=side?sideX:W;
     bool dock=inspector&&drawer;
-    int lowerHeight=std::clamp(H/3,compact?166:212,300);
-    panelTop=H-26-lowerHeight;logicalWidth=W;
+    int lowerHeight=std::clamp(H/3,compact?166:212,298);
+    panelTop=H-30-lowerHeight;logicalWidth=W;
     std::set<int> next; HWND order=HWND_TOP;
     HDWP moves=BeginDeferWindowPos(84);
     auto place=[&](int id,int x,int y,int width,int height=0){
@@ -216,7 +221,14 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     constexpr int transportWidth=84+40+40+40+144+112+63+56+112+9*8;
     place(ID_SOURCE,pad+transportWidth,y,W-pad*2-transportWidth);
     y=head+trans+(tools-b)/2;
-    row(pad,y,{{ID_TYPE,76},{ID_ADD,111},{ID_IMPORT,120},{ID_UNDO,38},{ID_REDO,38},{ID_SNAP,88},{ID_PREV,32},{ID_ZOUT,32},{ID_ZIN,32},{ID_NEXT,32}});
+    bool audioTools=!fresh && !midi && p.selectedClip() && W>=950;
+    row(pad,y,{{ID_ADD,111},{ID_IMPORT,120}});
+    int toolX=pad+111+120+2*gap;
+    if(audioTools){
+        row(toolX,y,{{ID_SPLIT,88},{ID_LEFT,92},{ID_RIGHT,101}});
+        toolX+=88+92+101+3*gap;
+    }
+    row(toolX,y,{{ID_UNDO,38},{ID_REDO,38},{ID_SNAP,88},{ID_PREV,32},{ID_ZOUT,32},{ID_ZIN,32},{ID_NEXT,32}});
     int footer=H-26;place(ID_STATUS,pad,footer+2,W-pad*2-125,22);
     place(ID_FOOTER,W-pad-112,footer+2,112,22);
     bool welcome=fresh&&!inspector;
@@ -227,13 +239,13 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
         row(x,cy+70,{{ID_ADD,135},{ID_LOAD,150}});
     }else{
         int timelineHeight=panelTop-toolbarEnd;
-        int laneHeight=std::min(94,(timelineHeight-30)/int(p.tracks.size()));
+        int laneHeight=std::min(94,(timelineHeight-32)/int(p.tracks.size()));
         int gutterWidth=std::min(232,std::max(130,area/5));
         for(size_t i=0;i<p.tracks.size();++i){
             const auto& lane=p.tracks[i];
             int x=laneHeight>=63?12:gutterWidth-81;
             int height=std::clamp(laneHeight-2,12,23);
-            int y=toolbarEnd+30+int(i)*laneHeight+(laneHeight>=63?laneHeight-height-5:(laneHeight-height)/2);
+            int y=toolbarEnd+32+int(i)*laneHeight+(laneHeight>=63?laneHeight-height-5:(laneHeight-height)/2);
             for(auto [bank,caption]:{std::pair{ID_HEADER_MUTE,L"Mute"},{ID_HEADER_SOLO,L"Solo"},{ID_HEADER_ARM,L"Подготовка записи"}}){
                 int id=bank+int(i);
                 text(id,std::wstring(caption)+L" · "+lane.name);
@@ -251,20 +263,22 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
         if(!dock){
             if(lower==Lower::Mixer){
                 int n=int(p.tracks.size()),cols=std::min(n,4),rows=(n+cols-1)/cols;
-                int card=std::min(255,(area-pad*2-gap*(cols-1))/cols);
-                int ch=std::min(158,(footer-first-step-4)/rows);
+                int cardGap=compact?gap:16;
+                int card=std::min(254,(area-pad*2-cardGap*(cols-1))/cols);
+                int ch=std::min(190,(footer-first-step-4)/rows);
                 for(int i=0;i<n;++i){
                     text(ID_STRIP+i,p.tracks[i].name+L" · "+std::to_wstring(p.tracks[i].channel.db)+L" дБ");
-                    int x=pad+(card+gap)*(i%cols),y=first+(ch+3)*(i/cols);
+                    int x=pad+(card+cardGap)*(i%cols),y=first+(ch+3)*(i/cols);
                     int toggles=std::min(25,ch/2);
                     int bottom=y+ch-toggles;
                     bool fader=ch>=64;
-                    place(ID_STRIP+i,x,y,card,ch-toggles-(fader?18:0));
+                    // Card controls are siblings. Put the card behind its sliders and toggles.
+                    int cardHeight=ch;
                     if(fader){
                         auto level=GetDlgItem(window,ID_FADER+i);
                         SendMessage(level,TBM_SETRANGE,FALSE,MAKELPARAM(0,72));
                         SendMessage(level,TBM_SETPOS,TRUE,60+p.tracks[i].channel.db);
-                        place(ID_FADER+i,x,bottom-18,card,18);
+                        place(ID_FADER+i,x+8,bottom-21,card-16,18);
                     }
                     const auto& lane=p.tracks[i];
                     text(ID_CARD_MUTE+i,L"Mute · "+lane.name);
@@ -275,9 +289,10 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                     auto pan=GetDlgItem(window,ID_CARD_PAN+i);
                     SendMessage(pan,TBM_SETRANGE,FALSE,MAKELPARAM(0,200));
                     SendMessage(pan,TBM_SETPOS,TRUE,lane.channel.pan+100);
-                    place(ID_CARD_PAN+i,x,bottom,card-56,toggles);
-                    place(ID_CARD_MUTE+i,x+card-53,bottom,24,toggles);
-                    place(ID_CARD_SOLO+i,x+card-26,bottom,24,toggles);
+                    place(ID_CARD_PAN+i,x+8,bottom-2,card-68,toggles);
+                    place(ID_CARD_MUTE+i,x+card-55,bottom-2,24,toggles);
+                    place(ID_CARD_SOLO+i,x+card-29,bottom-2,24,toggles);
+                    place(ID_STRIP+i,x,y,card,cardHeight);
                 }
                 row(pad,footer-step,{{ID_DBLABEL,82},{ID_DB,58},{ID_PANLABEL,40},{ID_PAN,65},{ID_MUTE,62},{ID_SOLO,55},{ID_MASTER,135}});
             }else if(lower==Lower::Effects){
@@ -305,14 +320,18 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                 place(ID_HEADLINE,pad,first,area-pad*2);
                 row(pad,first+step,{{ID_INPUTLABEL,86},{midi?ID_PORT:ID_INPUT,std::min(335,area-330)},{ID_ARM,142}});
             }else if(!t.clips.empty()){
-                row(pad,first,{{ID_BARLABEL,42},{ID_BAR,44},{ID_GO,112},{ID_END,145},{ID_CLEAR,89},{ID_CURSORLABEL,95},{ID_CURSOR,88}});
-                row(pad,first+step,{{ID_MOVE,82},{ID_LEFT,92},{ID_RIGHT,101},{ID_SPLIT,88},{ID_FADELABEL,65},{ID_FADEMS,40},{ID_FADEIN,100},{ID_FADEOUT,85}});
-                int previewY=first+step*2;
-                if(footer-previewY>55 && !midi) {
-                    place(ID_PREVIEW,pad,previewY,area-pad*2,std::min(70,footer-previewY-28));
-                    previewY+=std::min(70,footer-previewY-28)+3;
+                int nextY=first;
+                if(!midi && footer-first>=step*2+52){
+                    int waveHeight=std::min(76,footer-first-step*2-23);
+                    place(ID_PREVIEW,pad,nextY,std::min(746,area-pad*2),waveHeight);
+                    nextY+=waveHeight+gap;
                 }
-                if(previewY+19<footer)place(ID_INFO,pad,previewY,area-pad*2,footer-previewY);
+                row(pad,nextY,{{ID_BARLABEL,42},{ID_BAR,44},{ID_GO,112},{ID_END,145},{ID_CLEAR,89},{ID_CURSORLABEL,95},{ID_CURSOR,88}});
+                nextY+=step;
+                if(audioTools)row(pad,nextY,{{ID_MOVE,82},{ID_FADELABEL,65},{ID_FADEMS,40},{ID_FADEIN,100},{ID_FADEOUT,85}});
+                else row(pad,nextY,{{ID_MOVE,82},{ID_LEFT,92},{ID_RIGHT,101},{ID_SPLIT,88},{ID_FADELABEL,65},{ID_FADEMS,40},{ID_FADEIN,100},{ID_FADEOUT,85}});
+                nextY+=step;
+                if(nextY+16<=footer)place(ID_INFO,pad,nextY,area-pad*2,footer-nextY);
             }
         }
         if(inspector && !devices){
