@@ -19,6 +19,8 @@ enum class Lower {Audio,Notes,Mixer,Effects};
 class StudioUI {
     HFONT normal=nullptr,heading=nullptr;
     HWND window=nullptr,tip=nullptr;
+    std::vector<RECT> mixerCards;
+    size_t selectedCard=0;
     int toolbarEnd=0,panelTop=0,sideX=0,logicalWidth=0;
 public:
     unsigned dpi=96;

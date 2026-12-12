@@ -59,7 +59,7 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
         std::wstring detail=std::to_wstring(strip->channel.db)+L" дБ  ·  Pan "+std::to_wstring(strip->channel.pan);
         if(strip->channel.mute)detail+=L"  M";if(strip->channel.solo)detail+=L"  S";
         if(height>=pad*7)label(dc,values,detail,muted);
-        if(height>=pad*13){
+        if(height>=pad*10){
             bool enabled=std::any_of(strip->channel.fx.begin(),strip->channel.fx.end(),[](const Slot& s){return !s.bypass;});
             RECT fx={pad,values.bottom,r.right-pad,values.bottom+pad*2};
             label(dc,fx,strip->channel.fx.empty()?L"FX · нет":enabled?L"FX · включены":L"FX · bypass",muted);
@@ -180,6 +180,11 @@ void StudioUI::paint(HDC dc) const {
     int head=toolbarEnd>128?60:42, trans=toolbarEnd>128?64:40;
     ink::fill(dc,{0,px(head),r.right,px(head+trans)},ink::canvas);
     ink::fill(dc,{0,px(panelTop)-1,r.right,px(panelTop)},ink::line);
+    for(size_t i=0;i<mixerCards.size();++i){
+        const auto& card=mixerCards[i];
+        ink::fill(dc,card,ink::control);
+        if(i==selectedCard)FrameRect(dc,&card,ink::brush(ink::mint));
+    }
     if(sideX)ink::fill(dc,{px(sideX),px(toolbarEnd),px(sideX)+1,r.bottom-px(26)},ink::line);
     ink::fill(dc,{0,r.bottom-px(26),r.right,r.bottom-px(25)},ink::line);
 }
@@ -197,6 +202,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     bool dock=inspector&&drawer;
     int lowerHeight=std::clamp(H/3,compact?166:212,298);
     panelTop=H-30-lowerHeight;logicalWidth=W;
+    mixerCards.clear();selectedCard=p.selected;
     std::set<int> next; HWND order=HWND_TOP;
     HDWP moves=BeginDeferWindowPos(84);
     auto place=[&](int id,int x,int y,int width,int height=0){
@@ -255,11 +261,12 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
             }
         }
         place(ID_TIMELINE,0,toolbarEnd,area,timelineHeight);
-        int top=panelTop+gap;
+        int top=panelTop+(compact?gap:14);
         row(pad,top,{{ID_EDITTAB,92},{ID_MIXER,76},{ID_FXTAB,50}});
         text(ID_CTITLE,t.name+(lower==Lower::Effects?L"  /  Эффекты":lower==Lower::Mixer?L"  /  Сведение":L""));
-        if(!dock)place(ID_CTITLE,pad+250,top,area-pad*2-250);
         int first=top+b+gap,step=b+gap;
+        bool waveTitle=!dock && lower==Lower::Audio && !notesOpen && audioTools && footer-first>=step*2+146;
+        if(!dock && !waveTitle)place(ID_CTITLE,pad+250,top,area-pad*2-250);
         if(!dock){
             if(lower==Lower::Mixer){
                 int n=int(p.tracks.size()),cols=std::min(n,4),rows=(n+cols-1)/cols;
@@ -272,8 +279,9 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                     int toggles=std::min(25,ch/2);
                     int bottom=y+ch-toggles;
                     bool fader=ch>=64;
-                    // Card controls are siblings. Put the card behind its sliders and toggles.
-                    int cardHeight=ch;
+                    mixerCards.push_back({px(x),px(y),px(x+card),px(y+ch)});
+                    // A separate painted background keeps native sibling controls unobscured.
+                    place(ID_STRIP+i,x+1,y+1,card-2,ch-toggles-(fader?22:1)-1);
                     if(fader){
                         auto level=GetDlgItem(window,ID_FADER+i);
                         SendMessage(level,TBM_SETRANGE,FALSE,MAKELPARAM(0,72));
@@ -292,7 +300,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                     place(ID_CARD_PAN+i,x+8,bottom-2,card-68,toggles);
                     place(ID_CARD_MUTE+i,x+card-55,bottom-2,24,toggles);
                     place(ID_CARD_SOLO+i,x+card-29,bottom-2,24,toggles);
-                    place(ID_STRIP+i,x,y,card,cardHeight);
+
                 }
                 row(pad,footer-step,{{ID_DBLABEL,82},{ID_DB,58},{ID_PANLABEL,40},{ID_PAN,65},{ID_MUTE,62},{ID_SOLO,55},{ID_MASTER,135}});
             }else if(lower==Lower::Effects){
@@ -321,16 +329,21 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                 row(pad,first+step,{{ID_INPUTLABEL,86},{midi?ID_PORT:ID_INPUT,std::min(335,area-330)},{ID_ARM,142}});
             }else if(!t.clips.empty()){
                 int nextY=first;
+                if(waveTitle){
+                    text(ID_CTITLE,t.name+L"  /  Редактор клипа");
+                    place(ID_CTITLE,pad,first,area-pad*2);
+                    nextY+=54;
+                }
                 if(!midi && footer-first>=step*2+52){
-                    int waveHeight=std::min(76,footer-first-step*2-23);
+                    int waveHeight=std::min(76,footer-nextY-step*2-16);
                     place(ID_PREVIEW,pad,nextY,std::min(746,area-pad*2),waveHeight);
                     nextY+=waveHeight+gap;
                 }
                 row(pad,nextY,{{ID_BARLABEL,42},{ID_BAR,44},{ID_GO,112},{ID_END,145},{ID_CLEAR,89},{ID_CURSORLABEL,95},{ID_CURSOR,88}});
-                nextY+=step;
+                nextY+=b+3;
                 if(audioTools)row(pad,nextY,{{ID_MOVE,82},{ID_FADELABEL,65},{ID_FADEMS,40},{ID_FADEIN,100},{ID_FADEOUT,85}});
                 else row(pad,nextY,{{ID_MOVE,82},{ID_LEFT,92},{ID_RIGHT,101},{ID_SPLIT,88},{ID_FADELABEL,65},{ID_FADEMS,40},{ID_FADEIN,100},{ID_FADEOUT,85}});
-                nextY+=step;
+                nextY+=b+3;
                 if(nextY+16<=footer)place(ID_INFO,pad,nextY,area-pad*2,footer-nextY);
             }
         }
