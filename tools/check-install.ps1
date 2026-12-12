@@ -85,7 +85,9 @@ try {
         if (![RecorderUi]::Text((Item 112))) { throw 'Recorder initialization timed out' }
         [void][RecorderUi]::Send($window,0,0,0)
         $result.windowTitle = [RecorderUi]::Text($window)
-        if ($result.windowTitle -notmatch 'MaxStudio 0\.5\.2' -or (Item 122) -eq [IntPtr]::Zero) { throw 'Stage 05 version or timeline missing' }
+        $packageName = [IO.Path]::GetFileName($Package)
+        if ($packageName -notmatch '^MaxStudio-(?<version>\d+\.\d+\.\d+)-(x64|ARM64)\.msi$') { throw "Unrecognized package filename: $packageName" }
+        if (!$result.windowTitle.StartsWith("MaxStudio $($Matches.version) ") -or (Item 122) -eq [IntPtr]::Zero) { throw 'Installed version or timeline missing' }
         if ((Enabled 108) -or (Enabled 109)) { throw 'Record/Stop enabled before preparing a track' }
         $result.launch = 'PASS: native dialog, Record/Stop initially disabled'
         if ($InputName) {

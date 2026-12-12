@@ -42,12 +42,16 @@ class StudioWindow {
     unsigned keyRow=0,keyStep=0;
     int gutter=210,ruler=30;
     bool manualZoom=false;
+    int lastClientWidth=0;
     void layout(){
         if(!initialized)return;
         ui.arrange(project,editorTrack()!=nullptr,audio.armed()||midiArmed,fresh && !hasMusic());
         RECT r{};GetClientRect(GetDlgItem(window,ID_TIMELINE),&r);
         gutter=std::min(ui.px(232),std::max(ui.px(130),int(r.right)/5));ruler=ui.px(32);
-        if(!manualZoom && r.right>gutter)pageBars=std::clamp(int(std::lround(double(r.right-gutter)/ui.px(118))),1,64);
+        RECT client;GetClientRect(window,&client);
+        if(!manualZoom && client.right!=lastClientWidth && r.right>gutter)
+            pageBars=std::clamp(int(std::lround(double(r.right-gutter)/ui.px(118))),1,64);
+        lastClientWidth=client.right;
     }
     int rowHeight(int height) const {return std::max(1,std::min(ui.px(94),(height-ruler)/int(std::max<size_t>(1,project.tracks.size()))));}
     void panel(Lower target){
@@ -230,12 +234,11 @@ class StudioWindow {
         const auto& t=project.tracks[lane];
         ClipHit nearby{};
         int distance=ui.px(10)+1;
-        for(auto it=t.clips.rbegin();it!=t.clips.rend();++it){
-            const auto& c=*it;
-            if(c.end()<=pageStart || c.start>=pageStart+pageBars*barFrames)continue;
-            int left=xAt(c.start,r.right),right=std::max(left+1,xAt(c.end(),r.right));
-            if(t.kind==Instrument::Audio && c.id==project.clipId && (x==left || x==right))
-                return {&c,x==left?Edit::Left:Edit::Right};
+        if(t.kind==Instrument::Audio && lane==project.selected){
+            if(auto* c=project.selectedClip()){
+                int left=xAt(c->start,r.right),right=std::max(left+1,xAt(c->end(),r.right));
+                if(x==left || x==right)return {c,x==left?Edit::Left:Edit::Right};
+            }
         }
         for(auto it=t.clips.rbegin();it!=t.clips.rend();++it){
             const auto& c=*it;
@@ -296,7 +299,7 @@ class StudioWindow {
     void handles(HDC dc,RECT box,const Clip& c,HWND surface,bool leftVisible,bool rightVisible){
         int width=std::min(ui.px(8),std::max(1,int(box.right-box.left)/3));
         for(auto action:{Edit::Left,Edit::Right}){
-            if(action==Edit::Left?!leftVisible:!rightVisible)continue;
+            if((action==Edit::Left && !leftVisible) || (action==Edit::Right && !rightVisible))continue;
             bool hot=(dragWindow && dragId==c.id && dragEdit==action) ||
                      (hoverWindow==surface && hoverId==c.id && hoverAction==action);
             RECT handle=box;
