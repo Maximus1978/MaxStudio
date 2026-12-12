@@ -1,0 +1,102 @@
+[
+  {
+    "oneUndo": true,
+    "width": 1440,
+    "neighboursPreserved": true,
+    "after": "242550,275625,242550",
+    "before": "264600,275625,264600",
+    "name": "short-shared-left-grid",
+    "height": 900,
+    "dpi": 96
+  },
+  {
+    "oneUndo": true,
+    "width": 1440,
+    "neighboursPreserved": true,
+    "after": "264600,308700,264600",
+    "before": "264600,275625,264600",
+    "name": "short-shared-right-grid",
+    "height": 900,
+    "dpi": 96
+  },
+  {
+    "oneUndo": true,
+    "width": 1440,
+    "neighboursPreserved": true,
+    "after": "266065,275625,266065",
+    "before": "264600,275625,264600",
+    "name": "short-shared-left-free",
+    "height": 900,
+    "dpi": 96
+  },
+  {
+    "oneUndo": true,
+    "width": 1440,
+    "neighboursPreserved": true,
+    "after": "264600,274160,264600",
+    "before": "264600,275625,264600",
+    "name": "short-shared-right-free",
+    "height": 900,
+    "dpi": 96
+  },
+  {
+    "oneUndo": true,
+    "width": 1440,
+    "neighboursPreserved": true,
+    "after": "266065,277090,264600",
+    "before": "264600,275625,264600",
+    "name": "short-middle-move",
+    "height": 900,
+    "dpi": 96
+  },
+  {
+    "oneUndo": true,
+    "width": 1280,
+    "neighboursPreserved": true,
+    "after": "242550,275625,242550",
+    "before": "264600,275625,264600",
+    "name": "short-shared-left-grid",
+    "height": 720,
+    "dpi": 96
+  },
+  {
+    "oneUndo": true,
+    "width": 1280,
+    "neighboursPreserved": true,
+    "after": "264600,308700,264600",
+    "before": "264600,275625,264600",
+    "name": "short-shared-right-grid",
+    "height": 720,
+    "dpi": 96
+  },
+  {
+    "oneUndo": true,
+    "width": 1280,
+    "neighboursPreserved": true,
+    "after": "266121,275625,266121",
+    "before": "264600,275625,264600",
+    "name": "short-shared-left-free",
+    "height": 720,
+    "dpi": 96
+  },
+  {
+    "oneUndo": true,
+    "width": 1280,
+    "neighboursPreserved": true,
+    "after": "264600,274104,264600",
+    "before": "264600,275625,264600",
+    "name": "short-shared-right-free",
+    "height": 720,
+    "dpi": 96
+  },
+  {
+    "oneUndo": true,
+    "width": 1280,
+    "neighboursPreserved": true,
+    "after": "266121,277146,264600",
+    "before": "264600,275625,264600",
+    "name": "short-middle-move",
+    "height": 720,
+    "dpi": 96
+  }
+]
