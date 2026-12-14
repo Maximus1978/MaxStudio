@@ -1,0 +1,14 @@
+[
+  {
+    "peak": 0.1831055,
+    "status": "Воспроизведение завершено.",
+    "start": "Воспроизведение · Speakers (Spark MINI USB) · 44100 Гц, каналов 2, период 882 кадров",
+    "device": "Speakers (Spark MINI USB)"
+  },
+  {
+    "peak": 0.183056,
+    "status": "Воспроизведение завершено.",
+    "start": "Воспроизведение · Headset Earphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+    "device": "Headset Earphone (Plantronics Blackwire 3220 Series)"
+  }
+]

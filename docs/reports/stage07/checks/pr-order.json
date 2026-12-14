@@ -1,0 +1,72 @@
+[
+  {
+    "n": 1,
+    "state": "open",
+    "base": "main",
+    "head": "stage/01-offline-recorder",
+    "sha": "b3a3dacb53ad2cd1576dd68235b7d9bd220d7f14",
+    "baseSha": "2f37ace8e372f502cd8178b03bfb1e9a55464771",
+    "baseIsAncestor": true,
+    "mergeTreeMatchesHead": true
+  },
+  {
+    "n": 2,
+    "state": "open",
+    "base": "stage/01-offline-recorder",
+    "head": "stage/02-two-tracks",
+    "sha": "627bb5dd3911fad37dccd34f5caab66c07f37bce",
+    "baseSha": "b3a3dacb53ad2cd1576dd68235b7d9bd220d7f14",
+    "baseIsAncestor": true,
+    "mergeTreeMatchesHead": true
+  },
+  {
+    "n": 3,
+    "state": "open",
+    "base": "stage/02-two-tracks",
+    "head": "stage/03-audio-edit",
+    "sha": "8504bf5b3e6c829b116b0ec80022e46753612f18",
+    "baseSha": "627bb5dd3911fad37dccd34f5caab66c07f37bce",
+    "baseIsAncestor": true,
+    "mergeTreeMatchesHead": true
+  },
+  {
+    "n": 4,
+    "state": "open",
+    "base": "stage/03-audio-edit",
+    "head": "stage/04-midi",
+    "sha": "848cfc274c647f798bd629d1714bd720733e2dd6",
+    "baseSha": "8504bf5b3e6c829b116b0ec80022e46753612f18",
+    "baseIsAncestor": true,
+    "mergeTreeMatchesHead": true
+  },
+  {
+    "n": 5,
+    "state": "open",
+    "base": "stage/04-midi",
+    "head": "stage/05-mix-export",
+    "sha": "89fa4bd72ea843e3d3e0a171237d1d94865aeaae",
+    "baseSha": "848cfc274c647f798bd629d1714bd720733e2dd6",
+    "baseIsAncestor": true,
+    "mergeTreeMatchesHead": true
+  },
+  {
+    "n": 6,
+    "state": "open",
+    "base": "stage/05-mix-export",
+    "head": "stage/05a-figma",
+    "sha": "38496400950c9fbe2defaf3d94a603f336477491",
+    "baseSha": "89fa4bd72ea843e3d3e0a171237d1d94865aeaae",
+    "baseIsAncestor": true,
+    "mergeTreeMatchesHead": true
+  },
+  {
+    "n": 7,
+    "state": "open",
+    "base": "stage/05a-figma",
+    "head": "stage/06-mia-foundation",
+    "sha": "5bb0426752d88c3a266ae56d070c1ab066103a71",
+    "baseSha": "38496400950c9fbe2defaf3d94a603f336477491",
+    "baseIsAncestor": true,
+    "mergeTreeMatchesHead": true
+  }
+]

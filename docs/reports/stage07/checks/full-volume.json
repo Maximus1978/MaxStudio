@@ -1,0 +1,9 @@
+{
+  "virtualVolumeBytes": 65990656,
+  "availableBytes": 32768,
+  "exitCode": 1,
+  "error": "copy_file: There is not enough space on the disk.: \"Z:\\sample\\response\\processed.wav\", \"Z:\\sample\\Demo\\.exchange-2764C678-109D-4588-A6F6-2A8A4EF0F115\\input.wav\"",
+  "unchangedManifest": "4C03DBEC1D5E8983612CFA49288105C611486FF9DE5898D87E943E7B83A7FFEB",
+  "unchangedSource": "C3DF5CF514E0FED33CA245CAE1CD5ED109C363FA6276612071B768FD78CC7680",
+  "retryRender": "B70B710E968881578C00C4C5FF9D2AFFD92C1623B9676AF338A8170694C18699"
+}
