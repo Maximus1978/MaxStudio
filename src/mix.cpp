@@ -115,8 +115,8 @@ struct Mixer::Impl {
                 std::shared_ptr<const std::vector<int16_t>> pcm;
                 if(midi)pcm=std::make_shared<std::vector<int16_t>>(p.renderPattern(c,t.kind,t.sound));
                 else {
-                    auto& data=sources[c.source];
-                    if(!data)data=std::make_shared<std::vector<int16_t>>(Session::readTake(p.media(c.source)));
+                    auto& data=sources[c.versionId()];
+                    if(!data)data=std::make_shared<std::vector<int16_t>>(Session::readTake(p.media(c.versionId())));
                     pcm=data;
                 }
                 if((uint64_t(midi?0:c.offset)+c.length)*2>pcm->size())throw std::runtime_error("Clip exceeds source");

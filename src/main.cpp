@@ -198,7 +198,7 @@ class StudioWindow {
             if(c.id==project.clipId) SendMessageW(combo,CB_SETCURSEL,index,0);
         }
         const Clip* c=project.selectedClip();
-        last=c && !instrument()?project.media(c->source):Path{};
+        last=c && !instrument()?project.media(c->versionId()):Path{};
         SetDlgItemTextW(window,ID_PATH,(last.empty()?project.manifest:last).c_str());
         if(c && c->captureSkip>=Session::leadFrames)
             SetDlgItemInt(window,ID_LATENCY,((c->captureSkip-Session::leadFrames)*1000+rate/2)/rate,FALSE);
@@ -265,7 +265,7 @@ class StudioWindow {
         SetCursor(LoadCursor(nullptr,hit.action==Edit::Move?IDC_ARROW:IDC_SIZEWE));
     }
     int64_t sourceFrames(const Clip& c){
-        auto env=waves.get(project.media(c.source));
+        auto env=waves.get(project.media(c.versionId()));
         return env && env->frames?env->frames:c.offset+c.length;
     }
     void startGesture(HWND h,int x,const Clip& c,Edit action,unsigned frames,int pixels){
@@ -329,7 +329,7 @@ class StudioWindow {
                 if(dragEdit==Edit::Right)right=xOf(int64_t(c->offset)+prospective-c->start);
             }
             RECT box{left,0,std::max(left+1,right),r.bottom};ink::fill(dc,box,RGB(33,77,71));
-            auto peaks=waves.get(project.media(c->source));
+            auto peaks=waves.get(project.media(c->versionId()));
             int mid=r.bottom/2,step=ui.px(4);
             for(int i=inset;peaks && i<inset+pixels;i+=step){
                 auto value=peaks->atFrame(int64_t(i-inset)*total/pixels,1+uint64_t(step)*total/pixels);
@@ -421,7 +421,7 @@ class StudioWindow {
                 RECT content=box;content.top=title.bottom;InflateRect(&content,-2,-2);
                 if(content.bottom>content.top){
                     if(audioClip){
-                        auto peaks=waves.get(project.media(c.source));
+                        auto peaks=waves.get(project.media(c.versionId()));
                         if(peaks)for(int x=content.left;x<content.right;x+=ui.px(4)){
                             int64_t frame=int64_t(atX(x,r.right))-c.start+c.offset;
                             int amp=peaks->atFrame(frame,atX(x+ui.px(4),r.right)-atX(x,r.right));

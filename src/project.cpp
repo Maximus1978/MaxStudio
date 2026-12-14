@@ -18,7 +18,7 @@ std::wstring uuid() {
 static void require(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
-static bool validId(const std::wstring& s) {
+bool validId(const std::wstring& s) {
     GUID g{};
     return s.size()==36 && SUCCEEDED(CLSIDFromString((L"{"+s+L"}").c_str(),&g));
 }
@@ -96,14 +96,14 @@ static Channel readChannel(std::wistream& in) {
 }
 void Project::save() const {
     std::wostringstream out;
-    out<<L"MAXSTUDIO 4 "<<id<<L' '<<tracks.size()<<L' '<<selected<<L' '
+    out<<L"MAXSTUDIO 5 "<<id<<L' '<<tracks.size()<<L' '<<selected<<L' '
        <<std::quoted(clipId)<<L' '<<cursor<<L' '<<rangeEnd<<L'\n';
     for(const auto& t:tracks) {
         out<<t.id<<L' '<<std::quoted(t.name)<<L' '<<std::quoted(t.input)<<L' '<<t.clips.size()<<L' '<<unsigned(t.kind)<<L' '<<t.sound<<L' '<<std::quoted(t.port)<<L'\n';
         writeChannel(out,t.channel);
         for(const auto& c:t.clips) {
             out<<c.id<<L' '<<c.source<<L' '<<c.start<<L' '<<c.offset<<L' '<<c.length<<L' '
-               <<c.envBegin<<L' '<<c.envEnd<<L' '<<c.fadeIn<<L' '<<c.fadeOut<<L' '<<c.captureSkip<<L'\n';
+               <<c.envBegin<<L' '<<c.envEnd<<L' '<<c.fadeIn<<L' '<<c.fadeOut<<L' '<<c.captureSkip<<L' '<<std::quoted(c.activeVersion)<<L'\n';
             if(t.kind!=Instrument::Audio) {
                 out<<c.origins.size()<<L' '<<c.notes.size()<<L'\n';
                 for(auto& origin:c.origins)out<<origin<<L'\n';
@@ -117,12 +117,37 @@ void Project::save() const {
     }
     out << bool(mixUndo) << L'\n';
     if(mixUndo) {out << mixUndo->track << L'\n';writeChannel(out,mixUndo->before);}
+    out<<exchanges.size()<<L' '<<std::quoted(versionUndo)<<L'\n';
+    for(const auto& x:exchanges)
+        out<<x.request<<L' '<<x.track<<L' '<<x.clip<<L' '<<x.source<<L' '<<x.parent<<L' '
+           <<x.start<<L' '<<x.offset<<L' '<<x.length<<L' '<<x.sourceHash<<L' '<<x.parentHash<<L' '
+           <<x.fragmentHash<<L' '<<std::quoted(x.result)<<L' '<<std::quoted(x.resultHash)<<L'\n';
     atomicText(manifest,out);
 }
 const Clip* Project::selectedClip() const {
     const auto& clips=tracks.at(selected).clips;
     auto it=std::find_if(clips.begin(),clips.end(),[&](auto& c){return c.id==clipId;});
     return it==clips.end()?nullptr:&*it;
+}
+void Project::acceptVersion(const std::wstring& request,const std::wstring& version,const std::wstring& hash) {
+    Arrangement next=*this;
+    auto x=std::find_if(next.exchanges.begin(),next.exchanges.end(),[&](const Exchange& e){return e.request==request;});
+    require(x!=next.exchanges.end() && x->result.empty(),"Request already applied or unknown");
+    for(auto& t:next.tracks)if(t.id==x->track)for(auto& c:t.clips)if(c.id==x->clip){
+        require(t.kind==Instrument::Audio && c.source==x->source && c.versionId()==x->parent &&
+                x->start>=c.start && x->start+x->length<=c.end() && c.offset+x->start-c.start==x->offset,
+                "Clip changed since request");
+        next.mixUndo.reset();next.versionUndo=request;
+        x->result=version;x->resultHash=hash;c.activeVersion=version;
+        // Keep the receipt even in the undo state; retrying a response must never reactivate it.
+        Arrangement before=*this;before.versionUndo.clear();before.exchanges=next.exchanges;
+        auto original=static_cast<const Arrangement&>(*this);
+        past.push_back(std::move(before));
+        static_cast<Arrangement&>(*this)=std::move(next);
+        try{save();}catch(...){static_cast<Arrangement&>(*this)=std::move(original);past.pop_back();throw;}
+        future.clear();return;
+    }
+    throw std::runtime_error("Missing exchange clip");
 }
 void Project::setChannel(size_t index,Channel channel) {
     validate(channel);
@@ -132,6 +157,7 @@ void Project::setChannel(size_t index,Channel channel) {
     commit(std::move(next),true);
 }
 void Project::commit(Arrangement next,bool mixer) {
+    next.versionUndo.clear();
     if(!mixer)next.mixUndo.reset();
     for(const auto& track:next.tracks) require(track.clips.size()<=65536,"Clip limit reached");
     past.push_back(*this);
@@ -258,10 +284,14 @@ void Project::saveAs(const Path& file) {
     require(!std::filesystem::exists(file),"Choose a new project filename");
     Project next=*this;next.manifest=file;lockProject(next);
     std::set<std::wstring> sources;
-    auto collect=[&](const Arrangement& a){for(auto& t:a.tracks) for(auto& c:t.clips) {if(t.kind==Instrument::Audio)sources.insert(c.source+L".wav");for(auto& origin:c.origins)sources.insert(origin+L".mid");}};
+    auto collect=[&](const Arrangement& a){for(auto& t:a.tracks) for(auto& c:t.clips) {if(t.kind==Instrument::Audio){sources.insert(c.source+L".wav");sources.insert(c.versionId()+L".wav");}for(auto& origin:c.origins)sources.insert(origin+L".mid");}};
     collect(*this);
     for(auto& a:past) collect(a);
     for(auto& a:future) collect(a);
+    for(const auto& x:exchanges){
+        sources.insert(x.source+L".wav");sources.insert(x.parent+L".wav");
+        if(!x.result.empty())sources.insert(x.result+L".wav");
+    }
     for(auto& s:sources) {
         auto dst=next.manifest.parent_path()/s,src=manifest.parent_path()/s;
         if(std::filesystem::exists(dst) && std::filesystem::equivalent(src,dst)) continue;
@@ -284,7 +314,7 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
     auto in=readText(file);
     std::wstring magic;unsigned version=0,count=0;
     in>>magic>>version>>p.id>>count;
-    require(magic==L"MAXSTUDIO" && (version>=1 && version<=4) && validId(p.id) && count>=1 && count<=8,"Invalid project header");
+    require(magic==L"MAXSTUDIO" && (version>=1 && version<=5) && validId(p.id) && count>=1 && count<=8,"Invalid project header");
     if(version>=2) {
         in>>p.selected>>std::quoted(p.clipId)>>p.cursor>>p.rangeEnd;
         require(p.selected<count && p.cursor<=maxFrames && p.rangeEnd<=maxFrames,"Invalid selection");
@@ -311,6 +341,9 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
             if(version>=4)t.channel=readChannel(in);
             for(unsigned j=0;j<n;++j) {
                 Clip c;in>>c.id>>c.source>>c.start>>c.offset>>c.length>>c.envBegin>>c.envEnd>>c.fadeIn>>c.fadeOut>>c.captureSkip;
+                if(version>=5)in>>std::quoted(c.activeVersion);
+                require(c.activeVersion.empty() || (t.kind==Instrument::Audio && validId(c.activeVersion) &&
+                    std::filesystem::is_regular_file(p.media(c.activeVersion))),"Missing or invalid audio version");
                 require(in && validId(c.id)&&clips.insert(c.id).second &&validId(c.source)&&c.length &&
                     c.length<=maxFrames && c.start<=maxFrames-c.length && c.offset<=maxFrames-c.length &&
                     c.envBegin<=maxFrames && c.envEnd<=maxFrames && c.fadeIn<=maxFrames && c.fadeOut<=maxFrames &&
@@ -348,13 +381,42 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
             p.mixUndo=MixUndo{track,readChannel(in)};
         }
     }
+    if(version>=5){
+        unsigned n;in>>n>>std::quoted(p.versionUndo);
+        require(in && n<=65536,"Invalid exchange count");
+        std::set<std::wstring> requests,results;
+        auto digest=[](const std::wstring& s){return s.size()==64 && s.find_first_not_of(L"0123456789abcdef")==s.npos;};
+        for(unsigned i=0;i<n;++i){
+            Exchange x;
+            in>>x.request>>x.track>>x.clip>>x.source>>x.parent>>x.start>>x.offset>>x.length
+              >>x.sourceHash>>x.parentHash>>x.fragmentHash>>std::quoted(x.result)>>std::quoted(x.resultHash);
+            require(in && validId(x.request) && requests.insert(x.request).second && validId(x.track) && validId(x.clip)
+                    && validId(x.source) && validId(x.parent) && x.length && x.length<=maxFrames
+                    && x.start<=maxFrames-x.length && x.offset<=maxFrames-x.length && digest(x.sourceHash)
+                    && digest(x.parentHash) && digest(x.fragmentHash) &&
+                    (x.result.empty()?x.resultHash.empty():validId(x.result) && results.insert(x.result).second && digest(x.resultHash)),
+                    "Invalid exchange record");
+            p.exchanges.push_back(std::move(x));
+        }
+        require(p.versionUndo.empty() || requests.count(p.versionUndo),"Invalid version undo");
+    }
     if(version==1 && !p.tracks.front().clips.empty()) p.clipId=p.tracks.front().clips.front().id;
     return p;
 }
 Project Project::open(const Path& file) {
     Project locked;locked.manifest=file;lockProject(locked);
     auto p=readManifest(file);
-    if(p.mixUndo) {
+    if(!p.versionUndo.empty()){
+        Arrangement before=p;
+        auto x=std::find_if(before.exchanges.begin(),before.exchanges.end(),[&](const Exchange& e){return e.request==p.versionUndo;});
+        require(x!=before.exchanges.end() && !x->result.empty(),"Missing accepted version");
+        bool found=false;
+        for(auto& t:before.tracks)if(t.id==x->track)for(auto& c:t.clips)if(c.id==x->clip && c.versionId()==x->result){
+            c.activeVersion=x->parent==c.source?L"":x->parent;found=true;
+        }
+        require(found,"Invalid active version history");
+        before.versionUndo.clear();p.past.push_back(std::move(before));
+    }else if(p.mixUndo) {
         Arrangement before=p;
         for(auto& track:before.tracks)if(track.id==p.mixUndo->track)track.channel=p.mixUndo->before;
         before.mixUndo.reset();

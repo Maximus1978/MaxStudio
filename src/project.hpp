@@ -7,6 +7,7 @@
 
 namespace studio {
 std::wstring uuid();
+bool validId(const std::wstring& s);
 constexpr unsigned barFrames = rate * 2; // 120 BPM, four quarter notes.
 struct Clip {
     std::wstring id, source;
@@ -16,6 +17,8 @@ struct Clip {
     unsigned captureSkip=0;
     std::vector<Note> notes;
     std::vector<std::wstring> origins;
+    std::wstring activeVersion;
+    const std::wstring& versionId() const {return activeVersion.empty()?source:activeVersion;}
     unsigned end() const { return start+length; }
 };
 enum class Effect { EQ, Compressor, Delay };
@@ -38,7 +41,15 @@ struct Track {
     std::wstring port;
     Channel channel;
 };
+struct Exchange {
+    std::wstring request,track,clip,source,parent;
+    unsigned start=0,offset=0,length=0;
+    std::wstring sourceHash,parentHash,fragmentHash;
+    std::wstring result,resultHash;
+};
 struct Arrangement {
+    std::vector<Exchange> exchanges;
+    std::wstring versionUndo;
     std::vector<Track> tracks;
     size_t selected=0;
     std::wstring clipId;
@@ -74,6 +85,7 @@ struct Project : Arrangement {
     bool canUndo(bool redo=false) const;
     std::vector<int16_t> mix(int exclude=-1,unsigned from=0) const;
     unsigned duration() const;
+    void acceptVersion(const std::wstring& request,const std::wstring& version,const std::wstring& hash);
     void setChannel(size_t index,Channel channel);
     void setChannel(Channel channel){setChannel(selected,std::move(channel));}
     void exportMix(const Path& path) const;
