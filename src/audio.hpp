@@ -37,6 +37,9 @@ public:
     void devices(std::vector<Endpoint>& inputs, std::vector<Endpoint>& outputs);
     void monitor(const Endpoint& input, bool loopback = false);
     void disarm();
+    void enableClick(bool on){clickEnabled.store(on);}
+    // Set before starting the output. The callback alone advances the beat clock.
+    void beginBeatAt(unsigned frame){clickPhase=frame%(rate/2);}
     void record(const Path& file); // Explicitly starts a fresh take on the prepared input.
     // Render is paced by the selected output; capture starts at the first render block.
     static constexpr unsigned leadFrames = rate * 3 / 2;
@@ -85,7 +88,8 @@ private:
     size_t cursor = 0;
     bool backingActive=false;
     std::atomic<bool> captureGate{true};
-    unsigned leadRemaining = 0;
+    unsigned leadRemaining = 0,clickPhase=0;
+    std::atomic<bool> clickEnabled{false};
     std::atomic<bool> interrupted{false};
     std::atomic<ULONGLONG> heartbeat{0};
 };

@@ -300,6 +300,17 @@ void Session::render(void* buffer,unsigned frames) {
     // Allow queued audio to drain before UI tears down the output.
     if(layer) layer->render(out,frames);
     else if (!n) played = true;
+    bool click=clickEnabled.load(std::memory_order_relaxed);
+    for(unsigned i=0;i<frames;++i){
+        if(click && clickPhase<220){
+            int pulse=(220-int(clickPhase))*12*(clickPhase%40<20?1:-1);
+            for(unsigned ch=0;ch<channels;++ch){
+                auto& sample=out[i*channels+ch];
+                sample=int16_t(std::clamp(int(sample)+pulse,-32768,32767));
+            }
+        }
+        if(++clickPhase==rate/2)clickPhase=0;
+    }
     int highest=0;
     for(unsigned i=0;i<frames*channels;++i)highest=std::max(highest,std::abs(int(out[i])));
     int old=masterPeak.load();

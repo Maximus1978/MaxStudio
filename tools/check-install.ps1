@@ -39,6 +39,8 @@ public static class RecorderUi {
         },IntPtr.Zero);
         return found;
     }
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+    [DllImport("user32.dll")] public static extern IntPtr GetLastActivePopup(IntPtr h);
     public static string Text(IntPtr hwnd) {
         var s=new StringBuilder(4096); ReadText(hwnd,13,(IntPtr)s.Capacity,s); return s.ToString();
     }
@@ -83,13 +85,27 @@ try {
         if (![RecorderUi]::Text((Item 112))) { throw 'Recorder initialization timed out' }
         [void][RecorderUi]::Send($window,0,0,0)
         $result.windowTitle = [RecorderUi]::Text($window)
-        if ($result.windowTitle -notmatch 'MaxStudio 0\.5\.0' -or (Item 122) -eq [IntPtr]::Zero) { throw 'Stage 05 version or timeline missing' }
+        $packageName = [IO.Path]::GetFileName($Package)
+        if ($packageName -notmatch '^MaxStudio-(?<version>\d+\.\d+\.\d+)-(x64|ARM64)\.msi$') { throw "Unrecognized package filename: $packageName" }
+        if (!$result.windowTitle.StartsWith("MaxStudio $($Matches.version) ") -or (Item 122) -eq [IntPtr]::Zero) { throw 'Installed version or timeline missing' }
         if ((Enabled 108) -or (Enabled 109)) { throw 'Record/Stop enabled before preparing a track' }
         $result.launch = 'PASS: native dialog, Record/Stop initially disabled'
         if ($InputName) {
-            Select-Endpoint 102 $InputName
+            Click 233
             Select-Endpoint 103 $OutputName
-            Click 105
+            # Complete the same pre-creation source picker used by a musician.
+            [void][RecorderUi]::PostMessage($window,273,115,(Item 115))
+            $parent=$window
+            for($i=0;$i -lt 80;$i++){
+                Start-Sleep -Milliseconds 100
+                $window=[RecorderUi]::GetLastActivePopup($parent)
+                if($window -ne $parent -and (Item 353) -ne [IntPtr]::Zero){break}
+            }
+            if($window -eq $parent){throw 'New track dialog missing'}
+            Select-Endpoint 353 $InputName
+            [void][RecorderUi]::PostMessage($window,273,1,(Item 1))
+            $window=$parent
+            for($i=0;$i -lt 60 -and !(Enabled 108);$i++){Start-Sleep -Milliseconds 100}
             $result.captureFormat = [RecorderUi]::Text((Item 112))
             Click 108
             Start-Sleep -Milliseconds 4000 # three count-in clicks, followed by a performance
