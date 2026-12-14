@@ -1,0 +1,25 @@
+{
+  "os": "Microsoft Windows NT 10.0.22631.0",
+  "architecture": "AMD64",
+  "before": {
+    "version": "60606060-6000-4000-8000-000000000003",
+    "wav": "60606060-6000-4000-8000-000000000003.wav",
+    "cursor": "66150",
+    "track": "Three phrases  • WAV",
+    "title": "MaxStudio 0.6.0 · Локальная студия"
+  },
+  "after": {
+    "version": "60606060-6000-4000-8000-000000000007",
+    "wav": "60606060-6000-4000-8000-000000000007.wav",
+    "cursor": "66150",
+    "track": "Three phrases  • WAV",
+    "title": "MaxStudio 0.6.0 · Локальная студия"
+  },
+  "undo": {
+    "version": "60606060-6000-4000-8000-000000000003",
+    "wav": "60606060-6000-4000-8000-000000000003.wav",
+    "cursor": "66150",
+    "track": "Three phrases  • WAV",
+    "title": "MaxStudio 0.6.0 · Локальная студия"
+  }
+}

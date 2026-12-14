@@ -69,6 +69,10 @@ Msi '/i' 'install.log'
 try {
     if (!(Test-Path $program) -or !(Test-Path $link)) { throw 'Installed executable or Start shortcut missing' }
     $result.install = 'PASS'
+    $exchange = Join-Path (Split-Path $program) 'MaxStudioExchange.exe'
+    python "$PSScriptRoot/check-mia-exchange.py" $exchange "$ev/mia"
+    if ($LASTEXITCODE) { throw 'Installed local exchange test failed' }
+    $result.localExchange = 'PASS'
     $app = Start-Process $program -WindowStyle Hidden -PassThru
     try {
         $window = [IntPtr]::Zero
@@ -145,7 +149,7 @@ try {
     }
 } finally {
     Msi '/x' 'uninstall.log'
-    if ((Test-Path $program) -or (Test-Path $link)) { throw 'Executable or shortcut remains after uninstall' }
+    if ((Test-Path $program) -or (Test-Path $link) -or (Test-Path $exchange)) { throw 'Executable or shortcut remains after uninstall' }
     $result.uninstall = 'PASS'
     $result | ConvertTo-Json | Set-Content "$ev/install-check.json" -Encoding utf8
     $result | ConvertTo-Json
