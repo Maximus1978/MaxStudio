@@ -21,7 +21,10 @@ function Inventory($folder){
     (Get-ChildItem -LiteralPath $folder -File | Sort-Object Name | ForEach-Object { $_.Name+' '+(Get-FileHash -LiteralPath $_.FullName).Hash }) -join "\n"
 }
 function Products{
-    @(Get-ItemProperty 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*' -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'MaxStudio' | ForEach-Object DisplayVersion)
+    $installer=New-Object -ComObject WindowsInstaller.Installer
+    foreach($code in $installer.RelatedProducts('{BAC8CF2A-4D94-465D-8967-0237AF716B45}')){
+        $installer.ProductInfo($code,'VersionString')
+    }
 }
 $report=[ordered]@{previousMsi=$expected;candidateMsi=(Get-FileHash $msi).Hash;arch=$arch;os=[Environment]::OSVersion.VersionString}
 $original=Join-Path $dir 'Проект 0.5.3'
@@ -33,7 +36,7 @@ $initial=Inventory $backup
 InstallAction '/i' $prior 'baseline'
 $installed=$prior
 try {
-    if((Products) -ne '0.6.0'){throw 'Baseline registration missing'}
+    if((@(Products) -join ',') -ne '0.6.0'){throw 'Baseline registration missing'}
     $report.before=Render 'before'
     InstallAction '/i' $msi 'upgrade'
     $installed=$msi
