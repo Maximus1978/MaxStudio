@@ -1,0 +1,44 @@
+{
+  "version": "0.7.0",
+  "os": "Microsoft Windows NT 10.0.22631.0",
+  "hardware": [
+    {
+      "prepared": "Вход готов · Headset Microphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+      "input": "Headset Microphone (Plantronics Blackwire 3220 Series)",
+      "frames": 254016,
+      "playback": "Воспроизведение · Headset Earphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+      "output": "Headset Earphone (Plantronics Blackwire 3220 Series)",
+      "peakPCM16": 1964,
+      "meter": "-58 dBFS   •   5 с",
+      "during": "Три щелчка отсчёта, затем играйте. «Стоп» сохранит дубль."
+    },
+    {
+      "prepared": "Вход готов · Line (Spark MINI USB) · 44100 Гц, каналов 1, период 882 кадров",
+      "input": "Line (Spark MINI USB)",
+      "frames": 256662,
+      "playback": "Воспроизведение · Speakers (Spark MINI USB) · 44100 Гц, каналов 2, период 882 кадров",
+      "output": "Speakers (Spark MINI USB)",
+      "peakPCM16": 13,
+      "meter": "-70 dBFS   •   5 с",
+      "during": "Три щелчка отсчёта, затем играйте. «Стоп» сохранит дубль."
+    }
+  ],
+  "edits": [
+    {
+      "after": "Клип 9640D6D4 · [88200, 186102)\nНачало в исходнике 156114 · длина 97902 кадров",
+      "before": "Клип 9640D6D4 · [0, 186102)\nНачало в исходнике 67914 · длина 186102 кадров",
+      "track": "Headset take"
+    },
+    {
+      "after": "Клип 4397CEF4 · [88200, 188748)\nНачало в исходнике 156114 · длина 100548 кадров",
+      "before": "Клип 4397CEF4 · [0, 188748)\nНачало в исходнике 67914 · длина 188748 кадров",
+      "track": "Spark take"
+    }
+  ],
+  "channel": "-12",
+  "fx": "1. Compressor",
+  "render": "2F43647E337CFC10D6EA6A6C4E522D66C42FE2B9C1ECE1DD017B3A6455346507",
+  "reopened": "2F43647E337CFC10D6EA6A6C4E522D66C42FE2B9C1ECE1DD017B3A6455346507",
+  "frames": 705600,
+  "passed": true
+}

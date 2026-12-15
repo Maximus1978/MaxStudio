@@ -1,0 +1,21 @@
+{
+  "reopenedVersion": "0.7.0",
+  "sourceSha256": "4244F75B3BDBBE4043C072367824F3142475DF9EDE1683A25D53B884A2B25985",
+  "timeCreated": "2026-12-14T13:44:55.6085349-08:00",
+  "timeFinalized": "2026-12-14T13:44:58.4783924-08:00",
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "frames": 112896,
+  "fileBytes": 451628,
+  "timelineClip": "C00A6132-4D8A-41B6-B5B6-55532ECD6C54 C00A6132-4D8A-41B6-B5B6-55532ECD6C54 0 67914 44982 67914 112896 0 0 67914 \"\"",
+  "originalMediaFilesVerified": 4,
+  "windowsEvent": {
+    "provider": "Microsoft-Windows-Kernel-PnP",
+    "id": 1010,
+    "time": "2026-12-14T13:44:58.2064084-08:00",
+    "message": "Device USB\\VID_047F&PID_C056\\[redacted] has been surprise removed as it is reported as missing on the bus.\r\nCount of devices removed: 8"
+  },
+  "window": "MaxStudio 0.7.0 · Локальная студия",
+  "reopenedAndUnchanged": true
+}
