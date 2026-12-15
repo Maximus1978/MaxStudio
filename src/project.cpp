@@ -41,7 +41,7 @@ void Project::addTrack(Track track,bool reuseEmpty){
     require(tracks.size()<8 || reuseEmpty,"Eight tracks per project");
     Arrangement next=*this;
     track.id=reuseEmpty?tracks.front().id:uuid();
-    next.clipId.clear();
+    next.secondary.clear();next.clipId.clear();
     if(track.kind!=Instrument::Audio){
         require(cursor<=maxFrames-barFrames,"No room for a MIDI pattern");
         auto id=uuid();track.clips.push_back({id,id,cursor,0,barFrames});next.clipId=id;
@@ -122,6 +122,11 @@ void Project::save() const {
         out<<x.request<<L' '<<x.track<<L' '<<x.clip<<L' '<<x.source<<L' '<<x.parent<<L' '
            <<x.start<<L' '<<x.offset<<L' '<<x.length<<L' '<<x.sourceHash<<L' '<<x.parentHash<<L' '
            <<x.fragmentHash<<L' '<<std::quoted(x.result)<<L' '<<std::quoted(x.resultHash)<<L'\n';
+    if(!secondary.empty()){
+        out<<L"SELECTION "<<secondary.size();
+        for(const auto& key:secondary)out<<L' '<<key;
+        out<<L'\n';
+    }
     atomicText(manifest,out);
 }
 const Clip* Project::selectedClip() const {
@@ -137,7 +142,7 @@ void Project::acceptVersion(const std::wstring& request,const std::wstring& vers
         require(t.kind==Instrument::Audio && c.source==x->source && c.versionId()==x->parent &&
                 x->start>=c.start && x->start+x->length<=c.end() && c.offset+x->start-c.start==x->offset,
                 "Clip changed since request");
-        next.mixUndo.reset();next.versionUndo=request;
+        next.noteEditId.clear();next.mixUndo.reset();next.versionUndo=request;
         x->result=version;x->resultHash=hash;c.activeVersion=version;
         // Keep the receipt even in the undo state; retrying a response must never reactivate it.
         Arrangement before=*this;before.versionUndo.clear();before.exchanges=next.exchanges;
@@ -156,7 +161,8 @@ void Project::setChannel(size_t index,Channel channel) {
     next.tracks[index].channel=std::move(channel);
     commit(std::move(next),true);
 }
-void Project::commit(Arrangement next,bool mixer) {
+void Project::commit(Arrangement next,bool mixer,bool noteEdit) {
+    next.noteEditId=noteEdit?next.clipId:L"";
     next.versionUndo.clear();
     if(!mixer)next.mixUndo.reset();
     for(const auto& track:next.tracks) require(track.clips.size()<=65536,"Clip limit reached");
@@ -167,6 +173,10 @@ void Project::commit(Arrangement next,bool mixer) {
     if(past.size()>128) past.erase(past.begin());
 }
 bool Project::canUndo(bool redo) const {return !(redo?future:past).empty();}
+bool Project::canUndoNotes(bool redo) const {
+    if(clipId.empty() || !canUndo(redo))return false;
+    return (redo?future.back().noteEditId:noteEditId)==clipId;
+}
 void Project::undo(bool redo) {
     auto& src=redo?future:past;
     auto& dst=redo?past:future;
@@ -175,12 +185,6 @@ void Project::undo(bool redo) {
     static_cast<Arrangement&>(*this)=src.back();
     try {save();} catch(...) {static_cast<Arrangement&>(*this)=std::move(dst.back());dst.pop_back();throw;}
     src.pop_back();
-}
-static Clip slice(Clip c,unsigned first,unsigned end) {
-    c.offset+=first-c.start;
-    c.start=first;
-    c.length=end-first;
-    return c;
 }
 void Project::placeTake(size_t index,const std::wstring& source,unsigned skip,unsigned frames) {
     require(frames>skip && cursor<maxFrames,"Empty recording interval");
@@ -191,9 +195,9 @@ void Project::placeTake(size_t index,const std::wstring& source,unsigned skip,un
     std::vector<Clip> kept;
     for(const auto& c:clips) {
         if(c.end()<=cursor || c.start>=end) {kept.push_back(c);continue;}
-        if(c.start<cursor) kept.push_back(slice(c,c.start,cursor));
+        if(c.start<cursor) kept.push_back(cropClip(c,Instrument::Audio,c.start,cursor));
         if(c.end()>end) {
-            auto right=slice(c,end,c.end());
+            auto right=cropClip(c,Instrument::Audio,end,c.end());
             if(c.start<cursor) right.id=uuid();
             kept.push_back(right);
         }
@@ -201,7 +205,7 @@ void Project::placeTake(size_t index,const std::wstring& source,unsigned skip,un
     kept.push_back({source,source,cursor,skip,end-cursor,skip,frames,0,0,skip});
     std::stable_sort(kept.begin(),kept.end(),[](auto& a,auto& b){return a.start<b.start;});
     clips=std::move(kept);
-    next.selected=index;next.clipId=source;
+    next.selected=index;next.secondary.clear();next.clipId=source;
     commit(std::move(next));
 }
 void Project::stageTake(size_t index,const std::wstring& source,unsigned skip) const {
@@ -230,26 +234,32 @@ void Project::importWave(const Path& file) {
         require(frames<=maxFrames-cursor,"Imported clip exceeds timeline");
         Arrangement next=*this;
         next.tracks.at(selected).clips.push_back({source,source,cursor,0,frames,0,frames});
-        next.clipId=source;
+        next.secondary.clear();next.clipId=source;
         commit(std::move(next));
     } catch(...) {std::filesystem::remove(path);throw;}
 }
 void Project::edit(Edit action,unsigned pos) {
+    if(action==Edit::Move || action==Edit::Split){
+        const auto* primary=selectedClip();require(primary!=nullptr,"Select a clip");
+        if(action==Edit::Move){arrangeClips(ClipCommand::Move,0,int64_t(pos)-primary->start);return;}
+        unsigned old=cursor;cursor=pos;
+        try{arrangeClips(ClipCommand::Split);}catch(...){cursor=old;throw;}
+        return;
+    }
     Arrangement next=*this;
     auto& clips=next.tracks.at(selected).clips;
     auto it=std::find_if(clips.begin(),clips.end(),[&](auto& c){return c.id==clipId;});
     require(it!=clips.end(),"Select a clip");
     auto& c=*it;
-    switch(action) {
-    case Edit::Move:
-        require(pos<=maxFrames-c.length,"Move exceeds timeline");
-        c.start=pos;break;
-    case Edit::Split: {
-        require(pos>c.start && pos<c.end(),"Split inside the clip");
-        auto right=slice(c,pos,c.end());right.id=uuid();
-        c=slice(c,c.start,pos);
-        clips.push_back(std::move(right));break;
+    auto kind=next.tracks[selected].kind;
+    if(kind!=Instrument::Audio && (action==Edit::Left || action==Edit::Right)){
+        unsigned first=action==Edit::Left?pos:c.start;
+        unsigned end=action==Edit::Right?pos:c.end();
+        require(first>=c.start && end<=c.end() && first<end,"MIDI trim must stay inside the pattern");
+        c=cropClip(c,kind,first,end);commit(std::move(next));return;
     }
+    switch(action) {
+    case Edit::Move:case Edit::Split:break; // handled by arrangeClips
     case Edit::Left: {
         require(pos<c.end() && int64_t(c.offset)+pos>=c.start,"Left edge outside source");
         unsigned end=c.end();
@@ -286,6 +296,10 @@ void Project::saveAs(const Path& file) {
     std::set<std::wstring> sources;
     auto collect=[&](const Arrangement& a){for(auto& t:a.tracks) for(auto& c:t.clips) {if(t.kind==Instrument::Audio){sources.insert(c.source+L".wav");sources.insert(c.versionId()+L".wav");}for(auto& origin:c.origins)sources.insert(origin+L".mid");}};
     collect(*this);
+    for(const auto& item:clipboard){
+        if(item.kind==Instrument::Audio){sources.insert(item.clip.source+L".wav");sources.insert(item.clip.versionId()+L".wav");}
+        for(const auto& origin:item.clip.origins)sources.insert(origin+L".mid");
+    }
     for(auto& a:past) collect(a);
     for(auto& a:future) collect(a);
     for(const auto& x:exchanges){
@@ -399,6 +413,15 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
             p.exchanges.push_back(std::move(x));
         }
         require(p.versionUndo.empty() || requests.count(p.versionUndo),"Invalid version undo");
+    }
+    std::wstring marker;
+    if(version==5 && in>>marker){
+        unsigned n=0;in>>n;
+        require(marker==L"SELECTION" && in && n<=clips.size(),"Invalid clip selection");
+        for(unsigned i=0;i<n;++i){
+            std::wstring key;in>>key;
+            require(clips.count(key) && key!=p.clipId && p.secondary.insert(key).second,"Invalid selected clip ID");
+        }
     }
     if(version==1 && !p.tracks.front().clips.empty()) p.clipId=p.tracks.front().clips.front().id;
     return p;

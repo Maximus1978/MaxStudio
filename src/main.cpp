@@ -62,7 +62,7 @@ class StudioWindow {
     }
     void selectStrip(size_t index){
         if(project.selected==index)return;
-        project.selected=index;project.clipId=track().clips.empty()?L"":track().clips.front().id;fxIndex=0;showTrack();controls();
+        project.secondary.clear();project.selected=index;project.clipId=track().clips.empty()?L"":track().clips.front().id;fxIndex=0;showTrack();controls();
     }
     void projectMenu(){
         HMENU menu=CreatePopupMenu();
@@ -163,7 +163,8 @@ class StudioWindow {
     HWND dragWindow=nullptr,hoverWindow=nullptr;
     std::wstring dragId,hoverId;
     Edit hoverAction=Edit::Move;
-    int dragX=0,scalePixels=1;
+    int dragX=0,scalePixels=1,dragLane=0;
+    bool collapseOnClick=false;
     unsigned origin=0,prospective=0,scaleFrames=0,minimum=0,maximum=0;
     Edit dragEdit=Edit::Move;
     bool updating=false;
@@ -234,7 +235,7 @@ class StudioWindow {
         const auto& t=project.tracks[lane];
         ClipHit nearby{};
         int distance=ui.px(10)+1;
-        if(t.kind==Instrument::Audio && lane==project.selected){
+        if(lane==project.selected){
             if(auto* c=project.selectedClip()){
                 int left=xAt(c->start,r.right),right=std::max(left+1,xAt(c->end(),r.right));
                 if(x==left || x==right)return {c,x==left?Edit::Left:Edit::Right};
@@ -244,8 +245,8 @@ class StudioWindow {
             const auto& c=*it;
             if(c.end()<=pageStart || c.start>=pageStart+pageBars*barFrames)continue;
             int left=xAt(c.start,r.right),right=std::max(left+1,xAt(c.end(),r.right));
-            if(x>=left && x<right)return {&c,t.kind==Instrument::Audio?edgeAt(x,left,right):Edit::Move};
-            if(t.kind==Instrument::Audio){
+            if(x>=left && x<right)return {&c,edgeAt(x,left,right)};
+            {
                 int d=std::min(abs(x-left),abs(x-right));
                 if(d<distance){nearby={&c,x<left?Edit::Left:Edit::Right};distance=d;}
             }
@@ -269,14 +270,14 @@ class StudioWindow {
         return env && env->frames?env->frames:c.offset+c.length;
     }
     void startGesture(HWND h,int x,const Clip& c,Edit action,unsigned frames,int pixels){
-        dragWindow=h;dragX=x;dragEdit=action;dragId=c.id;
+        dragLane=int(project.selected);dragWindow=h;dragX=x;dragEdit=action;dragId=c.id;
         origin=action==Edit::Right?c.end():c.start;prospective=origin;
         scaleFrames=frames;scalePixels=std::max(1,pixels);minimum=0;maximum=maxFrames-c.length;
         if(action==Edit::Left){
-            minimum=c.start>c.offset?c.start-c.offset:0;maximum=c.end()-1;
+            minimum=instrument()?c.start:(c.start>c.offset?c.start-c.offset:0);maximum=c.end()-1;
         }else if(action==Edit::Right){
             minimum=c.start+1;
-            maximum=unsigned(std::min<int64_t>(maxFrames,int64_t(c.start)+sourceFrames(c)-c.offset));
+            maximum=instrument()?c.end():unsigned(std::min<int64_t>(maxFrames,int64_t(c.start)+sourceFrames(c)-c.offset));
         }
         SetCapture(h);
         SetCursor(LoadCursor(nullptr,action==Edit::Move?IDC_SIZEALL:IDC_SIZEWE));
@@ -290,10 +291,15 @@ class StudioWindow {
     void finishGesture(int x){
         updateGesture(x);
         auto c=project.selectedClip();
-        bool commit=!busy() && c && c->id==dragId && prospective!=origin;
+        int lanes=dragLane-int(project.selected);
+        bool commit=!busy() && c && c->id==dragId && (prospective!=origin || (dragEdit==Edit::Move && lanes));
         auto action=dragEdit;auto position=prospective;
         dragWindow=nullptr;dragId.clear();ReleaseCapture();
-        if(commit)project.edit(action,position);
+        if(commit && action==Edit::Move){
+            project.arrangeClips(ClipCommand::Move,lanes,int64_t(position)-origin);if(lanes)showTrack();
+        }else if(commit)project.edit(action,position);
+        else if(collapseOnClick && x==dragX)project.secondary.clear();
+        collapseOnClick=false;
         syncTimeline();controls();repaintGesture();
     }
     void handles(HDC dc,RECT box,const Clip& c,HWND surface,bool leftVisible,bool rightVisible){
@@ -435,7 +441,11 @@ class StudioWindow {
                             fill({std::max<LONG>(nx,content.left),y,std::min<LONG>(content.right,std::max(nx+2,end)),y+2},ink::canvas);
                     }
                 }
-                if(audioClip && (c.id==project.clipId || hoverId==c.id))
+                if(project.marked(c.id)){
+                    RECT border=box;
+                    for(int k=0;k<ui.px(2);++k){FrameRect(dc,&border,ink::brush(ink::text));InflateRect(&border,-1,-1);}
+                }
+                if(c.id==project.clipId || hoverId==c.id)
                     handles(dc,box,c,h,c.start>=pageStart,c.end()<=pageStart+pageBars*barFrames);
             }
         }
@@ -452,7 +462,7 @@ class StudioWindow {
             if(c && c->id==dragId){
                 unsigned first=dragEdit==Edit::Right?c->start:prospective;
                 unsigned end=dragEdit==Edit::Left?c->end():dragEdit==Edit::Move?first+c->length:prospective;
-                int top=ruler+int(project.selected)*row;
+                int top=ruler+dragLane*row;
                 RECT outline{std::max(gutter,xAt(first,r.right)),top+ui.px(5),
                              std::min<int>(r.right,xAt(end,r.right)),top+row-ui.px(5)};
                 for(int i=0;i<ui.px(2);++i){FrameRect(dc,&outline,ink::brush(ink::text));InflateRect(&outline,-1,-1);}
@@ -464,16 +474,73 @@ class StudioWindow {
         SelectObject(dc,font);BitBlt(target,0,0,r.right,r.bottom,dc,0,0,SRCCOPY);
         SelectObject(dc,oldBitmap);DeleteObject(bitmap);DeleteDC(dc);EndPaint(h,&ps);
     }
+    void focusMember(size_t lane,const std::wstring& id){
+        if(id==project.clipId)return;
+        project.secondary.erase(id);
+        if(!project.clipId.empty())project.secondary.insert(project.clipId);
+        project.selected=lane;project.clipId=id;
+    }
+    void clipAction(ClipCommand command){
+        auto oldLane=project.selected;
+        project.arrangeClips(command);
+        if(command!=ClipCommand::Copy){
+            if(auto* c=project.selectedClip())reveal(c->start);
+            if(project.selected!=oldLane)showTrack();else syncTimeline();
+            controls();
+        }
+        if(command==ClipCommand::Copy)say(L"Клипы скопированы.");
+    }
+    void clipMenu(HWND h,POINT screen){
+        RECT r;GetClientRect(h,&r);
+        bool keyboard=screen.x==-1 && screen.y==-1;
+        if(keyboard){
+            auto c=project.selectedClip();
+            screen={c?std::clamp(xAt(c->start,r.right),gutter,int(r.right)-1):gutter,ruler+int(project.selected)*rowHeight(r.bottom)+12};
+            ClientToScreen(h,&screen);
+        }else{
+            POINT at=screen;ScreenToClient(h,&at);
+            if(at.y<ruler || at.x<gutter)return;
+            size_t lane=(at.y-ruler)/rowHeight(r.bottom);
+            if(lane>=project.tracks.size())return;
+            auto hit=hitTimeline(at.x,at.y,r);
+            auto oldLane=project.selected;
+            if(!hit.clip || !project.marked(hit.clip->id))project.selectClip(lane,hit.clip?hit.clip->id:L"");
+            if(oldLane!=project.selected)showTrack();else syncTimeline();
+            controls();
+        }
+        SetFocus(h);UpdateWindow(h);
+        HMENU menu=CreatePopupMenu();
+        struct Entry {ClipCommand command;const wchar_t* label;};
+        const Entry entries[]={
+            {ClipCommand::Copy,L"Копировать\tCtrl+C"},{ClipCommand::Cut,L"Вырезать\tCtrl+X"},
+            {ClipCommand::Paste,L"Вставить у курсора\tCtrl+V"},{ClipCommand::Duplicate,L"Дублировать\tCtrl+D"},
+            {ClipCommand::Split,L"Разделить у курсора\tCtrl+B"},{ClipCommand::Erase,L"Удалить\tDelete"}};
+        for(const auto& entry:entries){
+            auto reason=project.clipError(entry.command);std::wstring label=entry.label;
+            if(!reason.empty())label+=L"  ("+wide(reason.c_str())+L")";
+            AppendMenuW(menu,MF_STRING|(reason.empty()?MF_ENABLED:MF_GRAYED),1+int(entry.command),label.c_str());
+        }
+        AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
+        AppendMenuW(menu,MF_STRING|(project.canUndo()?MF_ENABLED:MF_GRAYED),20,L"Отменить\tCtrl+Z");
+        AppendMenuW(menu,MF_STRING|(project.canUndo(true)?MF_ENABLED:MF_GRAYED),21,L"Повторить\tCtrl+Y");
+        auto choice=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,screen.x,screen.y,0,h,nullptr);
+        DestroyMenu(menu);
+        if(choice==20 || choice==21)SendMessageW(window,WM_COMMAND,choice==20?ID_UNDO:ID_REDO,0);
+        else if(choice)clipAction(ClipCommand(choice-1));
+    }
     static LRESULT CALLBACK timelineProc(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR data) {
         auto& app=*reinterpret_cast<StudioWindow*>(data);
         try {
             if(msg==WM_PAINT){app.paintTimeline(h);return 0;}
+            if(msg==WM_CONTEXTMENU && !app.busy() && !app.midiRecording){
+                app.clipMenu(h,{short(LOWORD(l)),short(HIWORD(l))});return 0;
+            }
             if(msg==WM_GETDLGCODE)return DLGC_WANTARROWS|((w==VK_RETURN)?DLGC_WANTMESSAGE:0);
             if(msg==WM_KEYDOWN && !app.busy()){
                 if(w==VK_RETURN){app.openEditor();return 0;}
                 if(w==VK_UP || w==VK_DOWN){
                     auto index=std::clamp<int>(int(app.project.selected)+(w==VK_UP?-1:1),0,int(app.project.tracks.size())-1);
-                    app.project.selected=index;app.project.clipId=app.track().clips.empty()?L"":app.track().clips.front().id;
+                    app.project.secondary.clear();app.project.selected=index;app.project.clipId=app.track().clips.empty()?L"":app.track().clips.front().id;
                     app.showTrack();app.controls();return 0;
                 }
                 if(w==VK_LEFT || w==VK_RIGHT){
@@ -506,6 +573,8 @@ class StudioWindow {
             if(!app.busy() && (msg==WM_LBUTTONDOWN || msg==WM_LBUTTONUP || msg==WM_MOUSEMOVE)){
                 RECT r;GetClientRect(h,&r);
                 int x=short(LOWORD(l)),y=short(HIWORD(l));
+                if(app.dragWindow==h && app.dragEdit==Edit::Move)
+                    app.dragLane=y<app.ruler?-1:(y-app.ruler)/app.rowHeight(r.bottom);
                 if(app.dragWindow==h && msg==WM_LBUTTONUP){app.finishGesture(x);return 0;}
                 if(app.dragWindow==h && msg==WM_MOUSEMOVE){app.updateGesture(x);app.repaintGesture();return 0;}
                 auto hit=app.hitTimeline(x,y,r);
@@ -519,11 +588,18 @@ class StudioWindow {
                     }else if(y>=app.ruler){
                         size_t lane=(y-app.ruler)/app.rowHeight(r.bottom);
                         if(lane>=app.project.tracks.size())return 0;
-                        bool changed=lane!=app.project.selected;
-                        app.project.selected=lane;
-                        app.project.clipId=hit.clip?hit.clip->id:L"";
-                        if(hit.clip)app.startGesture(h,x,*hit.clip,hit.action,app.pageBars*barFrames,r.right-app.gutter);
-                        if(changed)app.showTrack();else app.syncTimeline();
+                        auto oldLane=app.project.selected;
+                        app.collapseOnClick=false;
+                        if(w&MK_CONTROL){
+                            if(hit.clip)app.project.selectClip(lane,hit.clip->id,true);
+                        }else{
+                            if(hit.clip && app.project.marked(hit.clip->id)){
+                                app.focusMember(lane,hit.clip->id);
+                                app.collapseOnClick=!app.project.secondary.empty();
+                            }else app.project.selectClip(lane,hit.clip?hit.clip->id:L"");
+                            if(hit.clip)app.startGesture(h,x,*hit.clip,hit.action,app.pageBars*barFrames,r.right-app.gutter);
+                        }
+                        if(oldLane!=app.project.selected)app.showTrack();else app.syncTimeline();
                         app.controls();
                     }
                 }
@@ -667,7 +743,7 @@ class StudioWindow {
         if(!mixerVisible || id<ID_CHANNELS || id>ID_PARAM || !IsWindowEnabled(GetDlgItem(window,id)))return false;
         if(id==ID_CHANNELS && event==LBN_SELCHANGE){
             project.selected=size_t(SendDlgItemMessage(window,id,LB_GETCURSEL,0,0));
-            project.clipId=track().clips.empty()?L"":track().clips.back().id;fxIndex=0;showTrack();controls();return true;
+            project.secondary.clear();project.clipId=track().clips.empty()?L"":track().clips.back().id;fxIndex=0;showTrack();controls();return true;
         }
         bool button=id==ID_MUTE || id==ID_SOLO || id==ID_BYPASS || id==ID_FXADD || id==ID_FXDEL || id==ID_FXUP || id==ID_FXDOWN;
         if(event!=(button?BN_CLICKED:CBN_SELCHANGE))return false;
@@ -883,7 +959,7 @@ class StudioWindow {
         auto clip=project.selectedClip();
         en(ID_ALIGN,!busy && clip && clip->captureSkip);
         for(int id:{ID_CLIPS,ID_SNAP,ID_BAR,ID_CURSOR,ID_GO,ID_END,ID_CLEAR,ID_IMPORT,ID_ZIN,ID_ZOUT,ID_PREV,ID_NEXT}) en(id,!busy);
-        for(int id:{ID_MOVE,ID_LEFT,ID_RIGHT,ID_SPLIT,ID_FADEIN,ID_FADEOUT,ID_FADEMS}) en(id,!busy && clip && (!instrument() || id==ID_MOVE));
+        for(int id:{ID_MOVE,ID_LEFT,ID_RIGHT,ID_SPLIT,ID_FADEIN,ID_FADEOUT,ID_FADEMS}) en(id,!busy && clip && (!instrument() || id==ID_MOVE || id==ID_LEFT || id==ID_RIGHT || id==ID_SPLIT));
         en(ID_UNDO,!busy && project.canUndo());en(ID_REDO,!busy && project.canUndo(true));
         en(ID_RECORD, !busy && (instrument()?midiArmed:audio.armed()) && selection(ID_OUTPUT)>=0);
         en(ID_STOP, busy);
@@ -977,12 +1053,27 @@ public:
             bool edit=!_wcsicmp(cls,L"Edit") || !_wcsicmp(cls,L"ComboBox");
             bool ctrl=(GetKeyState(VK_CONTROL)&0x8000)!=0;
             int id=0;
+            if(!busy() && !midiRecording && GetFocus()==GetDlgItem(window,ID_TIMELINE)){
+                std::optional<ClipCommand> command;
+                if(!ctrl && m.wParam==VK_DELETE)command=ClipCommand::Erase;
+                if(ctrl)switch(m.wParam){
+                    case 'D':command=ClipCommand::Duplicate;break;
+                    case 'B':command=ClipCommand::Split;break;
+                    case 'C':command=ClipCommand::Copy;break;
+                    case 'X':command=ClipCommand::Cut;break;
+                    case 'V':command=ClipCommand::Paste;break;
+                }
+                if(command){
+                    if(!(m.lParam&(1L<<30)))try{clipAction(*command);}catch(const std::exception& e){say(wide(e.what()));}
+                    return true;
+                }
+            }
             if(midiRecording && m.wParam==VK_ESCAPE)id=ID_STOP;
             else if(m.wParam==VK_F4 && !(GetKeyState(VK_MENU)&0x8000))id=ID_INSPECT;
             else if(ctrl && m.wParam=='O')id=ID_LOAD;
             else if(ctrl && m.wParam=='S' && GetKeyState(VK_SHIFT)<0)id=ID_SAVE;
-            else if(!edit && ctrl && m.wParam=='Z')id=ID_UNDO;
-            else if(!edit && ctrl && m.wParam=='Y')id=ID_REDO;
+            else if(!edit && (GetFocus()!=GetDlgItem(window,ID_GRID) || project.canUndoNotes(false)) && ctrl && m.wParam=='Z')id=ID_UNDO;
+            else if(!edit && (GetFocus()!=GetDlgItem(window,ID_GRID) || project.canUndoNotes(true)) && ctrl && m.wParam=='Y')id=ID_REDO;
             else if(!edit && !ctrl && m.wParam=='R')id=busy()?ID_STOP:ID_RECORD;
             else if(!edit && !ctrl && m.wParam==VK_SPACE && _wcsicmp(cls,L"Button"))id=busy()?ID_STOP:ID_PLAY;
             if(id){if(!(m.lParam&(1L<<30)) && IsWindowEnabled(GetDlgItem(window,id)))SendMessage(window,WM_COMMAND,id,0);return true;}
@@ -1098,10 +1189,10 @@ public:
                 listTracks(); controls(); return TRUE; }
             if(id==ID_TRACK && event==CBN_SELCHANGE) {
                 project.selected=static_cast<size_t>(selection(ID_TRACK));
-                project.clipId=track().clips.empty()?L"":track().clips.back().id;showTrack(); controls(); return TRUE;
+                project.secondary.clear();project.clipId=track().clips.empty()?L"":track().clips.back().id;showTrack(); controls(); return TRUE;
             }
             if(id==ID_CLIPS && event==CBN_SELCHANGE) {
-                project.clipId=track().clips.at(selection(ID_CLIPS)).id;syncTimeline();controls();return TRUE;
+                project.secondary.clear();project.clipId=track().clips.at(selection(ID_CLIPS)).id;syncTimeline();controls();return TRUE;
             }
             if(id==ID_CURSOR && event==EN_KILLFOCUS && !updating && !busy()) {
                 BOOL ok;auto pos=GetDlgItemInt(h,ID_CURSOR,&ok,FALSE);

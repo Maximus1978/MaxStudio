@@ -16,7 +16,7 @@ static void checkNotes(const std::vector<Note>& notes,unsigned span) {
 void Project::newPattern() {
     Arrangement next=*this;auto& t=next.tracks.at(selected);
     if(t.kind==Instrument::Audio || cursor>maxFrames-barFrames)throw std::runtime_error("Choose a MIDI track and a valid start");
-    auto id=uuid();t.clips.push_back({id,id,cursor,0,barFrames});next.clipId=id;
+    auto id=uuid();t.clips.push_back({id,id,cursor,0,barFrames});next.secondary.clear();next.clipId=id;
     commit(std::move(next));
 }
 void Project::setSound(unsigned index) {
@@ -26,14 +26,14 @@ void Project::setSound(unsigned index) {
 void Project::setNotes(std::vector<Note> notes) {
     Arrangement next=*this;auto& c=chosen(next);checkNotes(notes,maxFrames-c.start);
     for(auto& n:notes)c.length=std::max(c.length,n.end());
-    c.notes=std::move(notes);commit(std::move(next));
+    c.notes=std::move(notes);commit(std::move(next),false,true);
 }
 void Project::importMidi(const Path& file) {
     Arrangement next=*this;auto& t=next.tracks.at(selected);
     if(t.kind==Instrument::Audio)throw std::runtime_error("Select an instrument track");
     auto id=uuid();Clip c{id,id,cursor,0,1};c.notes=readMidi(file);checkNotes(c.notes,maxFrames-cursor);
     for(auto& n:c.notes)c.length=std::max(c.length,n.end());
-    c.origins.push_back(id);t.clips.push_back(std::move(c));next.clipId=id;
+    c.origins.push_back(id);t.clips.push_back(std::move(c));next.secondary.clear();next.clipId=id;
     auto path=manifest.parent_path()/(id+L".mid");std::filesystem::copy_file(file,path);
     try {commit(std::move(next));}catch(...){std::filesystem::remove(path);throw;}
 }
@@ -60,7 +60,7 @@ void Project::midiTake(unsigned first,unsigned end,const std::vector<Note>& note
     }
     target->length=std::max(target->length,end-target->start);
     for(auto n:notes){n.start+=first-target->start;target->notes.push_back(n);}
-    checkNotes(target->notes,target->length);next.clipId=target->id;
+    checkNotes(target->notes,target->length);next.secondary.clear();next.clipId=target->id;
     auto origin=uuid();target->origins.push_back(origin);
     auto path=manifest.parent_path()/(origin+L".mid");
     try {writeMidi(path,notes);commit(std::move(next));}catch(...){std::filesystem::remove(path);throw;}

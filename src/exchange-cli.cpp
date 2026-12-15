@@ -169,7 +169,7 @@ int wmain(int argc,wchar_t** argv){
         if(cmd==L"select" && argc==7){
             auto t=std::find_if(p.tracks.begin(),p.tracks.end(),[&](const Track& t){return t.id==argv[3];});
             check(t!=p.tracks.end() && t->kind==Instrument::Audio,"Unknown audio track");
-            p.selected=size_t(t-p.tracks.begin());p.clipId=argv[4];auto* c=p.selectedClip();
+            p.selected=size_t(t-p.tracks.begin());p.secondary.clear();p.clipId=argv[4];auto* c=p.selectedClip();
             auto start=frame(argv[5]),length=frame(argv[6]);
             check(c && length && start>=c->start && uint64_t(start)+length<=c->end(),"Range outside clip");
             p.cursor=start;p.rangeEnd=start+length;p.save();
