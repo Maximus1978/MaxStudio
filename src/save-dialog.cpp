@@ -8,8 +8,9 @@ namespace {
 using Microsoft::WRL::ComPtr;
 struct SaveForm { Project& project; Path parent; bool first; };
 std::wstring nameText(HWND h){
-    wchar_t name[256]{};
-    GetDlgItemTextW(h,ID_BUNDLE_NAME,name,256);
+    auto edit=GetDlgItem(h,ID_BUNDLE_NAME);
+    std::wstring name(GetWindowTextLengthW(edit)+1,L'\0');
+    name.resize(GetWindowTextW(edit,name.data(),static_cast<int>(name.size())));
     return name;
 }
 void preview(HWND h,const SaveForm& form){
@@ -52,7 +53,7 @@ INT_PTR CALLBACK dialog(HWND h,UINT msg,WPARAM w,LPARAM l){
         if(msg==WM_INITDIALOG){
             if(!form->first)SetWindowTextW(h,L"Сохранить как…");
             ink::style(h);
-            SendDlgItemMessageW(h,ID_BUNDLE_NAME,EM_SETLIMITTEXT,245,0);
+            SendDlgItemMessageW(h,ID_BUNDLE_NAME,EM_SETLIMITTEXT,32767,0);
             if(!form->first)SetDlgItemTextW(h,ID_BUNDLE_NAME,form->project.manifest.stem().c_str());
             preview(h,*form);return TRUE;
         }

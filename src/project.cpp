@@ -297,11 +297,17 @@ void Project::saveAs(const Path& file) {
     auto collect=[&](const Arrangement& a){for(auto& t:a.tracks) for(auto& c:t.clips) {if(t.kind==Instrument::Audio){sources.insert(c.source+L".wav");sources.insert(c.versionId()+L".wav");}for(auto& origin:c.origins)sources.insert(origin+L".mid");}};
     collect(*this);
     // Keep takes removed from the arrangement, including after the undo history was closed.
+    // Older Save As dialogs could place multiple manifests in a single folder.
+    std::set<std::wstring> looseMedia;
+    bool sharedFolder=false;
     for(const auto& entry:std::filesystem::directory_iterator(manifest.parent_path())){
         const auto& path=entry.path();
+        if(!_wcsicmp(path.extension().c_str(),L".maxstudio") && _wcsicmp(path.filename().c_str(),manifest.filename().c_str()))
+            sharedFolder=true;
         if(validId(path.stem().wstring()) && (path.extension()==L".mid" || path.extension()==L".wav"))
-            sources.insert(path.filename().wstring());
+            looseMedia.insert(path.filename().wstring());
     }
+    if(!sharedFolder)sources.insert(looseMedia.begin(),looseMedia.end());
     for(const auto& item:clipboard){
         if(item.kind==Instrument::Audio){sources.insert(item.clip.source+L".wav");sources.insert(item.clip.versionId()+L".wav");}
         for(const auto& origin:item.clip.origins)sources.insert(origin+L".mid");
