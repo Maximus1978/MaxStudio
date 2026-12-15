@@ -63,6 +63,24 @@ int wmain(int argc,wchar_t** argv){
         p.lock.reset();auto reopened=Project::open(file);reopened.exportMix(dir/L"after.wav");
         expect(reopened.marked(src) && reopened.marked(copy.id) && reopened.mix()==mixed,"Reopen mismatch");
         expect(bytes(dir/L"before.wav")==bytes(dir/L"after.wav"),"Export mismatch");
+        auto destination=dir/L"Named projects";std::filesystem::create_directory(destination);
+        auto originalManifest=reopened.manifest;auto projectId=reopened.id;
+        for(const auto* invalid:{L"",L"bad?",L"mix.",L"track ",L"CON",L"con .wav",L"LPT².mid",L"COM9"})
+            expect(!projectNameError(invalid).empty(),"Windows-invalid name accepted");
+        auto orphan=uuid()+L".wav";std::filesystem::copy_file(reopened.media(src),dir/orphan);
+        reopened.saveNamed(destination,L"Вечерний джем");
+        expect(reopened.manifest==destination/L"Вечерний джем"/L"Вечерний джем.maxstudio" &&
+               reopened.id==projectId && std::filesystem::exists(originalManifest),"First save changed identity");
+        expect(bytes(reopened.manifest.parent_path()/orphan)==hash && reopened.mix()==mixed,"Incomplete bundle");
+        auto named=reopened.manifest;bool refused=false;
+        try{reopened.saveNamed(destination,L"Вечерний джем");}catch(const std::exception&){refused=true;}
+        expect(refused && reopened.manifest==named,"Overwrote existing project");
+        auto media=reopened.media(src),hold=media;hold+=L".hold";std::filesystem::rename(media,hold);
+        refused=false;
+        try{reopened.saveNamed(destination,L"Interrupted");}catch(const std::exception&){refused=true;}
+        std::filesystem::rename(hold,media);
+        expect(refused && reopened.manifest==named && !std::filesystem::exists(destination/L"Interrupted"),"Partial Save As published");
+        reopened.saveNamed(destination,L"Копия");expect(reopened.mix()==mixed && bytes(named)==bytes(reopened.manifest),"Copy changed project");
         std::cout<<"PASS Audio/Bass group Move, Paste, Cut, Copy, Duplicate, Delete, Split, trim and Undo/Redo; MIDI voice continuity, collision atomicity, ID and PCM preservation\n";
     }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}
 }

@@ -296,6 +296,12 @@ void Project::saveAs(const Path& file) {
     std::set<std::wstring> sources;
     auto collect=[&](const Arrangement& a){for(auto& t:a.tracks) for(auto& c:t.clips) {if(t.kind==Instrument::Audio){sources.insert(c.source+L".wav");sources.insert(c.versionId()+L".wav");}for(auto& origin:c.origins)sources.insert(origin+L".mid");}};
     collect(*this);
+    // Keep takes removed from the arrangement, including after the undo history was closed.
+    for(const auto& entry:std::filesystem::directory_iterator(manifest.parent_path())){
+        const auto& path=entry.path();
+        if(validId(path.stem().wstring()) && (path.extension()==L".mid" || path.extension()==L".wav"))
+            sources.insert(path.filename().wstring());
+    }
     for(const auto& item:clipboard){
         if(item.kind==Instrument::Audio){sources.insert(item.clip.source+L".wav");sources.insert(item.clip.versionId()+L".wav");}
         for(const auto& origin:item.clip.origins)sources.insert(origin+L".mid");
@@ -316,6 +322,43 @@ void Project::saveAs(const Path& file) {
         } else std::filesystem::copy_file(src,dst);
     }
     next.save();*this=std::move(next);
+}
+std::wstring projectNameError(const std::wstring& name){
+    if(name.empty())return L"Введите имя проекта.";
+    if(name.size()>245)return L"Сократите имя до 245 символов.";
+    if(name.back()==L'.' || name.back()==L' ')return L"Имя не может заканчиваться точкой или пробелом.";
+    if(name.find_first_of(L"<>:\"/\\|?*")!=name.npos ||
+       std::any_of(name.begin(),name.end(),[](wchar_t c){return c<32;}))return L"В имени есть недопустимый символ.";
+    auto base=name.substr(0,name.find(L'.'));
+    while(!base.empty() && base.back()==L' ')base.pop_back();
+    for(auto& c:base)if(c>=L'a' && c<=L'z')c-=32;
+    if(base==L"CON" || base==L"PRN" || base==L"AUX" || base==L"NUL" || base==L"CONIN$" || base==L"CONOUT$" ||
+       (base.size()==4 && (base.substr(0,3)==L"COM" || base.substr(0,3)==L"LPT") &&
+        std::wstring(L"123456789¹²³").find(base[3])!=std::wstring::npos))
+        return L"Windows резервирует это имя. Выберите другое.";
+    return {};
+}
+void Project::saveNamed(const Path& parent,const std::wstring& name){
+    namespace fs=std::filesystem;
+    require(projectNameError(name).empty(),"Invalid Windows project name");
+    require(parent.is_absolute() && fs::is_directory(parent),"Choose an existing parent folder");
+    auto dest=parent/name;
+    require(!fs::exists(dest),"Project folder already exists");
+    auto stage=parent/(L".maxstudio-"+uuid());
+    require(fs::create_directory(stage),"Cannot create staging folder");
+    try{
+        auto filename=name+L".maxstudio";
+        Project next=*this;
+        next.saveAs(stage/filename);
+        next.lock.reset();
+        next.manifest=dest/filename;
+        require(MoveFileExW(stage.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH)!=0,"Cannot publish project folder");
+        lockProject(next);
+        next.draft=false;
+        *this=std::move(next);
+    }catch(...){
+        std::error_code ec;fs::remove_all(stage,ec);throw;
+    }
 }
 static std::wistringstream readText(const Path& file) {
     require(std::filesystem::file_size(file)<16*1024*1024,"Invalid manifest size");

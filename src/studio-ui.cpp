@@ -53,12 +53,12 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
     auto oldFont=SelectObject(dc,reinterpret_cast<HFONT>(SendMessage(item.hwndItem,WM_GETFONT,0,0)));
     if(strip){
         int pad=MulDiv(10,GetDpiForWindow(item.hwndItem),96),height=r.bottom-r.top;
-        RECT title={pad,0,r.right-pad,height<30?height:std::min(height/2,pad*4)};
+        RECT title={pad,0,r.right-pad,height<30?height:std::min(height/2,pad*3)};
         label(dc,title,strip->name,text);
         RECT values={pad,title.bottom,r.right-pad,std::min<LONG>(title.bottom+pad*3,r.bottom-2)};
         std::wstring detail=std::to_wstring(strip->channel.db)+L" дБ  ·  Pan "+std::to_wstring(strip->channel.pan);
         if(strip->channel.mute)detail+=L"  M";if(strip->channel.solo)detail+=L"  S";
-        if(height>=pad*7)label(dc,values,detail,muted);
+        if(height>=pad*5)label(dc,values,detail,muted);
         if(height>=pad*10){
             bool enabled=std::any_of(strip->channel.fx.begin(),strip->channel.fx.end(),[](const Slot& s){return !s.bypass;});
             RECT fx={pad,values.bottom,r.right-pad,values.bottom+pad*2};
@@ -119,7 +119,7 @@ void StudioUI::fonts(unsigned value){
     HFONT next=create(14,FW_NORMAL),bold=create(18,FW_SEMIBOLD);
     SendMessage(window,WM_SETFONT,WPARAM(next),FALSE);
     for(HWND c=GetWindow(window,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT)){
-        int id=GetDlgCtrlID(c);bool heavy=id==ID_BRAND || id==ID_CLOCK || id==ID_HEADLINE || id==ID_CTITLE;
+        int id=GetDlgCtrlID(c);bool heavy=id==ID_BRAND || id==ID_CLOCK || id==ID_HEADLINE || id==ID_CTITLE || (id>=ID_STRIP && id<ID_STRIP+8);
         SendMessage(c,WM_SETFONT,WPARAM(heavy?bold:next),FALSE);
     }
     if(normal)DeleteObject(normal);if(heading)DeleteObject(heading);normal=next;heading=bold;
@@ -194,7 +194,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     int W=MulDiv(r.right,96,dpi),H=MulDiv(r.bottom,96,dpi);
     if(W<100 || H<100)return;
     const auto& t=p.tracks.at(p.selected);bool midi=t.kind!=Instrument::Audio;
-    bool compact=H<640,drawer=W<=1280 || H<640,side=inspector&&!drawer;
+    bool compact=H<640 || (W<=1280 && H<=800),drawer=W<=1280 || H<640,side=inspector&&!drawer;
     int head=compact?42:60,trans=compact?40:64,tools=compact?36:40;
     toolbarEnd=head+trans+tools;
     int pad=24,gap=8,b=compact?26:32;
@@ -219,7 +219,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     };
     int y=(head-b)/2;int right=W-pad, group=134+96+40+gap*2;
     place(ID_BRAND,pad,y,137);place(ID_PROJECT,pad+144,y,76);
-    int nameX=pad+228;text(ID_PROJECTNAME,p.manifest.stem()==L"Studio"?L"Локальный проект":p.manifest.stem().wstring());
+    int nameX=pad+228;text(ID_PROJECTNAME,p.draft?L"Новый проект":p.manifest.stem().wstring());
     place(ID_PROJECTNAME,nameX,y,right-group-gap-nameX);
     row(right-group,y,{{ID_AUDIOSET,134},{ID_EXPORT,96},{ID_INSPECT,40}});
     y=head+(trans-b)/2;row(pad,y,{{ID_START,84},{ID_STOP,40},{ID_PLAY,40},{ID_RECORD,40},{ID_CLOCK,144},{ID_TEMPO,112},
