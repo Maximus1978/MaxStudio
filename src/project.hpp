@@ -1,6 +1,7 @@
 #pragma once
 #include "midi.hpp"
 #include <memory>
+#include <set>
 #include <optional>
 #include <array>
 #include <functional>
@@ -21,6 +22,7 @@ struct Clip {
     const std::wstring& versionId() const {return activeVersion.empty()?source:activeVersion;}
     unsigned end() const { return start+length; }
 };
+Clip cropClip(Clip clip,Instrument kind,unsigned first,unsigned end);
 enum class Effect { EQ, Compressor, Delay };
 struct Slot {
     Effect type=Effect::EQ;
@@ -47,7 +49,12 @@ struct Exchange {
     std::wstring sourceHash,parentHash,fragmentHash;
     std::wstring result,resultHash;
 };
+enum class ClipCommand { Copy, Cut, Erase, Paste, Duplicate, Move, Split };
+struct ClipItem { size_t lane; Instrument kind; Clip clip; };
 struct Arrangement {
+    std::set<std::wstring> secondary;
+    std::wstring noteEditId; // In-session history scope for the note editor.
+    bool marked(const std::wstring& key) const {return key==clipId || secondary.count(key)!=0;}
     std::vector<Exchange> exchanges;
     std::wstring versionUndo;
     std::vector<Track> tracks;
@@ -78,11 +85,15 @@ struct Project : Arrangement {
     void midiTake(unsigned first,unsigned end,const std::vector<Note>& notes,bool replace);
     std::vector<int16_t> renderPattern(const Clip& clip,Instrument kind,unsigned sound) const;
     const Clip* selectedClip() const;
+    void selectClip(size_t lane,const std::wstring& key,bool toggle=false);
+    std::string clipError(ClipCommand command,int laneDelta=0,int64_t timeDelta=0) const;
+    void arrangeClips(ClipCommand command,int laneDelta=0,int64_t timeDelta=0);
     void edit(Edit action,unsigned position);
     void importWave(const Path& file);
     void placeTake(size_t index,const std::wstring& source,unsigned skip,unsigned frames);
     void undo(bool redo=false);
     bool canUndo(bool redo=false) const;
+    bool canUndoNotes(bool redo) const;
     std::vector<int16_t> mix(int exclude=-1,unsigned from=0) const;
     unsigned duration() const;
     void acceptVersion(const std::wstring& request,const std::wstring& version,const std::wstring& hash);
@@ -90,8 +101,10 @@ struct Project : Arrangement {
     void setChannel(Channel channel){setChannel(selected,std::move(channel));}
     void exportMix(const Path& path) const;
 private:
+    std::vector<ClipItem> clipboard;
+    std::vector<ClipItem> markedClips() const;
     std::vector<Arrangement> past,future;
-    void commit(Arrangement next,bool mixer=false);
+    void commit(Arrangement next,bool mixer=false,bool noteEdit=false);
 };
 bool recoverWave(const Path& destination);
 void writeWave(const Path& path,const std::vector<int16_t>& pcm);

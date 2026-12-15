@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(MaxStudio VERSION 0.7.0 LANGUAGES C CXX RC)
+project(MaxStudio VERSION 0.7.1 LANGUAGES C CXX RC)
 if(NOT MSVC OR NOT WIN32)
   message(FATAL_ERROR "Use MSVC on Windows.")
 endif()
@@ -8,7 +8,7 @@ file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/vendor/miniaudio.h" vendor_hash)
 if(NOT vendor_hash STREQUAL "7e4f3f13c8fe66df2080ac3dd12a89193e3c2463cb7f067c798abd7331cd8ee6")
   message(FATAL_ERROR "miniaudio 0.11.23 checksum mismatch")
 endif()
-add_library(audio STATIC src/audio.cpp src/project.cpp src/mix.cpp src/export.cpp src/midi.cpp src/midi-file.cpp src/pattern.cpp src/miniaudio.c)
+add_library(audio STATIC src/audio.cpp src/project.cpp src/clip-edit.cpp src/mix.cpp src/export.cpp src/midi.cpp src/midi-file.cpp src/pattern.cpp src/miniaudio.c)
 target_compile_features(audio PUBLIC cxx_std_17)
 target_include_directories(audio PUBLIC src vendor)
 target_compile_definitions(audio PUBLIC UNICODE _UNICODE NOMINMAX MA_ENABLE_ONLY_SPECIFIC_BACKENDS
@@ -35,3 +35,7 @@ add_test(NAME midi-instruments COMMAND midi-check "${CMAKE_CURRENT_BINARY_DIR}/m
 add_executable(mix-check tools/mix-check.cpp)
 target_link_libraries(mix-check PRIVATE audio)
 add_test(NAME mix-stems COMMAND mix-check "${CMAKE_CURRENT_BINARY_DIR}/mix-checks")
+
+add_executable(clip-check tools/clip-check.cpp)
+target_link_libraries(clip-check PRIVATE audio)
+add_test(NAME clip-arrangement COMMAND clip-check "${CMAKE_CURRENT_BINARY_DIR}/clip-checks")

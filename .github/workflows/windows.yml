@@ -1,4 +1,4 @@
-name: Windows stage 07
+name: Windows stage 03A
 on:
   pull_request:
     paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
@@ -54,10 +54,10 @@ jobs:
           if ((Get-FileHash dist/x64/synthetic-tone.wav).Hash -ne (Get-FileHash docs/reports/media/synthetic-tone.wav).Hash) { throw 'Reference WAV mismatch' }
       - name: Install, launch native dialog and uninstall on runner
         if: matrix.arch == 'x64'
-        run: ./tools/check-install.ps1 -Package dist/x64/MaxStudio-0.7.0-x64.msi -Evidence build/evidence
+        run: ./tools/check-install.ps1 -Package dist/x64/MaxStudio-0.7.1-x64.msi -Evidence build/evidence
       - name: Verify upgrade, v4 backup, portable v5 and uninstall
         if: matrix.arch == 'x64'
-        run: ./tools/check-upgrade.ps1 -Package dist/x64/MaxStudio-0.7.0-x64.msi -Evidence build/upgrade
+        run: ./tools/check-upgrade.ps1 -Package dist/x64/MaxStudio-0.7.1-x64.msi -Evidence build/upgrade
       - name: Recover after a real filesystem capacity error
         if: matrix.arch == 'x64'
         run: ./tools/check-full-volume.ps1 -Executable build/x64/Release/MaxStudioExchange.exe -Evidence build/full-volume
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: MaxStudio-0.7.0-${{ matrix.arch }}
+          name: MaxStudio-0.7.1-${{ matrix.arch }}
           path: dist/${{ matrix.arch }}/
           if-no-files-found: error
           retention-days: 90
@@ -84,12 +84,12 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: MaxStudio-0.7.0-ARM64
+          name: MaxStudio-0.7.1-ARM64
           path: package
       - name: Verify downloaded MSI and launch native UI
         shell: pwsh
         run: |
-          $msi = 'package/MaxStudio-0.7.0-ARM64.msi'
+          $msi = 'package/MaxStudio-0.7.1-ARM64.msi'
           if ($env:PROCESSOR_ARCHITECTURE -ne 'ARM64') { throw 'ARM64 host required' }
           if ((Get-FileHash $msi).Hash -ne ((Get-Content "$msi.sha256") -split ' ')[0]) { throw 'MSI digest mismatch' }
           ./tools/check-install.ps1 -Package $msi -Evidence evidence
