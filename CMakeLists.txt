@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(MaxStudio VERSION 0.7.2 LANGUAGES C CXX RC)
+project(MaxStudio VERSION 0.7.3 LANGUAGES C CXX RC)
 if(NOT MSVC OR NOT WIN32)
   message(FATAL_ERROR "Use MSVC on Windows.")
 endif()

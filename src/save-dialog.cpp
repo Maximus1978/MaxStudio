@@ -6,7 +6,7 @@
 namespace studio {
 namespace {
 using Microsoft::WRL::ComPtr;
-struct SaveForm { Project& project; Path parent; bool first; };
+struct SaveForm { Project& project; Path parent; const Path& localParent; bool first; };
 std::wstring nameText(HWND h){
     auto edit=GetDlgItem(h,ID_BUNDLE_NAME);
     std::wstring name(GetWindowTextLengthW(edit)+1,L'\0');
@@ -23,6 +23,7 @@ void preview(HWND h,const SaveForm& form){
         if(std::filesystem::exists(path.parent_path(),ec))message=L"Имя занято. Измените имя или выберите другую папку.";
         else if(ec || !std::filesystem::is_directory(form.parent,ec))message=L"Выберите доступную родительскую папку.";
     }
+    ShowWindow(GetDlgItem(h,ID_BUNDLE_LOCAL),form.parent==form.localParent?SW_HIDE:SW_SHOW);
     SetDlgItemTextW(h,ID_BUNDLE_PARENT,form.parent.c_str());
     SetDlgItemTextW(h,ID_BUNDLE_PATH,path.c_str());
     SetDlgItemTextW(h,ID_BUNDLE_ERROR,message.c_str());
@@ -62,6 +63,11 @@ INT_PTR CALLBACK dialog(HWND h,UINT msg,WPARAM w,LPARAM l){
         if(msg==WM_COMMAND){
             switch(LOWORD(w)){
             case ID_BUNDLE_NAME:if(HIWORD(w)==EN_CHANGE)preview(h,*form);return TRUE;
+            case ID_BUNDLE_LOCAL:
+                form->parent=form->localParent;
+                preview(h,*form);
+                SetFocus(GetDlgItem(h,ID_BUNDLE_NAME));
+                return TRUE;
             case ID_BUNDLE_BROWSE:chooseParent(h,*form);return TRUE;
             case IDCANCEL:EndDialog(h,IDCANCEL);return TRUE;
             case IDOK:
@@ -73,6 +79,22 @@ INT_PTR CALLBACK dialog(HWND h,UINT msg,WPARAM w,LPARAM l){
                 return TRUE;
             }
         }
+    }catch(const std::filesystem::filesystem_error& error){
+        const auto code=error.code();
+        const auto& path=error.path1();
+        bool staging=path.parent_path()==form->parent && path.filename().wstring().rfind(L".maxstudio-",0)==0;
+        const wchar_t* message=L"Не удалось записать файлы проекта. Проверьте место и доступ к файлам.";
+        if(code==std::errc::permission_denied || code.value()==ERROR_WRITE_PROTECT ||
+           (staging && code==std::errc::no_such_file_or_directory))
+            message=form->parent==form->localParent
+                ?L"Windows запретила запись. Нажмите «Выбрать…» и укажите другую папку."
+                :L"Windows запретила запись. Нажмите «Локальная папка» или выберите другое место.";
+        else if(code==std::errc::no_space_on_device || code.value()==ERROR_HANDLE_DISK_FULL)
+            message=L"Недостаточно места. Освободите место или нажмите «Выбрать…» для смены папки.";
+        else if(code.value()==ERROR_SHARING_VIOLATION)
+            message=L"Файл занят. Закройте программу, которая его использует, и повторите сохранение.";
+        SetDlgItemTextW(h,ID_BUNDLE_ERROR,message);
+        return TRUE;
     }catch(const std::exception&){
         SetDlgItemTextW(h,ID_BUNDLE_ERROR,L"Не удалось сохранить весь проект. Проверьте место, имя и доступ к папке.");
         return TRUE;
@@ -80,8 +102,10 @@ INT_PTR CALLBACK dialog(HWND h,UINT msg,WPARAM w,LPARAM l){
     return FALSE;
 }
 }
-bool saveProjectDialog(HWND owner,Project& project,const Path& parent,bool first){
-    SaveForm form{project,parent,first};
+bool saveProjectDialog(HWND owner,Project& project,const Path& lastParent,const Path& localParent,bool first){
+    std::error_code ec;
+    bool useLast=lastParent.is_absolute() && std::filesystem::is_directory(lastParent,ec);
+    SaveForm form{project,useLast?lastParent:localParent,localParent,first};
     return DialogBoxParamW(GetModuleHandle(nullptr),MAKEINTRESOURCEW(DIALOG_SAVE_PROJECT),owner,dialog,LPARAM(&form))==IDOK;
 }
 }

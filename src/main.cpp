@@ -110,12 +110,14 @@ class StudioWindow {
         }
         auto p=Project::open(file);p.draft=managedDraft(file);return p;
     }
-    Path parentFolder() const {
-        Path parent=preference(L"ProjectParent");std::error_code ec;
-        if(parent.is_absolute() && std::filesystem::is_directory(parent,ec))return parent;
-        PWSTR docs=nullptr;
-        if(SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Documents,0,nullptr,&docs))){
-            parent=docs;CoTaskMemFree(docs);return parent;
+    Path localProjectFolder() const {
+        std::error_code ec;
+        PWSTR profile=nullptr;
+        if(SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Profile,0,nullptr,&profile))){
+            Path parent=Path(profile)/L"MaxStudio Projects";
+            CoTaskMemFree(profile);
+            std::filesystem::create_directory(parent,ec);
+            if(!ec && std::filesystem::is_directory(parent,ec))return parent;
         }
         return root;
     }
@@ -1265,7 +1267,7 @@ public:
                     auto old=project.manifest;
                     if(id==ID_SAVE && !project.draft)project.save();
                     else {
-                        if(!saveProjectDialog(h,project,parentFolder(),project.draft))break;
+                        if(!saveProjectDialog(h,project,preference(L"ProjectParent"),localProjectFolder(),project.draft))break;
                         remember(L"ProjectParent",project.manifest.parent_path().parent_path().wstring());
                         if(preference(L"Draft")==old.wstring())remember(L"Draft",L"");
                     }

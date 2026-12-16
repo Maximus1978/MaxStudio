@@ -358,7 +358,10 @@ void Project::saveNamed(const Path& parent,const std::wstring& name){
         next.saveAs(stage/filename);
         next.lock.reset();
         next.manifest=dest/filename;
-        require(MoveFileExW(stage.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH)!=0,"Cannot publish project folder");
+        if(!MoveFileExW(stage.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH)){
+            auto error=std::error_code(GetLastError(),std::system_category());
+            throw fs::filesystem_error("Cannot publish project folder",stage,dest,error);
+        }
         lockProject(next);
         next.draft=false;
         *this=std::move(next);

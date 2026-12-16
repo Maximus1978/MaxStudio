@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$Package,
     [Parameter(Mandatory)][string]$Evidence,
-    [string]$InputName, [string]$OutputName, [switch]$OpenWav
+    [string]$InputName, [string]$OutputName, [switch]$OpenWav, [switch]$CheckFirstSave
 )
 $ErrorActionPreference = 'Stop'
 $msi = (Resolve-Path $Package).Path
@@ -94,6 +94,7 @@ try {
         if (!$result.windowTitle.StartsWith("MaxStudio $($Matches.version) ") -or (Item 122) -eq [IntPtr]::Zero) { throw 'Installed version or timeline missing' }
         if ((Enabled 108) -or (Enabled 109)) { throw 'Record/Stop enabled before preparing a track' }
         $result.launch = 'PASS: native dialog, Record/Stop initially disabled'
+        if ($CheckFirstSave) { . "$PSScriptRoot/check-first-save.ps1" }
         if ($InputName) {
             Click 233
             Select-Endpoint 103 $OutputName
