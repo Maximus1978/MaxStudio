@@ -9,6 +9,7 @@
 namespace studio {
 std::wstring uuid();
 bool validId(const std::wstring& s);
+std::wstring projectNameError(const std::wstring& name);
 constexpr unsigned barFrames = rate * 2; // 120 BPM, four quarter notes.
 struct Clip {
     std::wstring id, source;
@@ -72,6 +73,8 @@ struct Project : Arrangement {
     static Project open(const Path& file);
     void save() const;
     void saveAs(const Path& file);
+    void saveNamed(const Path& parent,const std::wstring& name);
+    bool draft=false;
     void stageTake(size_t index,const std::wstring& source,unsigned skip) const;
     Path finishTake(Session& session,size_t index,const std::wstring& source,unsigned skip);
     Path pending() const { auto p=manifest; p+=L".pending"; return p; }

@@ -1,0 +1,322 @@
+{
+  "sourceRevision": "1df216a95dcb434c0a2ee417e50a902c71b5c815",
+  "ci": 49657667780,
+  "naming": {
+    "version": "0.7.2",
+    "outcomes": [
+      "Source in draft: Line (Spark MINI USB)",
+      "Closed and resumed unnamed project",
+      "Invalid, reserved and occupied names rejected; cancellation kept draft",
+      "Media copy failure kept draft and withheld destination",
+      "First save preserved identity; subsequent Ctrl+S saved in place",
+      "Save As and relocated folder render bit-identically"
+    ],
+    "sourceHash": "5BFA717652E638818F818D0BA92E6E26400750028E51C1D2FE961CC2A811731A",
+    "sourceBytes": 776204,
+    "render": "FCAE6AE2553B5EC90EAF914ACDBB91510D3221AFFD7A6310ADBE49A4D77A7DEB",
+    "projectId": "E88A03AF-A20C-46F0-BB8E-63E162BC758D"
+  },
+  "folderPicker": {
+    "midiFiles": 3,
+    "identical": true,
+    "parentChanged": true,
+    "missingParentBlocked": true,
+    "lastParentRestored": true
+  },
+  "legacyAndCopies": {
+    "legacyRender": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+    "applied": "applied 60606060-6000-4000-8000-000000000007",
+    "replay": "already applied 60606060-6000-4000-8000-000000000007",
+    "processed": "B70B710E968881578C00C4C5FF9D2AFFD92C1623B9676AF338A8170694C18699",
+    "dry": "6D5F3A90BCDF5F3C8892DB23FBDBFF4D7C3F7CC7D579E06E5DF46E168577626F",
+    "independent": true,
+    "stage03a": "A9370E72B051D1DDE7AA06CDAF46F0FE5058331DC82E36B6296BD62CEF8CE593",
+    "issuedAfterCopyRejected": "Unknown request ID"
+  },
+  "exchange": {
+    "requestId": "58EFA4DD-C489-49A2-AE2E-2443353202F8",
+    "scope": {
+      "projectId": "60606060-6000-4000-8000-000000000001",
+      "trackId": "60606060-6000-4000-8000-000000000002",
+      "clipId": "60606060-6000-4000-8000-000000000005",
+      "sourceTakeId": "60606060-6000-4000-8000-000000000003",
+      "versionId": "60606060-6000-4000-8000-000000000003",
+      "timelineStart": 66150,
+      "sourceOffset": 33075,
+      "duration": 44100,
+      "unit": "frame",
+      "timebaseHz": 44100,
+      "sourceSha256": "c3df5cf514e0fed33ca245cae1cd5ed109c363fa6276612071b768fd78cc7680",
+      "versionSha256": "c3df5cf514e0fed33ca245cae1cd5ed109c363fa6276612071b768fd78cc7680",
+      "fragmentSha256": "ae750101852bcbdc26a097fad79d00340aa836296f6737c27535db74efcdf36d"
+    },
+    "newVersionId": "60606060-6000-4000-8000-000000000007",
+    "rejected": {
+      "requestId": "Unknown request ID",
+      "projectId": "Response scope ID, unit or hash mismatch",
+      "trackId": "Response scope ID, unit or hash mismatch",
+      "clipId": "Response scope ID, unit or hash mismatch",
+      "sourceTakeId": "Response scope ID, unit or hash mismatch",
+      "versionId": "Response scope ID, unit or hash mismatch",
+      "timelineStart": "Response range or timebase mismatch",
+      "sourceOffset": "Response range or timebase mismatch",
+      "duration": "Response range or timebase mismatch",
+      "timebaseHz": "Response range or timebase mismatch",
+      "audioSha256": "Processed WAV hash mismatch",
+      "shortWav": "Response format or WAV duration mismatch",
+      "conflictingReplay": "Conflicting response for accepted request"
+    },
+    "originalWavSha256": "c3df5cf514e0fed33ca245cae1cd5ed109c363fa6276612071b768fd78cc7680",
+    "processedWavSha256": "7f775efd945c2a86834468ad4f7e45a806e26e4950ac753d9e43714e8af722f8",
+    "beforeMixSha256": "6d5f3a90bcdf5f3c8892db23fbdbff4d7c3f7cc7d579e06e5df46e168577626f",
+    "afterMixSha256": "b70b710e968881578c00c4c5ff9d2affd92c1623b9676af338a8170694c18699",
+    "undoMixSha256": "6d5f3a90bcdf5f3c8892db23fbdbff4d7c3f7cc7d579e06e5df46e168577626f",
+    "checkedMixFrames": 176400,
+    "changedRange": [
+      66150,
+      110250
+    ],
+    "maxDeltaInsidePCM16": 4858,
+    "maxDeltaOutsidePCM16": 0,
+    "unchangedNeighborClips": [
+      "60606060-6000-4000-8000-000000000004",
+      "60606060-6000-4000-8000-000000000006"
+    ],
+    "repeatedApply": "already applied"
+  },
+  "clipEditing": {
+    "steps": [
+      "test studio in foreground",
+      "split at bar five 0",
+      "delete right half 0",
+      "cut four bars 0",
+      "paste at cursor 0",
+      "duplicate twice 0",
+      "context delete 0",
+      "reorder using free space 0",
+      "move across compatible lanes 0",
+      "incompatible destination 0",
+      "group cut 0",
+      "one Undo restores both 0",
+      "one Redo removes both 0",
+      "Ctrl click removes one member 0",
+      "split at bar five 2",
+      "delete right half 2",
+      "cut four bars 2",
+      "paste at cursor 2",
+      "duplicate twice 2",
+      "context delete 2",
+      "reorder using free space 2",
+      "move across compatible lanes 2",
+      "incompatible destination 2",
+      "group cut 2",
+      "one Undo restores both 2",
+      "one Redo removes both 2",
+      "Ctrl click removes one member 2",
+      "split at bar five 4",
+      "delete right half 4",
+      "cut four bars 4",
+      "paste at cursor 4",
+      "duplicate twice 4",
+      "context delete 4",
+      "reorder using free space 4",
+      "move across compatible lanes 4",
+      "incompatible destination 4",
+      "group cut 4",
+      "one Undo restores both 4",
+      "one Redo removes both 4",
+      "Ctrl click removes one member 4",
+      "split at bar five 6",
+      "delete right half 6",
+      "cut four bars 6",
+      "paste at cursor 6",
+      "duplicate twice 6",
+      "context delete 6",
+      "reorder using free space 6",
+      "move across compatible lanes 6",
+      "incompatible destination 6",
+      "group cut 6",
+      "one Undo restores both 6",
+      "one Redo removes both 6",
+      "Ctrl click removes one member 6",
+      "source WAV unchanged",
+      "test studio in foreground",
+      "save open render identical"
+    ],
+    "source": "394c89f6d2c0307d4957955af757f4b53cf2c725f9a2e61256e160e938c57ce4",
+    "render": "a9370e72b051d1dde7aa06cdaf46f0fe5058331dc82e36b6296bd62cef8ce593"
+  },
+  "dpiAndKeyboard": [
+    {
+      "height": 900,
+      "width": 1440,
+      "dpi": 96,
+      "tabOrder": [
+        363,
+        367,
+        365,
+        1,
+        2
+      ],
+      "dialogHeight": 338,
+      "selection": "0|Такт 1 · кадр 0 · 20A608|0",
+      "dialogWidth": 578
+    },
+    {
+      "height": 720,
+      "width": 1280,
+      "dpi": 96,
+      "tabOrder": [
+        363,
+        367,
+        365,
+        1,
+        2
+      ],
+      "dialogHeight": 338,
+      "selection": "0|Такт 1 · кадр 0 · 20A608|0",
+      "dialogWidth": 578
+    },
+    {
+      "height": 900,
+      "width": 1440,
+      "dpi": 120,
+      "tabOrder": [
+        363,
+        367,
+        365,
+        1,
+        2
+      ],
+      "dialogHeight": 457,
+      "selection": "0|Такт 1 · кадр 0 · 20A608|0",
+      "dialogWidth": 743
+    },
+    {
+      "height": 720,
+      "width": 1280,
+      "dpi": 120,
+      "tabOrder": [
+        363,
+        367,
+        365,
+        1,
+        2
+      ],
+      "dialogHeight": 457,
+      "selection": "0|Такт 1 · кадр 0 · 20A608|0",
+      "dialogWidth": 743
+    },
+    {
+      "height": 900,
+      "width": 1440,
+      "dpi": 144,
+      "tabOrder": [
+        363,
+        367,
+        365,
+        1,
+        2
+      ],
+      "dialogHeight": 557,
+      "selection": "0|Такт 1 · кадр 0 · 20A608|0",
+      "dialogWidth": 908
+    },
+    {
+      "height": 720,
+      "width": 1280,
+      "dpi": 144,
+      "tabOrder": [
+        363,
+        367,
+        365,
+        1,
+        2
+      ],
+      "dialogHeight": 557,
+      "selection": "0|Такт 1 · кадр 0 · 20A608|0",
+      "dialogWidth": 908
+    }
+  ],
+  "draftCrash": {
+    "method": "Terminate only test studio process during WASAPI recording",
+    "input": "Line (Spark MINI USB)",
+    "partialBytesAfterTermination": 795756,
+    "recoveredFrames": 198928,
+    "riffFileBytes": 795756,
+    "reopenedSameDraft": true
+  },
+  "physicalPlayback": [
+    {
+      "device": "Speakers (Spark MINI USB)",
+      "start": "Воспроизведение · Speakers (Spark MINI USB) · 44100 Гц, каналов 2, период 882 кадров",
+      "status": "Воспроизведение завершено.",
+      "peak": 0.1831055
+    },
+    {
+      "device": "Headset Earphone (Plantronics Blackwire 3220 Series)",
+      "start": "Воспроизведение · Headset Earphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+      "status": "Воспроизведение завершено.",
+      "peak": 0.183056
+    }
+  ],
+  "ciFullVolume": {
+    "virtualVolumeBytes": 65990656,
+    "availableBytes": 32768,
+    "exitCode": 1,
+    "error": "copy_file: There is not enough space on the disk.: \"Z:\\sample\\response\\processed.wav\", \"Z:\\sample\\Demo\\.exchange-26249794-16CF-4F18-835B-06A6B69DFF31\\input.wav\"",
+    "unchangedManifest": "4C03DBEC1D5E8983612CFA49288105C611486FF9DE5898D87E943E7B83A7FFEB",
+    "unchangedSource": "C3DF5CF514E0FED33CA245CAE1CD5ED109C363FA6276612071B768FD78CC7680",
+    "retryRender": "B70B710E968881578C00C4C5FF9D2AFFD92C1623B9676AF338A8170694C18699"
+  },
+  "CI-x64": {
+    "nativeInstall": {
+      "msiSha256": "2D9C8CD19532FE6D2F1798D9F2B8FFF2E5005CE259F33D91A77EE5C75DFCCDE3",
+      "os": "Microsoft Windows NT 10.0.20348.0",
+      "architecture": "AMD64",
+      "elevated": true,
+      "install": "PASS",
+      "localExchange": "PASS",
+      "windowTitle": "MaxStudio 0.7.2 · Локальная студия",
+      "launch": "PASS: native dialog, Record/Stop initially disabled",
+      "uninstall": "PASS"
+    },
+    "upgrade": {
+      "previousMsi": "4844CA166A82C2EE078C2BD6541238707FB140D4FC03B0FE9060EE791EB2A3BF",
+      "candidateMsi": "2D9C8CD19532FE6D2F1798D9F2B8FFF2E5005CE259F33D91A77EE5C75DFCCDE3",
+      "arch": "x64",
+      "os": "Microsoft Windows NT 10.0.20348.0",
+      "before": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "upgrade": "0.7.1 -> 0.7.2",
+      "after": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "moved": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "restored": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "uninstallKeptProjects": true
+    }
+  },
+  "CI-ARM64": {
+    "nativeInstall": {
+      "msiSha256": "994C29F7F617E5928554FFBAAC55CCAA8B98F9BE942E90F56B13D863DF1194B5",
+      "os": "Microsoft Windows NT 10.0.26200.0",
+      "architecture": "ARM64",
+      "elevated": true,
+      "install": "PASS",
+      "localExchange": "PASS",
+      "windowTitle": "MaxStudio 0.7.2 · Локальная студия",
+      "launch": "PASS: native dialog, Record/Stop initially disabled",
+      "uninstall": "PASS"
+    },
+    "upgrade": {
+      "previousMsi": "2FF161D1E1E88081DACC16F6B1DD90BE4B38BFC8422454F85911E97EB7F34441",
+      "candidateMsi": "994C29F7F617E5928554FFBAAC55CCAA8B98F9BE942E90F56B13D863DF1194B5",
+      "arch": "ARM64",
+      "os": "Microsoft Windows NT 10.0.26200.0",
+      "before": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "upgrade": "0.7.1 -> 0.7.2",
+      "after": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "moved": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "restored": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "uninstallKeptProjects": true
+    }
+  }
+}

@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "export-dialog.hpp"
 #include "track-dialog.hpp"
+#include "save-dialog.hpp"
 #include "midi-input.hpp"
 #include <commdlg.h>
 #include "studio-ui.hpp"
@@ -66,7 +67,7 @@ class StudioWindow {
     }
     void projectMenu(){
         HMENU menu=CreatePopupMenu();
-        for(auto [id,name]:{std::pair{ID_NEW,L"Новый проект"},{ID_LOAD,L"Открыть проект…  Ctrl+O"},{ID_SAVE,L"Сохранить как…  Ctrl+Shift+S"}})
+        for(auto [id,name]:{std::pair{ID_NEW,L"Новый проект"},{ID_LOAD,L"Открыть проект…  Ctrl+O"},{ID_SAVE,L"Сохранить проект\tCtrl+S"},{ID_SAVE_AS,L"Сохранить как…\tCtrl+Shift+S"}})
             AppendMenuW(menu,MF_STRING|(busy()?MF_GRAYED:0),id,name);
         RECT r;GetWindowRect(GetDlgItem(window,ID_PROJECT),&r);
         auto id=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_LEFTALIGN,r.left,r.bottom,0,window,nullptr);
@@ -87,7 +88,39 @@ class StudioWindow {
     ULONGLONG portChecked=0;
     int dragNote=-1,mousePitch=-1;
     std::array<int,256> pcDown{};
-    Path root=dataFolder(), projects=root/L"Projects", last;
+    Path root=dataFolder(), drafts=root/L"Drafts", last;
+    Project newDraft(){
+        auto p=Project::create(drafts);p.draft=true;
+        remember(L"Draft",p.manifest.wstring());return p;
+    }
+    bool managedDraft(const Path& file) const {
+        return validId(file.parent_path().filename().wstring()) && file.filename()==L"Studio.maxstudio" &&
+            !_wcsicmp(file.parent_path().parent_path().c_str(),drafts.c_str());
+    }
+    Project startup(){
+        Path file=initial.empty()?Path(preference(L"Draft")):initial;
+        if(initial.empty() && (!managedDraft(file) || !std::filesystem::is_regular_file(file)))return newDraft();
+        if(initial.empty()){
+            auto lock=file;lock+=L".lock";
+            if(GetFileAttributesW(lock.c_str())!=INVALID_FILE_ATTRIBUTES){
+                HANDLE test=CreateFileW(lock.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,0,nullptr);
+                if(test==INVALID_HANDLE_VALUE && GetLastError()==ERROR_SHARING_VIOLATION)return newDraft();
+                if(test!=INVALID_HANDLE_VALUE)CloseHandle(test);
+            }
+        }
+        auto p=Project::open(file);p.draft=managedDraft(file);return p;
+    }
+    Path localProjectFolder() const {
+        std::error_code ec;
+        PWSTR profile=nullptr;
+        if(SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Profile,0,nullptr,&profile))){
+            Path parent=Path(profile)/L"MaxStudio Projects";
+            CoTaskMemFree(profile);
+            std::filesystem::create_directory(parent,ec);
+            if(!ec && std::filesystem::is_directory(parent,ec))return parent;
+        }
+        return root;
+    }
     Project project;
     Path initial;
 
@@ -403,7 +436,7 @@ class StudioWindow {
                 RECT detail={label.left,label.bottom,label.right,top+row-2};
                 std::wstring value=t.kind==Instrument::Audio?L"Audio":L"MIDI";
                 for(const auto& ep:inputs)if(t.kind==Instrument::Audio && ep.key()==t.input)value=ep.name;
-                value+=L" · "+std::to_wstring(t.channel.db)+L" дБ";
+                if(row<ui.px(63))value+=L" · "+std::to_wstring(t.channel.db)+L" дБ";
                 if(row>=ui.px(63)){
                     detail.top=top+ui.px(20);detail.bottom=top+row-ui.px(26);
                     std::wstring pan=t.channel.pan==0?L"C":(t.channel.pan<0?L"L ":L"R ")+std::to_wstring(std::abs(t.channel.pan));
@@ -443,7 +476,7 @@ class StudioWindow {
                 }
                 if(project.marked(c.id)){
                     RECT border=box;
-                    for(int k=0;k<ui.px(2);++k){FrameRect(dc,&border,ink::brush(ink::text));InflateRect(&border,-1,-1);}
+                    for(int k=0;k<ui.px(2);++k){FrameRect(dc,&border,ink::brush(audioClip?ink::mint:ink::text));InflateRect(&border,-1,-1);}
                 }
                 if(c.id==project.clipId || hoverId==c.id)
                     handles(dc,box,c,h,c.start>=pageStart,c.end()<=pageStart+pageBars*barFrames);
@@ -516,6 +549,7 @@ class StudioWindow {
             {ClipCommand::Paste,L"Вставить у курсора\tCtrl+V"},{ClipCommand::Duplicate,L"Дублировать\tCtrl+D"},
             {ClipCommand::Split,L"Разделить у курсора\tCtrl+B"},{ClipCommand::Erase,L"Удалить\tDelete"}};
         for(const auto& entry:entries){
+            if(entry.command==ClipCommand::Duplicate)AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
             auto reason=project.clipError(entry.command);std::wstring label=entry.label;
             if(!reason.empty())label+=L"  ("+wide(reason.c_str())+L")";
             AppendMenuW(menu,MF_STRING|(reason.empty()?MF_ENABLED:MF_GRAYED),1+int(entry.command),label.c_str());
@@ -947,7 +981,7 @@ class StudioWindow {
     void controls() {
         bool busy = audio.recording() || audio.playing();
         auto en = [&](int id, bool enabled) { EnableWindow(GetDlgItem(window,id), enabled); };
-        for (int id : {ID_INPUT, ID_OUTPUT, ID_NAME, ID_REFRESH, ID_TRACK, ID_SAVE, ID_NEW, ID_LOAD, ID_LATENCY}) en(id, !busy);
+        for (int id : {ID_INPUT, ID_OUTPUT, ID_NAME, ID_REFRESH, ID_TRACK, ID_SAVE, ID_SAVE_AS, ID_NEW, ID_LOAD, ID_LATENCY}) en(id, !busy);
         en(ID_ARM, !busy && (instrument()?(!midiArmed && selection(ID_PORT)>=0):(!audio.armed() && selection(ID_INPUT)>=0)) && GetWindowTextLengthW(GetDlgItem(window,ID_NAME)) > 0);
         en(ID_ADD,!busy && project.tracks.size()<8);
         for(int id:{ID_TYPE,ID_PORT,ID_SOUND,ID_REPLACE,ID_EDITOR,ID_PATTERN})en(id,!busy);
@@ -1071,7 +1105,7 @@ public:
             if(midiRecording && m.wParam==VK_ESCAPE)id=ID_STOP;
             else if(m.wParam==VK_F4 && !(GetKeyState(VK_MENU)&0x8000))id=ID_INSPECT;
             else if(ctrl && m.wParam=='O')id=ID_LOAD;
-            else if(ctrl && m.wParam=='S' && GetKeyState(VK_SHIFT)<0)id=ID_SAVE;
+            else if(ctrl && m.wParam=='S')id=GetKeyState(VK_SHIFT)<0?ID_SAVE_AS:ID_SAVE;
             else if(!edit && (GetFocus()!=GetDlgItem(window,ID_GRID) || project.canUndoNotes(false)) && ctrl && m.wParam=='Z')id=ID_UNDO;
             else if(!edit && (GetFocus()!=GetDlgItem(window,ID_GRID) || project.canUndoNotes(true)) && ctrl && m.wParam=='Y')id=ID_REDO;
             else if(!edit && !ctrl && m.wParam=='R')id=busy()?ID_STOP:ID_RECORD;
@@ -1096,7 +1130,7 @@ public:
         window = h;
         try {
             if (msg == WM_INITDIALOG) {
-                try { project=initial.empty()?Project::create(projects):Project::open(initial); }
+                try { project=startup(); }
                 catch (const std::exception& ex) {
                     MessageBoxW(h,wide(ex.what()).c_str(),L"MaxStudio",MB_ICONERROR);
                     DestroyWindow(h); return TRUE;
@@ -1105,7 +1139,7 @@ public:
                 SetDialogDpiChangeBehavior(h,DDC_DISABLE_ALL,DDC_DISABLE_ALL);
                 auto timeline=GetDlgItem(h,ID_TIMELINE);
                 SetWindowLongPtr(timeline,GWL_STYLE,GetWindowLongPtr(timeline,GWL_STYLE)|WS_CLIPSIBLINGS);
-                ui.init(h);fresh=initial.empty();initialized=true;
+                ui.init(h);fresh=project.draft && !hasMusic() && project.tracks.size()==1;initialized=true;
                 SetDlgItemTextW(h,ID_PORTHELP,L"Velocity / шаги");SetDlgItemTextW(h,ID_TEMPO,L"120 BPM   4/4");SetDlgItemTextW(h,ID_FOOTER,L"MaxStudio " STUDIO_VERSION);
                 SetDlgItemTextW(h,ID_ARM,L"Подготовить");SetDlgItemTextW(h,ID_OPEN,L"Открыть WAV");
                 SetDlgItemTextW(h,ID_ADD,L"+ Дорожка");SetDlgItemTextW(h,ID_EXPORT,L"Экспорт");
@@ -1225,17 +1259,26 @@ public:
                     refresh();showTrack();arm();syncTimeline();break;
                 }
                 case ID_NEW: {
-                    project.save(); auto next=Project::create(projects);
+                    project.save(); auto next=newDraft();
                     project=std::move(next);fresh=true;ui.inspector=false;panel(Lower::Audio);pageStart=0; showTrack(); say(L"Новый проект."); break;
                 }
-                case ID_SAVE: {
-                    auto path=choose(true,false); if(path.empty()) break;
-                    project.saveAs(path); showTrack(); say(L"Проект сохранён: "+path.wstring()); break;
+                case ID_SAVE: case ID_SAVE_AS: {
+                    if(busy() || midiRecording)break;
+                    auto old=project.manifest;
+                    if(id==ID_SAVE && !project.draft)project.save();
+                    else {
+                        if(!saveProjectDialog(h,project,preference(L"ProjectParent"),localProjectFolder(),project.draft))break;
+                        remember(L"ProjectParent",project.manifest.parent_path().parent_path().wstring());
+                        if(preference(L"Draft")==old.wstring())remember(L"Draft",L"");
+                    }
+                    syncTimeline();say(L"Проект сохранён: "+project.manifest.wstring());break;
                 }
                 case ID_LOAD: {
                     auto path=choose(false,false); if(path.empty()) break;
                     project.save();
                     if (!std::filesystem::equivalent(path,project.manifest)) project=Project::open(path);
+                    project.draft=managedDraft(project.manifest);
+                    if(project.draft)remember(L"Draft",project.manifest.wstring());
                     fresh=false;editorId.clear();ui.lower=Lower::Audio;mixerVisible=false;reveal(project.cursor); showTrack(); say(L"Проект открыт: "+project.manifest.wstring()); break;
                 }
                 case ID_EXPORT: {
