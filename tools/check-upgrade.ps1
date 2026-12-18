@@ -2,8 +2,8 @@ param([Parameter(Mandatory)][string]$Package,[Parameter(Mandatory)][string]$Evid
 $ErrorActionPreference='Stop'
 $msi=(Resolve-Path $Package).Path
 $arch=if($msi.EndsWith('-ARM64.msi')){'ARM64'}else{'x64'}
-$prior=(Resolve-Path "$PSScriptRoot/../docs/reports/stage07a/MaxStudio-0.7.3-$arch.msi").Path
-$expected=if($arch -eq 'ARM64'){'88556FDC83AE20A37FFAFC404EBFF9CFA70A2D188C2CAC7C33A7176A5AC026DB'}else{'66B3CDF8E10E725F56BAC132C71C47988701EE25CF49C6350240A5B8F5A4AA04'}
+$prior=(Resolve-Path "$PSScriptRoot/../docs/reports/stage07-final/MaxStudio-0.7.4-$arch.msi").Path
+$expected=if($arch -eq 'ARM64'){'87424ACDC7BB88F3C5EEA0AB39B3492FEEC77364AC882EE648E233AAF990D568'}else{'CBC469AA981E8F4A30976EC7B62E5F8300BF7E1D91BD26618785C45E948E3440'}
 if((Get-FileHash $prior).Hash -ne $expected){throw 'Baseline MSI checksum mismatch'}
 $dir=(New-Item -ItemType Directory $Evidence -Force).FullName
 $studio=Join-Path $env:LOCALAPPDATA Programs/MaxStudio
@@ -36,14 +36,14 @@ $initial=Inventory $backup
 InstallAction '/i' $prior 'baseline'
 $installed=$prior
 try {
-    if((@(Products) -join ',') -ne '0.7.3'){throw 'Baseline registration missing'}
+    if((@(Products) -join ',') -ne '0.7.4'){throw 'Baseline registration missing'}
     $report.before=Render 'before'
     InstallAction '/i' $msi 'upgrade'
     $installed=$msi
     $products=@(Products)
-    if($products.Count -ne 1 -or $products[0] -ne '0.7.4'){throw "Unexpected upgrade registrations $products"}
+    if($products.Count -ne 1 -or $products[0] -ne '0.7.5'){throw "Unexpected upgrade registrations $products"}
     if((Inventory $original) -ne $initial){throw 'Install touched user project'}
-    $report.upgrade='0.7.3 -> 0.7.4'
+    $report.upgrade='0.7.4 -> 0.7.5'
     $text=Get-Content -LiteralPath $manifest
     if($text[0] -notlike 'MAXSTUDIO 4 *'){throw 'Expected v4'}
     $track=$text[1].Split(' ')[0]
