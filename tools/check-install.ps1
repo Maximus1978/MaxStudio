@@ -76,10 +76,13 @@ try {
     $app = Start-Process $program -WindowStyle Hidden -PassThru
     try {
         $window = [IntPtr]::Zero
-        for ($i = 0; $i -lt 100 -and $window -eq [IntPtr]::Zero; $i++) {
+        $deadline = [DateTime]::UtcNow.AddSeconds(60)
+        do {
+            if ($app.HasExited) { throw "Studio exited during startup ($($app.ExitCode))" }
             Start-Sleep -Milliseconds 100
             $window = [RecorderUi]::Window($app.Id)
-        }
+            if ($window -ne [IntPtr]::Zero -and (Item 108) -ne [IntPtr]::Zero) { break }
+        } while ([DateTime]::UtcNow -lt $deadline)
         if ($window -eq [IntPtr]::Zero -or (Item 108) -eq [IntPtr]::Zero) { throw 'Recorder dialog missing' }
         # DialogBox creates controls before WM_INITDIALOG enumerates WASAPI devices.
         # Wait for the status set at the end of initialization before checking transport.
