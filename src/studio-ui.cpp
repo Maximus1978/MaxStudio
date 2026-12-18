@@ -22,8 +22,9 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
         active=SendMessage(item.hwndItem,BM_GETCHECK,0,0)==BST_CHECKED;
     bool primary=active || id==ID_PLAY || id==ID_EXPORT || id==IDOK;
     COLORREF bg=disabled?RGB(34,39,46):primary?mint:control;
+    if(!disabled && !active && id>=ID_CARD_MUTE && id<ID_CARD_PAN)bg=canvas;
     if(!disabled && (item.itemState&ODS_SELECTED))bg=RGB(79,125,122);
-    HPEN pen=CreatePen(PS_SOLID,1,strip && active?mint:bg);
+    HPEN pen=CreatePen(PS_SOLID,1,strip?control:bg);
     auto oldPen=SelectObject(dc,pen),oldBrush=SelectObject(dc,brush(strip?control:bg));
     RoundRect(dc,r.left,r.top,r.right,r.bottom,6,6);
     SelectObject(dc,oldPen);DeleteObject(pen);SelectObject(dc,oldBrush);
@@ -52,25 +53,14 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
     }
     auto oldFont=SelectObject(dc,reinterpret_cast<HFONT>(SendMessage(item.hwndItem,WM_GETFONT,0,0)));
     if(strip){
-        int pad=MulDiv(10,GetDpiForWindow(item.hwndItem),96),height=r.bottom-r.top;
-        RECT title={pad,0,r.right-pad,height<30?height:std::min(height/2,pad*3)};
-        label(dc,title,strip->name,text);
-        RECT values={pad,title.bottom,r.right-pad,std::min<LONG>(title.bottom+pad*3,r.bottom-2)};
-        std::wstring detail=std::to_wstring(strip->channel.db)+L" дБ  ·  Pan "+std::to_wstring(strip->channel.pan);
-        if(strip->channel.mute)detail+=L"  M";if(strip->channel.solo)detail+=L"  S";
-        if(height>=pad*5)label(dc,values,detail,muted);
-        if(height>=pad*10){
-            bool enabled=std::any_of(strip->channel.fx.begin(),strip->channel.fx.end(),[](const Slot& s){return !s.bypass;});
-            RECT fx={pad,values.bottom,r.right-pad,values.bottom+pad*2};
-            label(dc,fx,strip->channel.fx.empty()?L"FX · нет":enabled?L"FX · включены":L"FX · bypass",muted);
-        }
-        fill(dc,{pad,r.bottom-3,pad+LONG((r.right-pad*2)*(strip->channel.db+60)/72),r.bottom-1},mint);
+        int pad=MulDiv(10,GetDpiForWindow(item.hwndItem),96);
+        label(dc,{pad,0,r.right-pad,r.bottom},name,active?mint:text);
     }else {
         std::wstring visible=glyph?glyph:name;
         visible.erase(std::remove(visible.begin(),visible.end(),L'&'),visible.end());
         label(dc,r,visible,fg,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
     }
-    if(item.itemState&ODS_FOCUS){InflateRect(&r,-3,-3);FrameRect(dc,&r,brush(primary?canvas:text));}
+    if(item.itemState&ODS_FOCUS){InflateRect(&r,-3,-3);FrameRect(dc,&r,brush(primary && !strip?canvas:text));}
     SelectObject(dc,oldFont);return true;
 }
 INT_PTR colors(UINT msg,WPARAM w,LPARAM l){
@@ -79,10 +69,42 @@ INT_PTR colors(UINT msg,WPARAM w,LPARAM l){
     auto dc=reinterpret_cast<HDC>(w);auto h=reinterpret_cast<HWND>(l);
     bool field=msg==WM_CTLCOLOREDIT || msg==WM_CTLCOLORLISTBOX;
     auto id=GetDlgCtrlID(h);COLORREF bg=field?canvas:panel;
+    if((id>=ID_GAIN_VALUE && id<ID_PAN_VALUE+8) || (id>=ID_FADER && id<ID_FADER+8) ||
+       (id>=ID_CARD_PAN && id<ID_CARD_PAN+8))bg=control;
     if(id==ID_CLOCK || id==ID_TEMPO || id==ID_SOURCE)bg=canvas;
     SetBkColor(dc,bg);SetBkMode(dc,TRANSPARENT);
-    SetTextColor(dc,IsWindowEnabled(h)?(id==ID_SOURCE || id==ID_MASTER?mint:text):muted);
+    SetTextColor(dc,IsWindowEnabled(h)?(id==ID_SOURCE || id==ID_MASTER || id==ID_BOUNDS?mint:text):muted);
     return INT_PTR(brush(bg));
+}
+// Keep the Windows trackbar for input, accessibility and hit testing.
+static LRESULT CALLBACK paintSlider(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR){
+    if(msg==WM_PAINT || msg==WM_PRINTCLIENT){
+        PAINTSTRUCT ps{};
+        HDC dc=msg==WM_PAINT?BeginPaint(h,&ps):reinterpret_cast<HDC>(w);
+        RECT r{},thumb{};GetClientRect(h,&r);SendMessage(h,TBM_GETTHUMBRECT,0,LPARAM(&thumb));
+        int x=(thumb.left+thumb.right)/2,y=r.bottom/2;
+        int radius=MulDiv(7,GetDpiForWindow(h),96);
+        int edge=(thumb.right-thumb.left)/2+2;
+        int half=std::max(1,radius/3);
+        bool pan=GetDlgCtrlID(h)>=ID_CARD_PAN;
+        int origin=pan?r.right/2:edge;
+        fill(dc,r,control);
+        fill(dc,{edge,y-half,r.right-edge,y+half},line);
+        fill(dc,{std::min(origin,x),y-half,std::max(origin,x),y+half},IsWindowEnabled(h)?mint:muted);
+        if(pan)fill(dc,{origin-1,y-radius/2,origin+1,y+radius/2},muted);
+        auto oldPen=SelectObject(dc,GetStockObject(NULL_PEN));
+        auto oldBrush=SelectObject(dc,brush(IsWindowEnabled(h)?text:muted));
+        Ellipse(dc,x-radius,y-radius,x+radius+1,y+radius+1);
+        SelectObject(dc,oldPen);SelectObject(dc,oldBrush);
+        if(GetFocus()==h)FrameRect(dc,&r,brush(mint));
+        if(msg==WM_PAINT)EndPaint(h,&ps);
+        return 0;
+    }
+    auto result=DefSubclassProc(h,msg,w,l);
+    if(msg==WM_SETFOCUS || msg==WM_KILLFOCUS || msg==WM_ENABLE || msg==TBM_SETPOS ||
+       msg==WM_KEYDOWN || msg==WM_LBUTTONDOWN || (msg==WM_MOUSEMOVE && (w&MK_LBUTTON)))
+        InvalidateRect(h,nullptr,FALSE);
+    return result;
 }
 static LRESULT CALLBACK paintButton(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR){
     if(msg==WM_PAINT || msg==WM_PRINTCLIENT){
@@ -119,7 +141,7 @@ void StudioUI::fonts(unsigned value){
     HFONT next=create(14,FW_NORMAL),bold=create(18,FW_SEMIBOLD);
     SendMessage(window,WM_SETFONT,WPARAM(next),FALSE);
     for(HWND c=GetWindow(window,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT)){
-        int id=GetDlgCtrlID(c);bool heavy=id==ID_BRAND || id==ID_CLOCK || id==ID_HEADLINE || id==ID_CTITLE || (id>=ID_STRIP && id<ID_STRIP+8);
+        int id=GetDlgCtrlID(c);bool heavy=id==ID_BRAND || id==ID_CLOCK || id==ID_HEADLINE || id==ID_CTITLE;
         SendMessage(c,WM_SETFONT,WPARAM(heavy?bold:next),FALSE);
     }
     if(normal)DeleteObject(normal);if(heading)DeleteObject(heading);normal=next;heading=bold;
@@ -153,7 +175,12 @@ void StudioUI::init(HWND h){
     for(int i=0;i<8;++i){
         for(int bank:{ID_HEADER_MUTE,ID_HEADER_SOLO,ID_HEADER_ARM,ID_CARD_MUTE,ID_CARD_SOLO})
             addControl(bank+i,L"BUTTON",BS_AUTOCHECKBOX|BS_PUSHLIKE);
+        for(int bank:{ID_GAIN_VALUE,ID_PAN_VALUE})
+            CreateWindowExW(0,L"STATIC",L"",WS_CHILD|SS_NOPREFIX|SS_CENTERIMAGE|SS_ENDELLIPSIS,
+                            0,0,0,0,h,reinterpret_cast<HMENU>(INT_PTR(bank+i)),GetModuleHandle(nullptr),nullptr);
         addControl(ID_CARD_PAN+i,TRACKBAR_CLASSW,TBS_HORZ|TBS_NOTICKS);
+        for(int bank:{ID_FADER,ID_CARD_PAN})
+            SetWindowSubclass(GetDlgItem(h,bank+i),ink::paintSlider,1,0);
     }
     addControl(ID_INSPECT_MUTE,L"BUTTON",BS_AUTOCHECKBOX|BS_PUSHLIKE);
     addControl(ID_INSPECT_SOLO,L"BUTTON",BS_AUTOCHECKBOX|BS_PUSHLIKE);
@@ -230,7 +257,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     bool audioTools=!fresh && !midi && p.selectedClip() && W>=950;
     row(pad,y,{{ID_ADD,111},{ID_IMPORT,120}});
     int toolX=pad+111+120+2*gap;
-    if(audioTools){
+    if(audioTools && (lower!=Lower::Audio || dock)){
         row(toolX,y,{{ID_SPLIT,88},{ID_LEFT,92},{ID_RIGHT,101}});
         toolX+=88+92+101+3*gap;
     }
@@ -265,44 +292,84 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
         row(pad,top,{{ID_EDITTAB,92},{ID_MIXER,76},{ID_FXTAB,50}});
         text(ID_CTITLE,t.name+(lower==Lower::Effects?L"  /  Эффекты":lower==Lower::Mixer?L"  /  Сведение":L""));
         int first=top+b+gap,step=b+gap;
-        bool waveTitle=!dock && lower==Lower::Audio && !notesOpen && audioTools && footer-first>=step*2+146;
-        if(!dock && !waveTitle)place(ID_CTITLE,pad+250,top,area-pad*2-250);
+        bool audioEditor=lower==Lower::Audio && !notesOpen && !midi && !t.clips.empty();
+        bool mixer=lower==Lower::Mixer;
         if(!dock){
-            if(lower==Lower::Mixer){
+            int end=area-pad;
+            if(audioEditor || mixer){
+                end-=144;
+                text(ID_DETAILS,mixer?L"Точные значения":L"Параметры клипа");
+                place(ID_DETAILS,end,top,144);
+                end-=gap;
+            }
+            if(mixer){
+                if(mixDetails){
+                    end-=269;
+                    row(end,top,{{ID_DBLABEL,82},{ID_DB,58},{ID_PANLABEL,40},{ID_PAN,65}});
+                    end-=gap;
+                }
+                if(end-pad-250>=145){end-=140;place(ID_MASTER,end,top,140);}
+            }
+            if(end-pad-250>64)place(ID_CTITLE,pad+250,top,end-pad-250-gap);
+            if(mixer){
                 int n=int(p.tracks.size()),cols=std::min(n,4),rows=(n+cols-1)/cols;
                 int cardGap=compact?gap:16;
                 int card=std::min(254,(area-pad*2-cardGap*(cols-1))/cols);
-                int ch=std::min(190,(footer-first-step-4)/rows);
+                int ch=std::min(190,(footer-first-gap*rows)/rows);
                 for(int i=0;i<n;++i){
-                    text(ID_STRIP+i,p.tracks[i].name+L" · "+std::to_wstring(p.tracks[i].channel.db)+L" дБ");
-                    int x=pad+(card+cardGap)*(i%cols),y=first+(ch+3)*(i/cols);
-                    int toggles=std::min(25,ch/2);
-                    int bottom=y+ch-toggles;
-                    bool fader=ch>=64;
-                    mixerCards.push_back({px(x),px(y),px(x+card),px(y+ch)});
-                    // A separate painted background keeps native sibling controls unobscured.
-                    place(ID_STRIP+i,x+1,y+1,card-2,ch-toggles-(fader?22:1)-1);
-                    if(fader){
-                        auto level=GetDlgItem(window,ID_FADER+i);
-                        SendMessage(level,TBM_SETRANGE,FALSE,MAKELPARAM(0,72));
-                        SendMessage(level,TBM_SETPOS,TRUE,60+p.tracks[i].channel.db);
-                        place(ID_FADER+i,x+8,bottom-21,card-16,18);
-                    }
                     const auto& lane=p.tracks[i];
+                    const auto& channel=lane.channel;
+                    int x=pad+(card+cardGap)*(i%cols),y=first+(ch+gap)*(i/cols);
+                    mixerCards.push_back({px(x),px(y),px(x+card),px(y+ch)});
+                    int inset=ch>=174?12:6;
+                    int key=ch>=174?32:22;
+                    int title=ch<104?20:std::min(36,ch-78);
+                    bool enabled=std::any_of(channel.fx.begin(),channel.fx.end(),[](const Slot& slot){return !slot.bypass;});
+                    text(ID_STRIP+i,lane.name+(channel.fx.empty()?L"":enabled?L"  ·  FX":L"  ·  FX bypass"));
+                    place(ID_STRIP+i,x+2,y+2,card-4,title);
+                    auto slider=[&](int id,int maximum,int value,int left,int top,int width,int height){
+                        auto control=GetDlgItem(window,id);
+                        SendMessage(control,TBM_SETRANGE,FALSE,MAKELPARAM(0,maximum));
+                        SendMessage(control,TBM_SETPOS,TRUE,value);
+                        place(id,left,top,width,height);
+                    };
+                    std::wstring pan=channel.pan==0?L"C":(channel.pan<0?L"L ":L"R ")+std::to_wstring(std::abs(channel.pan));
+                    text(ID_GAIN_VALUE+i,(ch>=174?L"Громкость   ":L"")+std::to_wstring(channel.db)+L" дБ");
+                    text(ID_PAN_VALUE+i,L"Pan "+pan);
+                    text(ID_FADER+i,L"Громкость · "+lane.name);
+                    text(ID_CARD_PAN+i,L"Панорама · "+lane.name);
                     text(ID_CARD_MUTE+i,L"Mute · "+lane.name);
                     text(ID_CARD_SOLO+i,L"Solo · "+lane.name);
-                    text(ID_CARD_PAN+i,L"Pan · "+lane.name);
-                    CheckDlgButton(window,ID_CARD_MUTE+i,lane.channel.mute);
-                    CheckDlgButton(window,ID_CARD_SOLO+i,lane.channel.solo);
-                    auto pan=GetDlgItem(window,ID_CARD_PAN+i);
-                    SendMessage(pan,TBM_SETRANGE,FALSE,MAKELPARAM(0,200));
-                    SendMessage(pan,TBM_SETPOS,TRUE,lane.channel.pan+100);
-                    place(ID_CARD_PAN+i,x+8,bottom-2,card-68,toggles);
-                    place(ID_CARD_MUTE+i,x+card-55,bottom-2,24,toggles);
-                    place(ID_CARD_SOLO+i,x+card-29,bottom-2,24,toggles);
-
+                    CheckDlgButton(window,ID_CARD_MUTE+i,channel.mute);
+                    CheckDlgButton(window,ID_CARD_SOLO+i,channel.solo);
+                    int inner=card-2*inset, left=x+inset;
+                    int buttons=y+ch-key-inset;
+                    if(ch>=174){
+                        int level=y+title+6, balance=(level+buttons)/2;
+                        place(ID_GAIN_VALUE+i,left,level,inner,20);
+                        slider(ID_FADER+i,72,60+channel.db,left,level+21,inner,22);
+                        place(ID_PAN_VALUE+i,left,balance,inner,20);
+                        slider(ID_CARD_PAN+i,200,100+channel.pan,left,balance+21,inner,22);
+                    }else{
+                        // Two rows and high DPI share the same exact controls in the tab bar.
+                        int level=y+title+2;
+                        place(ID_GAIN_VALUE+i,left,level,58,20);
+                        if(ch>=104){
+                            slider(ID_FADER+i,72,60+channel.db,left+60,level,inner-60,21);
+                            place(ID_PAN_VALUE+i,left,level+22,78,20);
+                            slider(ID_CARD_PAN+i,200,100+channel.pan,left+80,level+22,inner-80,21);
+                        }else{
+                            place(ID_PAN_VALUE+i,left+60,level,inner-60,20);
+                            if(ch<76){
+                                place(ID_STRIP+i,x+2,y+2,card-86,title);
+                                buttons=y+3;
+                                left=x+card-78;
+                            }
+                        }
+                    }
+                    place(ID_CARD_MUTE+i,left,buttons,key+8,key);
+                    place(ID_CARD_SOLO+i,left+key+14,buttons,key+8,key);
                 }
-                row(pad,footer-step,{{ID_DBLABEL,82},{ID_DB,58},{ID_PANLABEL,40},{ID_PAN,65},{ID_MUTE,62},{ID_SOLO,55},{ID_MASTER,135}});
             }else if(lower==Lower::Effects){
                 int fxY=first;
                 if(!t.channel.fx.empty() && footer-first>=int((t.channel.fx.size()+3)/4+2)*step){
@@ -329,22 +396,29 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                 row(pad,first+step,{{ID_INPUTLABEL,86},{midi?ID_PORT:ID_INPUT,std::min(335,area-330)},{ID_ARM,142}});
             }else if(!t.clips.empty()){
                 int nextY=first;
-                if(waveTitle){
-                    text(ID_CTITLE,t.name+L"  /  Редактор клипа");
-                    place(ID_CTITLE,pad,first,area-pad*2);
-                    nextY+=54;
+                if(audioEditor){
+                    int height=footer-first;
+                    int reserve=clipDetails?step*2+56:step+40;
+                    if(height-reserve>=44 && p.selectedClip()){
+                        int waveHeight=std::min(76,height-reserve);
+                        place(ID_PREVIEW,pad,first,std::min(746,area-pad*2),waveHeight);
+                        nextY+=waveHeight+gap;
+                    }
+                    if(!clipDetails){
+                        place(ID_BOUNDS,pad,nextY,area-pad*2,26);
+                        nextY+=32;
+                    }
                 }
-                if(!midi && footer-first>=step*2+52){
-                    int waveHeight=std::min(76,footer-nextY-step*2-16);
-                    place(ID_PREVIEW,pad,nextY,std::min(746,area-pad*2),waveHeight);
-                    nextY+=waveHeight+gap;
+                row(pad,nextY,{{ID_SPLIT,92},{ID_LEFT,98},{ID_RIGHT,104},{ID_MOVE,89}});
+                if(!midi)row(pad+423,nextY,{{ID_FADEIN,106},{ID_FADEOUT,96}});
+                nextY+=step;
+                if(!audioEditor || clipDetails){
+                    row(pad,nextY,{{ID_BARLABEL,42},{ID_BAR,44},{ID_GO,112},{ID_END,145},{ID_CLEAR,89},{ID_CURSORLABEL,95},{ID_CURSOR,88}});
+                    nextY+=step;
+                    if(!midi)row(pad,nextY,{{ID_FADELABEL,65},{ID_FADEMS,48}});
+                    int start=midi?pad:pad+136;
+                    place(ID_INFO,start,nextY,area-pad-start,footer-nextY);
                 }
-                row(pad,nextY,{{ID_BARLABEL,42},{ID_BAR,44},{ID_GO,112},{ID_END,145},{ID_CLEAR,89},{ID_CURSORLABEL,95},{ID_CURSOR,88}});
-                nextY+=b+3;
-                if(audioTools)row(pad,nextY,{{ID_MOVE,82},{ID_FADELABEL,65},{ID_FADEMS,40},{ID_FADEIN,100},{ID_FADEOUT,85}});
-                else row(pad,nextY,{{ID_MOVE,82},{ID_LEFT,92},{ID_RIGHT,101},{ID_SPLIT,88},{ID_FADELABEL,65},{ID_FADEMS,40},{ID_FADEIN,100},{ID_FADEOUT,85}});
-                nextY+=b+3;
-                if(nextY+16<=footer)place(ID_INFO,pad,nextY,area-pad*2,footer-nextY);
             }
         }
         if(inspector && !devices){

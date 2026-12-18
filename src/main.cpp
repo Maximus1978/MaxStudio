@@ -240,6 +240,14 @@ class StudioWindow {
             L")\nНачало в исходнике "+std::to_wstring(c->offset)+L" · длина "+std::to_wstring(c->length)+L" кадров"
             :L"Щёлкните по клипу для выбора или по линейке для установки курсора.";
         SetDlgItemTextW(window,ID_INFO,info.c_str());
+        auto position=[](unsigned frame){
+            wchar_t label[40]{};
+            swprintf_s(label,L"%03u:%02u:%03u",1+frame/barFrames,1+(frame%barFrames)/(rate/2),
+                       unsigned(uint64_t(frame%(rate/2))*960/(rate/2)));
+            return std::wstring(label);
+        };
+        auto bounds=c?L"Начало  "+position(c->start)+L"      Конец  "+position(c->end()):info;
+        SetDlgItemTextW(window,ID_BOUNDS,bounds.c_str());
         auto source=instrument()?track().name:audio.armed()?track().name+L" · вход готов":L"Вход · "+track().name;
         SetDlgItemTextW(window,ID_SOURCE,source.c_str());
         SetDlgItemTextW(window,ID_COUNTIN,instrument()?L"MIDI · сразу":L"Отсчёт · 3 доли");
@@ -584,7 +592,7 @@ class StudioWindow {
             }
             if(msg==WM_LBUTTONDBLCLK && !app.busy()){
                 // A double-click normally follows the first down/up selection.
-                if(app.project.selectedClip()){app.openEditor();SetFocus(GetDlgItem(app.window,app.instrument()?ID_GRID:ID_CURSOR));}
+                if(app.project.selectedClip()){app.openEditor();SetFocus(GetDlgItem(app.window,app.instrument()?ID_GRID:app.ui.clipDetails?ID_CURSOR:ID_DETAILS));}
                 return 0;
             }
             if(msg==WM_CAPTURECHANGED || msg==WM_CANCELMODE || (msg==WM_KEYDOWN && w==VK_ESCAPE)){
@@ -1191,6 +1199,7 @@ public:
                 auto& item=*reinterpret_cast<DRAWITEMSTRUCT*>(lp);auto id=item.CtlID;
                 const Track* strip=id>=ID_STRIP && id<ID_STRIP+project.tracks.size()?&project.tracks[id-ID_STRIP]:nullptr;
                 bool active=strip?strip==&track():id==ID_EDITTAB?!mixerVisible:id==ID_MIXER?ui.lower==Lower::Mixer:
+                    id==ID_DETAILS?(ui.lower==Lower::Mixer?ui.mixDetails:ui.clipDetails):
                     id==ID_FXTAB?ui.lower==Lower::Effects:id==ID_INSPECT?ui.inspector&&!ui.devices:id==ID_AUDIOSET&&ui.inspector&&ui.devices;
                 if(id>=ID_FXSLOT && id<ID_FXSLOT+8)active=id==ID_FXSLOT+fxIndex;
                 return ink::button(item,active,strip);
@@ -1246,6 +1255,12 @@ public:
                 case ID_AUDIOSET:case ID_INSPECT:{
                     bool devices=id==ID_AUDIOSET;
                     ui.inspector=!ui.inspector || ui.devices!=devices;ui.devices=devices;layout();break;
+                }
+                case ID_DETAILS:{
+                    bool& details=ui.lower==Lower::Mixer?ui.mixDetails:ui.clipDetails;
+                    details=!details;layout();
+                    if(details)SetFocus(GetDlgItem(h,ui.lower==Lower::Mixer?ID_DB:ID_BAR));
+                    break;
                 }
                 case ID_EDITTAB:panel(Lower::Audio);break;
                 case ID_FXTAB:panel(Lower::Effects);break;
