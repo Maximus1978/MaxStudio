@@ -24,7 +24,7 @@ class StudioUI {
     int toolbarEnd=0,panelTop=0,sideX=0,logicalWidth=0;
 public:
     unsigned dpi=96;
-    bool inspector=false,devices=false;
+    bool inspector=false,devices=false,clipDetails=false,mixDetails=false;
     Lower lower=Lower::Audio;
     ~StudioUI();
     void init(HWND);
