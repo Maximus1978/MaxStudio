@@ -1,0 +1,131 @@
+{
+  "version": "1.0.2",
+  "commit": "6e8bff8a0648da5795a8324548fae8cba276c933",
+  "msiSha256": "37d11ccd786c665caedbe33a2f80a647b2e79a21a41bb5da7dd552c5b8adc816",
+  "system": "Windows 11 x64 22631",
+  "sampleRate": 44100,
+  "periodRequestedMs": 20,
+  "device": "Spark MINI USB",
+  "inputChannels": 1,
+  "outputChannels": 2,
+  "periodFrames": 882,
+  "meter": "Windows IAudioMeterInformation, MaxStudio PID only. [first ms, last ms, peak]. Peak > 0.001, gap > 75 ms. Relative time, ~16 ms resolution.",
+  "countAndFirstDrums": [
+    [
+      0,
+      78,
+      0.1477051
+    ],
+    [
+      672,
+      765,
+      0.0805664
+    ],
+    [
+      1344,
+      1422,
+      0.0805664
+    ],
+    [
+      2000,
+      2094,
+      0.0805664
+    ],
+    [
+      2672,
+      2922,
+      0.0960083
+    ],
+    [
+      3015,
+      3203,
+      0.0883484
+    ],
+    [
+      3344,
+      3594,
+      0.0917664
+    ]
+  ],
+  "metronomeOnly": [
+    [
+      15,
+      109,
+      0.0805664
+    ],
+    [
+      687,
+      781,
+      0.0805664
+    ],
+    [
+      1359,
+      1437,
+      0.0805664
+    ],
+    [
+      2031,
+      2109,
+      0.0805664
+    ],
+    [
+      2687,
+      2781,
+      0.0805664
+    ],
+    [
+      3359,
+      3437,
+      0.0805664
+    ],
+    [
+      4031,
+      4109,
+      0.0805664
+    ],
+    [
+      4687,
+      4781,
+      0.0805664
+    ],
+    [
+      5359,
+      5437,
+      0.0805664
+    ],
+    [
+      6031,
+      6109,
+      0.0805664
+    ]
+  ],
+  "capture": {
+    "start": 117600,
+    "offset": 119364,
+    "length": 751170,
+    "lead": 117600,
+    "peakInt16": 50,
+    "performedGuitarConfirmed": false
+  },
+  "captureExports": {
+    "after": "357880a3fde1cc966728abf2985dd796d9bcca8a5c3471c89303276728dc0080",
+    "bankA": "cbe74ff0e48ece7e9dda37097a9de7593c5be340030d0aece5ca602feb00c606",
+    "bankB": "718bd504d08091e0204e6b81bdc1d76e217f5a7709efff2045ae33f67391442a",
+    "before": "357880a3fde1cc966728abf2985dd796d9bcca8a5c3471c89303276728dc0080",
+    "bypass": "357880a3fde1cc966728abf2985dd796d9bcca8a5c3471c89303276728dc0080",
+    "reopenedFX": "cbe74ff0e48ece7e9dda37097a9de7593c5be340030d0aece5ca602feb00c606"
+  },
+  "previousGuitarExports": {
+    "bankA": "083747d22e28f3422e1fc584bcf66344fcc828367d8c913680d84945a15514ef",
+    "bankB": "f58efb59c963214f1f51f0b05c8c2e83437cf838fbcec3c40a8762ae752cfcc2",
+    "bypass": "a8cdcb16298f04a4d73c2091fb7481481c7e108267c906cedc5c93f9898db1ac",
+    "reopenedFX": "083747d22e28f3422e1fc584bcf66344fcc828367d8c913680d84945a15514ef",
+    "unprocessed": "a8cdcb16298f04a4d73c2091fb7481481c7e108267c906cedc5c93f9898db1ac"
+  },
+  "drumExports": {
+    "clicked": "1acf210e607db2e15a5a1490fa08286ec504fc8b4632ead91968709cf40b4f5b",
+    "first": "1acf210e607db2e15a5a1490fa08286ec504fc8b4632ead91968709cf40b4f5b",
+    "next": "1acf210e607db2e15a5a1490fa08286ec504fc8b4632ead91968709cf40b4f5b"
+  },
+  "oldCandidateExport": "DDE53C59BBB449DC3E7F03A4F40B7573C459E421C75E74B269450E6A88EF487B"
+}
