@@ -41,9 +41,9 @@ try {
     InstallAction '/i' $msi 'upgrade'
     $installed=$msi
     $products=@(Products)
-    if($products.Count -ne 1 -or $products[0] -ne '1.0.1'){throw "Unexpected upgrade registrations $products"}
+    if($products.Count -ne 1 -or $products[0] -ne '1.0.2'){throw "Unexpected upgrade registrations $products"}
     if((Inventory $original) -ne $initial){throw 'Install touched user project'}
-    $report.upgrade='1.0.0 -> 1.0.1'
+    $report.upgrade='1.0.0 -> 1.0.2'
     $text=Get-Content -LiteralPath $manifest
     if($text[0] -notlike 'MAXSTUDIO 4 *'){throw 'Expected v4'}
     $track=$text[1].Split(' ')[0]

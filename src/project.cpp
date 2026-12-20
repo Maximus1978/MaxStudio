@@ -436,7 +436,10 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
                 auto wav=p.media(source);
                 if(legacyRecovery && !std::filesystem::exists(wav) && !recoverWave(wav)) return {};
                 unsigned n=static_cast<unsigned>(Session::readTake(wav).size()/channels);
-                if(n>skip) t.clips.push_back({source,source,0,skip,n-skip,skip,n,0,0,skip});
+                if(n>skip){
+                    t.clips.push_back({source,source,0,skip,n-skip,skip,n,0,0,skip});
+                    t.clips.back().captureLead=std::min(skip,rate*3/2);
+                }
             }
         } else {
             unsigned n=0;in>>n;require(n<=65536,"Invalid clip count");
@@ -455,7 +458,7 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
                 require(in && validId(c.id)&&clips.insert(c.id).second &&validId(c.source)&&c.length &&
                     c.length<=maxFrames && c.start<=maxFrames-c.length && c.offset<=maxFrames-c.length &&
                     c.envBegin<=maxFrames && c.envEnd<=maxFrames && c.fadeIn<=maxFrames && c.fadeOut<=maxFrames &&
-                    c.captureLead<=c.captureSkip && c.captureSkip<=std::max(3*rate,p.time.bar()+rate/2) && (t.kind!=Instrument::Audio || std::filesystem::is_regular_file(p.media(c.source))),"Invalid clip or missing source WAV");
+                    c.captureLead<=c.captureSkip && c.captureLead<=MusicalTime{40}.bar() && c.captureSkip<=std::max(3*rate,c.captureLead+rate/2) && (t.kind!=Instrument::Audio || std::filesystem::is_regular_file(p.media(c.source))),"Invalid clip or missing source WAV");
                 if(t.kind!=Instrument::Audio) {
                     unsigned sources=0,events=0;in>>sources>>events;
                     require(sources<=65536 && events<=65536,"Invalid MIDI pattern size");

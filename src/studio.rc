@@ -220,15 +220,15 @@ BEGIN
     PUSHBUTTON "Отмена", IDCANCEL, 242, 139, 74, 20
 END
 
-DIALOG_EFFECT DIALOGEX 0, 0, 330, 218
+DIALOG_EFFECT DIALOGEX 0, 0, 330, 168
 STYLE DS_SETFONT | DS_CENTER | WS_CAPTION | WS_SYSMENU
 CAPTION "Добавить эффект"
 FONT 10, "Segoe UI"
 BEGIN
     LTEXT "", ID_PICK_TITLE, 12, 6, 306, 22, SS_CENTERIMAGE | SS_NOPREFIX | SS_ENDELLIPSIS
-    PUSHBUTTON "EQ\nДобавить яркости или смягчить верхние частоты", ID_PICK_EQ, 12, 32, 306, 40
-    PUSHBUTTON "Compressor\nСгладить перепады громкости и пики", ID_PICK_COMP, 12, 78, 306, 40
-    PUSHBUTTON "Delay\nДобавить эхо с задержкой 250 мс", ID_PICK_DELAY, 12, 124, 306, 40
-    LTEXT "Исходная запись сохранится.", -1, 12, 180, 205, 20, SS_CENTERIMAGE
-    PUSHBUTTON "Отмена", IDCANCEL, 244, 180, 74, 20
+    PUSHBUTTON "EQ\nДобавить яркости или смягчить верхние частоты", ID_PICK_EQ, 12, 29, 306, 31
+    PUSHBUTTON "Compressor\nСгладить перепады громкости и пики", ID_PICK_COMP, 12, 64, 306, 31
+    PUSHBUTTON "Delay\nДобавить эхо с задержкой 250 мс", ID_PICK_DELAY, 12, 99, 306, 31
+    LTEXT "Исходная запись сохранится.", -1, 12, 138, 205, 20, SS_CENTERIMAGE
+    PUSHBUTTON "Отмена", IDCANCEL, 244, 138, 74, 20
 END

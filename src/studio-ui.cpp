@@ -142,7 +142,7 @@ static INT_PTR CALLBACK picker(HWND h,UINT msg,WPARAM w,LPARAM l){
     if(msg==WM_INITDIALOG){
         ink::style(h);
         SetDlgItemTextW(h,ID_PICK_TITLE,reinterpret_cast<const wchar_t*>(l));
-        SendDlgItemMessage(h,ID_PICK_TITLE,WM_SETFONT,SendDlgItemMessage(GetParent(h),ID_CTITLE,WM_GETFONT,0,0),TRUE);
+        SendDlgItemMessage(h,ID_PICK_TITLE,WM_SETFONT,SendDlgItemMessage(GetWindow(h,GW_OWNER),ID_CTITLE,WM_GETFONT,0,0),TRUE);
         return TRUE;
     }
     if(msg==WM_DRAWITEM)return ink::button(*reinterpret_cast<DRAWITEMSTRUCT*>(l));
@@ -275,7 +275,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
     place(ID_PROJECTNAME,nameX,y,right-group-gap-nameX);
     row(right-group,y,{{ID_AUDIOSET,134},{ID_EXPORT,96},{ID_INSPECT,40}});
     y=head+(trans-b)/2;
-    bool narrowTransport=W<1000,locked=p.hasAudioClips();
+    bool narrowTransport=W<1020,locked=p.hasAudioClips();
     int clockWidth=narrowTransport?135:150;
     int x=pad;
     auto transport=[&](int id,int width){place(id,x,y,width);x+=width+gap;};
@@ -285,16 +285,16 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
     text(ID_METER_TEXT,L"BPM   "+std::to_wstring(p.time.numerator)+L"/"+std::to_wstring(p.time.denominator));
     transport(ID_METER_TEXT,68);
     if(locked){
-        text(ID_TEMPO_NOTE,L"Темп закреплён аудио");
-        transport(ID_TEMPO_NOTE,153);
+        text(ID_TEMPO_NOTE,L"Аудио · BPM заблокирован");
+        transport(ID_TEMPO_NOTE,184);
     }
     transport(ID_LOOP,59);transport(ID_CLICK,52);
-    if(x+102<=W-pad)transport(ID_COUNTIN,102);
+    if(x+102<=W-pad || !narrowTransport)transport(ID_COUNTIN,102);
     else place(ID_COUNTIN,W-pad-198,head+trans+(tools-b)/2,106);
-    if(W-pad-x>72)place(ID_SOURCE,x,y,W-pad-x);
+    if(W-pad-x>138)place(ID_SOURCE,x,y,W-pad-x);
     if(narrowTransport)place(ID_START,W-pad-84,head+trans+(tools-b)/2,84);
     y=head+trans+(tools-b)/2;
-    bool audioTools=!fresh && !midi && p.selectedClip() && W>=1000;
+    bool audioTools=!fresh && !midi && p.selectedClip() && !narrowTransport;
     row(pad,y,{{ID_ADD,111},{ID_IMPORT,120}});
     int toolX=pad+111+120+2*gap;
     if(audioTools && (lower!=Lower::Audio || dock)){
