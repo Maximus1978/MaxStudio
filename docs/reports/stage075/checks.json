@@ -371,6 +371,55 @@
         "height": 720,
         "test": "move-centre"
       }
-    ]
+    ],
+    "liveSparkMini": {
+      "date": "2026-12-19",
+      "deviceIn": "Line (Spark MINI USB)",
+      "deviceOut": "Speakers (Spark MINI USB)",
+      "rateHz": 44100,
+      "channels": 2,
+      "bits": 16,
+      "startFrames": [
+        0,
+        0
+      ],
+      "sourceOffsets": [
+        67914,
+        67914
+      ],
+      "rhythm": {
+        "frames": 1032822,
+        "seconds": 23.42,
+        "peakPCM16": 10618,
+        "peakDbFS": -9.79,
+        "fullScaleSamples": 0
+      },
+      "solo": {
+        "frames": 1034586,
+        "seconds": 23.46,
+        "peakPCM16": 9899,
+        "peakDbFS": -10.4,
+        "fullScaleSamples": 0
+      },
+      "mix": {
+        "frames": 1034586,
+        "seconds": 23.46,
+        "peakPCM16": 14484,
+        "peakDbFS": -7.09,
+        "fullScaleSamples": 0
+      },
+      "wasapiBacking": {
+        "sessionSamples": 100,
+        "peak": 0.3016968
+      },
+      "wasapiReopened": {
+        "sessionSamples": 100,
+        "peak": 0.4420166
+      },
+      "identicalExports": true,
+      "maxAbsDifferenceFromSumPCM16": 0,
+      "maxConfirmedCleanBacking": true,
+      "maxConfirmedSyncAfterReopen": true
+    }
   }
 }
