@@ -1,0 +1,15 @@
+{
+  "before": "0.6.0",
+  "after": "0.7.0",
+  "msi": "35CDB3803FE4EED7C6E850AED92E072391B1BA2A8A6AE3EF93D315C62FB92E26",
+  "installedExe": "0E37E2F499F4022FC49E6EE9569FE703393753CAEFDA964D9B25684536CB7008",
+  "os": "Microsoft Windows NT 10.0.22631.0",
+  "architecture": "AMD64",
+  "msiexecExit": 0,
+  "installerLog": [
+    "MSI_LUA: Package is marked as LUA installation capable with no elevation required",
+    "MSI_LUA: Nested installation UAC elevation tracks that of parent (is not elevated)",
+    "MSI_LUA: Package is marked as LUA installation capable with no elevation required",
+    "Product: MaxStudio -- Installation completed successfully."
+  ]
+}

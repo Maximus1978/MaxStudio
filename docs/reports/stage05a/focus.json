@@ -1,0 +1,107 @@
+{
+  "buttons": [
+    {
+      "id": 231,
+      "name": "Проект",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 233,
+      "name": "Аудиоустройства",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 118,
+      "name": "Экспорт",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 234,
+      "name": "Инспектор",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 110,
+      "name": "Прос&лушать",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 109,
+      "name": "&Стоп",
+      "enabled": false,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 108,
+      "name": "&Запись",
+      "enabled": false,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 139,
+      "name": "Отменить",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 140,
+      "name": "Повторить",
+      "enabled": false,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 115,
+      "name": "+ Дорожка",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 138,
+      "name": "Импорт аудио…",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 170,
+      "name": "Mixer",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 244,
+      "name": "Редактор",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    },
+    {
+      "id": 245,
+      "name": "FX",
+      "enabled": true,
+      "focusable": true,
+      "type": 50000
+    }
+  ],
+  "tabToExport": true,
+  "returnFromModal": true,
+  "f4Escape": true,
+  "textShortcutGuard": true,
+  "keyboardTrackCursorEditor": true
+}

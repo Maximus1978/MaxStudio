@@ -1,0 +1,158 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "headerMixerInspector": true,
+    "sameContext": "0|Такт 1 · кадр 0 · 20A608|352800",
+    "dpi": 96,
+    "card": [
+      24,
+      626,
+      254,
+      190
+    ],
+    "waveform": [
+      24,
+      680,
+      746,
+      76
+    ],
+    "timeline": [
+      0,
+      164,
+      1440,
+      408
+    ],
+    "cardGap": 16
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "headerMixerInspector": true,
+    "sameContext": "0|Такт 1 · кадр 0 · 20A608|352800",
+    "dpi": 96,
+    "card": [
+      24,
+      504,
+      254,
+      146
+    ],
+    "waveform": [
+      24,
+      504,
+      746,
+      76
+    ],
+    "timeline": [
+      0,
+      164,
+      1280,
+      286
+    ],
+    "cardGap": 16
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "headerMixerInspector": true,
+    "sameContext": "0|Такт 1 · кадр 0 · 20A608|352800",
+    "dpi": 120,
+    "card": [
+      30,
+      630,
+      317,
+      183
+    ],
+    "waveform": [
+      30,
+      630,
+      933,
+      95
+    ],
+    "timeline": [
+      0,
+      205,
+      1440,
+      358
+    ],
+    "cardGap": 21
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "headerMixerInspector": true,
+    "sameContext": "0|Такт 1 · кадр 0 · 20A608|352800",
+    "dpi": 120,
+    "card": [
+      30,
+      495,
+      297,
+      145
+    ],
+    "waveform": [
+      30,
+      495,
+      933,
+      88
+    ],
+    "timeline": [
+      0,
+      148,
+      1280,
+      295
+    ],
+    "cardGap": 11
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "headerMixerInspector": true,
+    "sameContext": "0|Такт 1 · кадр 0 · 20A608|352800",
+    "dpi": 144,
+    "card": [
+      36,
+      618,
+      334,
+      187
+    ],
+    "waveform": [
+      36,
+      618,
+      1119,
+      114
+    ],
+    "timeline": [
+      0,
+      177,
+      1440,
+      378
+    ],
+    "cardGap": 11
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "headerMixerInspector": true,
+    "sameContext": "0|Такт 1 · кадр 0 · 20A608|352800",
+    "dpi": 144,
+    "card": [
+      36,
+      489,
+      294,
+      136
+    ],
+    "waveform": [
+      36,
+      489,
+      1119,
+      66
+    ],
+    "timeline": [
+      0,
+      177,
+      1280,
+      249
+    ],
+    "cardGap": 10
+  }
+]

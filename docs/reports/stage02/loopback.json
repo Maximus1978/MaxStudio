@@ -1,0 +1,15 @@
+{
+  "frames": 52963218,
+  "seconds": 1200.98,
+  "sha256": "55dbb2094875f9df485a920af3cd4d2013d9264f359d16de85a7f995d4f26f7a",
+  "expected_markers": 1201,
+  "detected_markers": 1201,
+  "min_peak": 3176,
+  "max_peak": 3176,
+  "first_offset_frames": 946,
+  "last_offset_frames": 946,
+  "first_offset_ms": 21.45124716553288,
+  "last_offset_ms": 21.45124716553288,
+  "drift_ms": 0.0,
+  "max_deviation_from_first_frames": 0
+}
