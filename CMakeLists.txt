@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(MaxStudio VERSION 1.0.0 LANGUAGES C CXX RC)
+project(MaxStudio VERSION 1.0.1 LANGUAGES C CXX RC)
 if(NOT MSVC OR NOT WIN32)
   message(FATAL_ERROR "Use MSVC on Windows.")
 endif()
@@ -39,3 +39,7 @@ add_test(NAME mix-stems COMMAND mix-check "${CMAKE_CURRENT_BINARY_DIR}/mix-check
 add_executable(clip-check tools/clip-check.cpp)
 target_link_libraries(clip-check PRIVATE audio)
 add_test(NAME clip-arrangement COMMAND clip-check "${CMAKE_CURRENT_BINARY_DIR}/clip-checks")
+
+add_executable(tempo-check tools/tempo-check.cpp)
+target_link_libraries(tempo-check PRIVATE audio)
+add_test(NAME tempo-count-in COMMAND tempo-check "${CMAKE_CURRENT_BINARY_DIR}/tempo-checks")

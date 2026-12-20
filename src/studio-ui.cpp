@@ -18,7 +18,7 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
     if(item.CtlType!=ODT_BUTTON)return false;
     auto id=item.CtlID;auto dc=item.hDC;auto r=item.rcItem;
     bool disabled=item.itemState&ODS_DISABLED;
-    if(id>=ID_HEADER_MUTE && id<ID_CARD_PAN || id==ID_INSPECT_MUTE || id==ID_INSPECT_SOLO || id==ID_CLICK)
+    if(id>=ID_HEADER_MUTE && id<ID_CARD_PAN || id==ID_INSPECT_MUTE || id==ID_INSPECT_SOLO || id==ID_CLICK || id==ID_BYPASS)
         active=SendMessage(item.hwndItem,BM_GETCHECK,0,0)==BST_CHECKED;
     bool primary=active || id==ID_PLAY || id==ID_EXPORT || id==IDOK;
     COLORREF bg=disabled?RGB(34,39,46):primary?mint:control;
@@ -52,7 +52,12 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
         glyph=L"";
     }
     auto oldFont=SelectObject(dc,reinterpret_cast<HFONT>(SendMessage(item.hwndItem,WM_GETFONT,0,0)));
-    if(strip){
+    if(auto detail=wcschr(name,L'\n')){
+        int inset=MulDiv(12,GetDpiForWindow(item.hwndItem),96);
+        *detail++=0;
+        label(dc,{inset,2,r.right-inset,r.bottom/2},name,fg);
+        label(dc,{inset,r.bottom/2,r.right-inset,r.bottom-2},detail,primary||disabled?fg:muted);
+    }else if(strip){
         int pad=MulDiv(10,GetDpiForWindow(item.hwndItem),96);
         label(dc,{pad,0,r.right-pad,r.bottom},name,active?mint:text);
     }else {
@@ -71,9 +76,9 @@ INT_PTR colors(UINT msg,WPARAM w,LPARAM l){
     auto id=GetDlgCtrlID(h);COLORREF bg=field?canvas:panel;
     if((id>=ID_GAIN_VALUE && id<ID_PAN_VALUE+8) || (id>=ID_FADER && id<ID_FADER+8) ||
        (id>=ID_CARD_PAN && id<ID_CARD_PAN+8))bg=control;
-    if(id==ID_CLOCK || id==ID_TEMPO || id==ID_SOURCE)bg=canvas;
+    if(id==ID_CLOCK || id==ID_TEMPO || id==ID_SOURCE || id==ID_METER_TEXT || id==ID_TEMPO_NOTE || id==ID_COUNTIN)bg=canvas;
     SetBkColor(dc,bg);SetBkMode(dc,TRANSPARENT);
-    SetTextColor(dc,IsWindowEnabled(h)?(id==ID_SOURCE || id==ID_MASTER || id==ID_BOUNDS?mint:text):muted);
+    SetTextColor(dc,IsWindowEnabled(h)?(id==ID_SOURCE || id==ID_MASTER || id==ID_BOUNDS || id==ID_FXHELP || id==ID_TEMPO_NOTE?mint:text):muted);
     return INT_PTR(brush(bg));
 }
 // Keep the Windows trackbar for input, accessibility and hit testing.
@@ -133,6 +138,26 @@ void style(HWND h){
 }
 }
 namespace studio {
+static INT_PTR CALLBACK picker(HWND h,UINT msg,WPARAM w,LPARAM l){
+    if(msg==WM_INITDIALOG){
+        ink::style(h);
+        SetDlgItemTextW(h,ID_PICK_TITLE,reinterpret_cast<const wchar_t*>(l));
+        SendDlgItemMessage(h,ID_PICK_TITLE,WM_SETFONT,SendDlgItemMessage(GetParent(h),ID_CTITLE,WM_GETFONT,0,0),TRUE);
+        return TRUE;
+    }
+    if(msg==WM_DRAWITEM)return ink::button(*reinterpret_cast<DRAWITEMSTRUCT*>(l));
+    if(msg==WM_COMMAND){
+        int id=LOWORD(w);
+        if(id==IDCANCEL || (id>=ID_PICK_EQ && id<=ID_PICK_DELAY)){
+            EndDialog(h,id);return TRUE;
+        }
+    }
+    return ink::colors(msg,w,l);
+}
+int chooseEffect(HWND owner,const std::wstring& track){
+    auto title=L"Эффекты  /  "+track;
+    return int(DialogBoxParamW(GetModuleHandle(nullptr),MAKEINTRESOURCE(DIALOG_EFFECT),owner,picker,LPARAM(title.c_str())))-ID_PICK_EQ;
+}
 StudioUI::~StudioUI(){if(normal)DeleteObject(normal);if(heading)DeleteObject(heading);}
 void StudioUI::fonts(unsigned value){
     dpi=value;
@@ -189,10 +214,10 @@ void StudioUI::init(HWND h){
         CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,h,nullptr,GetModuleHandle(nullptr),nullptr);
     IAccPropServices* props=nullptr;
     if(SUCCEEDED(CoCreateInstance(CLSID_AccPropServices,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&props)))){
-        for(auto [id,name]:{std::pair{ID_GRID,L"Сетка нот · стрелки, Enter и Delete"},{ID_TIMELINE,L"Таймлайн · выбор дорожки и курсора"},
+        for(auto [id,name]:{std::pair{ID_TEMPO,L"Темп проекта, от 40 до 240 BPM"},{ID_GRID,L"Сетка нот · стрелки, Enter и Delete"},{ID_TIMELINE,L"Таймлайн · выбор дорожки и курсора"},
             {ID_LEN,L"Длина ноты в шагах"},{ID_VELOCITY,L"Сила ноты Velocity"},{ID_INPUT,L"Аудиовход"},{ID_PORT,L"MIDI-вход"},
             {ID_OUTPUT,L"Аудиовыход"},{ID_NAME,L"Название дорожки"},{ID_DB,L"Громкость в децибелах"},{ID_PAN,L"Панорама"},
-            {ID_TYPE,L"Тип новой дорожки"},{ID_SOUND,L"Тембр"},{ID_BANK,L"Банк параметров A или B"},{ID_PARAM,L"Параметр эффекта"},
+            {ID_TYPE,L"Тип новой дорожки"},{ID_SOUND,L"Тембр"},{ID_FX_A,L"Вариант A"},{ID_FX_B,L"Вариант B"},{ID_PARAM,L"Параметр эффекта"},
             {ID_FADEMS,L"Длительность фейда в миллисекундах"},{ID_PREVIEW,L"Форма волны выбранного клипа"}})
             props->SetHwndPropStr(GetDlgItem(h,id),DWORD(OBJID_CLIENT),CHILDID_SELF,PROPID_ACC_NAME,name);
         props->Release();
@@ -215,7 +240,7 @@ void StudioUI::paint(HDC dc) const {
     if(sideX)ink::fill(dc,{px(sideX),px(toolbarEnd),px(sideX)+1,r.bottom-px(26)},ink::line);
     ink::fill(dc,{0,r.bottom-px(26),r.right,r.bottom-px(25)},ink::line);
 }
-void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
+void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,size_t fxIndex){
     if(!window || p.tracks.empty())return;
     RECT r;GetClientRect(window,&r);
     int W=MulDiv(r.right,96,dpi),H=MulDiv(r.bottom,96,dpi);
@@ -249,12 +274,27 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
     int nameX=pad+228;text(ID_PROJECTNAME,p.draft?L"Новый проект":p.manifest.stem().wstring());
     place(ID_PROJECTNAME,nameX,y,right-group-gap-nameX);
     row(right-group,y,{{ID_AUDIOSET,134},{ID_EXPORT,96},{ID_INSPECT,40}});
-    y=head+(trans-b)/2;row(pad,y,{{ID_START,84},{ID_STOP,40},{ID_PLAY,40},{ID_RECORD,40},{ID_CLOCK,144},{ID_TEMPO,112},
-                        {ID_LOOP,63},{ID_CLICK,56},{ID_COUNTIN,112}});
-    constexpr int transportWidth=84+40+40+40+144+112+63+56+112+9*8;
-    place(ID_SOURCE,pad+transportWidth,y,W-pad*2-transportWidth);
+    y=head+(trans-b)/2;
+    bool narrowTransport=W<1000,locked=p.hasAudioClips();
+    int clockWidth=narrowTransport?135:150;
+    int x=pad;
+    auto transport=[&](int id,int width){place(id,x,y,width);x+=width+gap;};
+    if(!narrowTransport)transport(ID_START,84);
+    transport(ID_STOP,40);transport(ID_PLAY,40);transport(ID_RECORD,40);
+    transport(ID_CLOCK,clockWidth);transport(ID_TEMPO,48);
+    text(ID_METER_TEXT,L"BPM   "+std::to_wstring(p.time.numerator)+L"/"+std::to_wstring(p.time.denominator));
+    transport(ID_METER_TEXT,68);
+    if(locked){
+        text(ID_TEMPO_NOTE,L"Темп закреплён аудио");
+        transport(ID_TEMPO_NOTE,153);
+    }
+    transport(ID_LOOP,59);transport(ID_CLICK,52);
+    if(x+102<=W-pad)transport(ID_COUNTIN,102);
+    else place(ID_COUNTIN,W-pad-198,head+trans+(tools-b)/2,106);
+    if(W-pad-x>72)place(ID_SOURCE,x,y,W-pad-x);
+    if(narrowTransport)place(ID_START,W-pad-84,head+trans+(tools-b)/2,84);
     y=head+trans+(tools-b)/2;
-    bool audioTools=!fresh && !midi && p.selectedClip() && W>=950;
+    bool audioTools=!fresh && !midi && p.selectedClip() && W>=1000;
     row(pad,y,{{ID_ADD,111},{ID_IMPORT,120}});
     int toolX=pad+111+120+2*gap;
     if(audioTools && (lower!=Lower::Audio || dock)){
@@ -310,7 +350,14 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                 }
                 if(end-pad-250>=145){end-=140;place(ID_MASTER,end,top,140);}
             }
-            if(end-pad-250>64)place(ID_CTITLE,pad+250,top,end-pad-250-gap);
+            bool wideFx=lower==Lower::Effects && !compact && footer-first>=224 && t.channel.fx.size()<=4;
+            if(lower==Lower::Effects && !wideFx){
+                end-=136;
+                place(ID_FXADD,end,top,136);
+                end-=gap;
+            }
+            if(wideFx)place(ID_CTITLE,pad,first,490);
+            else if(end-pad-250>64)place(ID_CTITLE,pad+250,top,end-pad-250-gap);
             if(mixer){
                 int n=int(p.tracks.size()),cols=std::min(n,4),rows=(n+cols-1)/cols;
                 int cardGap=compact?gap:16;
@@ -371,20 +418,50 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh){
                     place(ID_CARD_SOLO+i,left+key+14,buttons,key+8,key);
                 }
             }else if(lower==Lower::Effects){
-                int fxY=first;
-                if(!t.channel.fx.empty() && footer-first>=int((t.channel.fx.size()+3)/4+2)*step){
-                    int count=int(t.channel.fx.size()),cols=std::min(4,count);
-                    int width=std::min(245,(area-2*pad-gap*(cols-1))/cols);
-                    for(int i=0;i<count;++i){
-                        const auto& slot=t.channel.fx[i];
-                        auto name=slot.type==Effect::EQ?L"EQ":slot.type==Effect::Delay?L"Delay":L"Compressor";
-                        text(ID_FXSLOT+i,std::to_wstring(i+1)+L"   "+name+(slot.bankB?L"  ·  B":L"  ·  A")+(slot.bypass?L"  /  bypass":L""));
-                        place(ID_FXSLOT+i,pad+(i%cols)*(width+gap),first+(i/cols)*step,width);
+                const auto& chain=t.channel.fx;
+                int count=int(chain.size()),available=area-2*pad;
+                if(wideFx)first+=step;
+                if(!count){
+                    if(wideFx)place(ID_FXADD,pad+310,first,136);
+                    text(ID_FXSTATUS,L"На этой дорожке пока нет эффектов");
+                    place(ID_FXSTATUS,pad,first,wideFx?302:available);
+                    text(ID_FXHELP,L"Нажмите «+ Добавить FX», чтобы выбрать EQ, Compressor или Delay. Исходная запись сохранится.");
+                    place(ID_FXHELP,pad,first+step,available);
+                }else{
+                    int rows=(count+3)/4,cols=std::min(4,count);
+                    int width=std::min(248,(available-gap*(cols-1)-(wideFx?144:0))/cols);
+                    int height=std::min(62,(footer-first-step-4)/rows-gap);
+                    int y=first;
+                    if(height<46){
+                        text(ID_CHAINLABEL,L"Цепочка FX");
+                        row(pad,y,{{ID_CHAINLABEL,94},{ID_CHAIN,265}});
+                        y+=step;
+                    }else{
+                        for(int i=0;i<count;++i){
+                            const auto& f=chain[i];
+                            auto name=f.type==Effect::EQ?L"EQ":f.type==Effect::Delay?L"Delay":L"Compressor";
+                            auto unit=f.type==Effect::EQ?L" дБ":f.type==Effect::Delay?L" %":L" дБFS";
+                            text(ID_FXSLOT+i,std::to_wstring(i+1)+L"   "+name+(f.bankB?L"   ·   B":L"   ·   A")+
+                                 L"\n"+std::to_wstring(f.amount[f.bankB])+unit+(f.bypass?L"   ·   Bypass":L"   ·   Включён"));
+                            place(ID_FXSLOT+i,pad+(i%cols)*(width+gap),first+(i/cols)*(height+gap),width,height);
+                        }
+                        y+=rows*(height+gap);
                     }
-                    fxY+=((count+cols-1)/cols)*step;
+                    const auto& f=chain[std::min(fxIndex,chain.size()-1)];
+                    text(ID_BYPASS,f.bypass?L"Включить":L"Bypass");
+                    auto selected=f.type==Effect::EQ?L"EQ":f.type==Effect::Delay?L"Delay":L"Compressor";
+                    text(ID_CTITLE,t.name+L"  /  "+selected+(f.bypass?L" · Bypass":L""));
+                    if(wideFx){
+                        row(pad+504,first-step,{{ID_BYPASS,86},{ID_FX_A,36},{ID_FX_B,36},{ID_FXRESET,68}});
+                        place(ID_FXADD,pad+cols*(width+gap),first+(height-b)/2,136);
+                        row(pad,y,{{ID_PARAMLABEL,147},{ID_PARAM,69},{ID_FXUP,85},{ID_FXDOWN,85},{ID_FXDEL,78}});
+                    }else row(pad,y,{{ID_PARAMLABEL,147},{ID_PARAM,69},{ID_BYPASS,86},{ID_FX_A,36},{ID_FX_B,36},
+                               {ID_FXRESET,68},{ID_FXUP,85},{ID_FXDOWN,85},{ID_FXDEL,78}});
+                    if(footer-y>=2*step){
+                        text(ID_FXHELP,L"A и B хранят свои настройки. Bypass отключает выбранный эффект. Порядок обработки — слева направо.");
+                        place(ID_FXHELP,pad,y+step,available);
+                    }
                 }
-                row(pad,fxY,{{ID_CHAINLABEL,93},{ID_CHAIN,174},{ID_BYPASS,78},{ID_BANK,56},{ID_FXUP,66},{ID_FXDOWN,66},{ID_FXRESET,65}});
-                row(pad,fxY+step,{{ID_ADDTYPE,134},{ID_FXADD,64},{ID_FXDEL,82},{ID_PARAMLABEL,150},{ID_PARAM,72}});
             }else if(notesOpen){
                 int bottom=footer-step-4;
                 place(ID_GRID,pad,first,std::min(area-pad*2,t.kind==Instrument::Drums?860:1080),bottom-first-4);
