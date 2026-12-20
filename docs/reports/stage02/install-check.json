@@ -1,0 +1,9 @@
+{
+  "msiSha256": "2287DDA8D15D8BC0915D8AC3F5A1622DB6A8D9B3222FE1D649AB93B68D30708C",
+  "os": "Microsoft Windows NT 10.0.20348.0",
+  "architecture": "AMD64",
+  "elevated": true,
+  "install": "PASS",
+  "launch": "PASS: native dialog, Record/Stop initially disabled",
+  "uninstall": "PASS"
+}

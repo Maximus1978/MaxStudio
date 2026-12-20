@@ -1,0 +1,10 @@
+{
+  "msiSha256": "EFE881A75F900FF83A3BF7FA062933BD1482D6F7C709053B732D4EC4D817F428",
+  "os": "Microsoft Windows NT 10.0.20348.0",
+  "architecture": "AMD64",
+  "elevated": true,
+  "install": "PASS",
+  "windowTitle": "MaxStudio 0.5.0 · Аудио и MIDI",
+  "launch": "PASS: native dialog, Record/Stop initially disabled",
+  "uninstall": "PASS"
+}

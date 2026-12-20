@@ -1,0 +1,44 @@
+{
+  "os": "Microsoft Windows NT 10.0.22631.0",
+  "exeSHA256": "92E97781D615FAC6C969A4670CA98534EBE20E7F8D2F942D7ABA087293912675",
+  "endpoint": "Speakers (Spark MINI USB)",
+  "title": "MaxStudio 0.5.0 · Аудио и MIDI",
+  "reopenedPanBeforeUndo": 61,
+  "reopenedPanAfterUndo": 72,
+  "rangeFrames": 192000,
+  "rangeBits": 24,
+  "rangeHz": 48000,
+  "guiStemsMatchingReference": 4,
+  "playback": "Воспроизведение · Speakers (Spark MINI USB) · 44100 Гц, каналов 2, период 882 кадров",
+  "master": "Master -20 дБFS",
+  "liveMute": true,
+  "rangeBitDepthPreserved": true,
+  "visibleTimelineAndMixer": true,
+  "bypassReorderUndo": true,
+  "loopback": [
+    {
+      "channel": 1,
+      "alignedFrames": 352800,
+      "lagFrames": 1387,
+      "firstRefFrame": 0,
+      "gain": 0.9994585244565296,
+      "correlation": 0.9999998169233721,
+      "peakErrorLSB": 1,
+      "rmsErrorLSB": 0.9996583883627628,
+      "gainAdjustedRmsLSB": 0.7447345546985634
+    },
+    {
+      "channel": 2,
+      "alignedFrames": 352800,
+      "lagFrames": 1387,
+      "firstRefFrame": 0,
+      "gain": 0.9995507554209326,
+      "correlation": 0.9999998894156628,
+      "peakErrorLSB": 1,
+      "rmsErrorLSB": 0.9995860821364546,
+      "gainAdjustedRmsLSB": 0.7226388999435477
+    }
+  ],
+  "referenceFrames": 352800,
+  "captureFrames": 386316
+}

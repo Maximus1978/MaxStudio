@@ -1,0 +1,11 @@
+{
+  "endpoint": "M27Q (NVIDIA High Definition Audio)",
+  "rate": 44100,
+  "period_frames": 882,
+  "channels": 2,
+  "capture_frames": 207270,
+  "reference_frames": 176400,
+  "matched_frames": 176400,
+  "correlation": 0.9999928478986713,
+  "start_frame_in_loopback": 1356
+}

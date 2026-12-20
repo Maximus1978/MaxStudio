@@ -1,0 +1,15 @@
+{
+  "exe": "26373CB83BB272B1FAF0AFB47A15354625356B0E7D3D6D88A95B169F8B8106EE",
+  "sourceProject": "stage05/Band.zip",
+  "legacyWavSHA": "2C759DE07EBC2F73B7CB3D61D24A77B96C1B50D9F786CABACD689E3C00833C83",
+  "playbackStatus": "Воспроизведение · Headset Earphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+  "input": "Вход готов · Headset Microphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+  "captureFrames": 217854,
+  "captureRate": 44100,
+  "capturePeakPCM16": 28,
+  "clipCountAfterSplit": 2,
+  "afterUndo": 1,
+  "exportFrames": 352800,
+  "beforeReopen": "FB373834A673B2F590340501D93D254D0F0CBC8D6EDFBAEA7F27A851129B5E44",
+  "afterReopen": "FB373834A673B2F590340501D93D254D0F0CBC8D6EDFBAEA7F27A851129B5E44"
+}

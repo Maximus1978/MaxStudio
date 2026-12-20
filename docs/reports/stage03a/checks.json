@@ -1,0 +1,347 @@
+{
+  "steps": [
+    "test studio in foreground",
+    "split at bar five 0",
+    "delete right half 0",
+    "cut four bars 0",
+    "paste at cursor 0",
+    "duplicate twice 0",
+    "context delete 0",
+    "reorder using free space 0",
+    "move across compatible lanes 0",
+    "incompatible destination 0",
+    "group cut 0",
+    "one Undo restores both 0",
+    "one Redo removes both 0",
+    "Ctrl click removes one member 0",
+    "split at bar five 2",
+    "delete right half 2",
+    "cut four bars 2",
+    "paste at cursor 2",
+    "duplicate twice 2",
+    "context delete 2",
+    "reorder using free space 2",
+    "move across compatible lanes 2",
+    "incompatible destination 2",
+    "group cut 2",
+    "one Undo restores both 2",
+    "one Redo removes both 2",
+    "Ctrl click removes one member 2",
+    "split at bar five 4",
+    "delete right half 4",
+    "cut four bars 4",
+    "paste at cursor 4",
+    "duplicate twice 4",
+    "context delete 4",
+    "reorder using free space 4",
+    "move across compatible lanes 4",
+    "incompatible destination 4",
+    "group cut 4",
+    "one Undo restores both 4",
+    "one Redo removes both 4",
+    "Ctrl click removes one member 4",
+    "split at bar five 6",
+    "delete right half 6",
+    "cut four bars 6",
+    "paste at cursor 6",
+    "duplicate twice 6",
+    "context delete 6",
+    "reorder using free space 6",
+    "move across compatible lanes 6",
+    "incompatible destination 6",
+    "group cut 6",
+    "one Undo restores both 6",
+    "one Redo removes both 6",
+    "Ctrl click removes one member 6",
+    "source WAV unchanged",
+    "test studio in foreground",
+    "save open render identical"
+  ],
+  "source": "394c89f6d2c0307d4957955af757f4b53cf2c725f9a2e61256e160e938c57ce4",
+  "render": "a9370e72b051d1dde7aa06cdaf46f0fe5058331dc82e36b6296bd62cef8ce593",
+  "processedFragment": {
+    "steps": [
+      "test studio in foreground",
+      "right click unselected targets clicked clip",
+      "text cut",
+      "text paste",
+      "editing text preserved clips",
+      "piano roll open",
+      "note editor shortcuts preserved clips",
+      "test studio in foreground",
+      "copy of processed fragment keeps version",
+      "both copied edges trimmed, original and neighbors unchanged",
+      "dry and processed WAV unchanged",
+      "test studio in foreground",
+      "processed edits after reopening",
+      "processed render identical"
+    ],
+    "sourceFiles": {
+      "60606060-6000-4000-8000-000000000003.wav": "c3df5cf514e0fed33ca245cae1cd5ed109c363fa6276612071b768fd78cc7680",
+      "60606060-6000-4000-8000-000000000007.wav": "05556fd37d0be636803374bfff708ca73f72ba19b34e05df4d320b5077f006f2"
+    },
+    "render": "761357a5d98da2b010d1ccdcf0f592c7d46d0208259a1cc35bc1c86725fa9419"
+  },
+  "guitar": {
+    "frames": 782334,
+    "rate": 44100,
+    "channels": 2,
+    "peakPCM16": 9765,
+    "peaksBySecondPCM16": [
+      514,
+      97,
+      5639,
+      5267,
+      5909,
+      5979,
+      5267,
+      7748,
+      8413,
+      8149,
+      8268,
+      9765,
+      6549,
+      9616,
+      7162,
+      6807,
+      6242
+    ],
+    "source": "e369ac5c313e50152185bddff5eb0d260dbf0df50dad0177676dbb1d7119f2e1",
+    "render": "26dca6d413205d5963ff4dfae61538c4f7f4e271a4f0ace433eb00453bd55b12",
+    "steps": [
+      "test studio in foreground",
+      "recording covers eight bars",
+      "split real recording",
+      "last reference removed, WAV intact",
+      "paste and two duplicates",
+      "reorder preserves ID",
+      "move real take to second audio lane",
+      "one Undo for two guitar clips",
+      "test studio in foreground",
+      "reopened recorded arrangement",
+      "same reopened render and original"
+    ],
+    "clipFrames": 705600,
+    "sourceOffset": 67914
+  },
+  "playback": [
+    {
+      "status": "Воспроизведение завершено.",
+      "device": "Speakers (Spark MINI USB)",
+      "start": "Воспроизведение · Speakers (Spark MINI USB) · 44100 Гц, каналов 2, период 882 кадров",
+      "peak": 0.1831055
+    },
+    {
+      "status": "Воспроизведение завершено.",
+      "device": "Headset Earphone (Plantronics Blackwire 3220 Series)",
+      "start": "Воспроизведение · Headset Earphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+      "peak": 0.1821154
+    }
+  ],
+  "inspector": [
+    {
+      "height": 900,
+      "fits": true,
+      "width": 1440,
+      "dpi": 96,
+      "requiredHeight": 38,
+      "track": "Drums  • MIDI",
+      "boxHeight": 44,
+      "boxWidth": 242,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 900,
+      "fits": true,
+      "width": 1440,
+      "dpi": 96,
+      "requiredHeight": 38,
+      "track": "Keys  • MIDI",
+      "boxHeight": 44,
+      "boxWidth": 242,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 720,
+      "fits": true,
+      "width": 1280,
+      "dpi": 96,
+      "requiredHeight": 19,
+      "track": "Drums  • MIDI",
+      "boxHeight": 44,
+      "boxWidth": 450,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 720,
+      "fits": true,
+      "width": 1280,
+      "dpi": 96,
+      "requiredHeight": 19,
+      "track": "Keys  • MIDI",
+      "boxHeight": 44,
+      "boxWidth": 450,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 900,
+      "fits": true,
+      "width": 1440,
+      "dpi": 120,
+      "requiredHeight": 25,
+      "track": "Drums  • MIDI",
+      "boxHeight": 55,
+      "boxWidth": 563,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 900,
+      "fits": true,
+      "width": 1440,
+      "dpi": 120,
+      "requiredHeight": 25,
+      "track": "Keys  • MIDI",
+      "boxHeight": 55,
+      "boxWidth": 563,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 720,
+      "fits": true,
+      "width": 1280,
+      "dpi": 120,
+      "requiredHeight": 25,
+      "track": "Drums  • MIDI",
+      "boxHeight": 55,
+      "boxWidth": 563,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 720,
+      "fits": true,
+      "width": 1280,
+      "dpi": 120,
+      "requiredHeight": 25,
+      "track": "Keys  • MIDI",
+      "boxHeight": 55,
+      "boxWidth": 563,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 900,
+      "fits": true,
+      "width": 1440,
+      "dpi": 144,
+      "requiredHeight": 30,
+      "track": "Drums  • MIDI",
+      "boxHeight": 66,
+      "boxWidth": 675,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 900,
+      "fits": true,
+      "width": 1440,
+      "dpi": 144,
+      "requiredHeight": 30,
+      "track": "Keys  • MIDI",
+      "boxHeight": 66,
+      "boxWidth": 675,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 720,
+      "fits": true,
+      "width": 1280,
+      "dpi": 144,
+      "requiredHeight": 30,
+      "track": "Drums  • MIDI",
+      "boxHeight": 66,
+      "boxWidth": 675,
+      "label": "Заменить ноты в записанном диапазоне"
+    },
+    {
+      "height": 720,
+      "fits": true,
+      "width": 1280,
+      "dpi": 144,
+      "requiredHeight": 30,
+      "track": "Keys  • MIDI",
+      "boxHeight": 66,
+      "boxWidth": 675,
+      "label": "Заменить ноты в записанном диапазоне"
+    }
+  ],
+  "keyboard": {
+    "spaceMute": [
+      0,
+      1,
+      0
+    ],
+    "unchangedContext": "0|Такт 1 · кадр 0 · 20A608|0",
+    "tab": "Аудиоустройства",
+    "shiftTab": "Проект"
+  },
+  "recovery": {
+    "steps": [
+      "test studio in foreground",
+      "denied manifest replacement: group delete rolled back",
+      "retry commits entire group",
+      "test studio in foreground",
+      "committed edit survives forced test-process exit"
+    ],
+    "before": "d86d05c34f68f7ef41d5d17af06bdb40a5819235bcb6d84a9c64a749454200fd",
+    "after": "c2861a8f1c6902e369bc60231b3a5cb317fe0168f3adb23cc24091ed95148e64",
+    "source": "394c89f6d2c0307d4957955af757f4b53cf2c725f9a2e61256e160e938c57ce4"
+  },
+  "CI-x64": {
+    "install": {
+      "msiSha256": "4844CA166A82C2EE078C2BD6541238707FB140D4FC03B0FE9060EE791EB2A3BF",
+      "os": "Microsoft Windows NT 10.0.20348.0",
+      "architecture": "AMD64",
+      "elevated": true,
+      "install": "PASS",
+      "localExchange": "PASS",
+      "windowTitle": "MaxStudio 0.7.1 · Локальная студия",
+      "launch": "PASS: native dialog, Record/Stop initially disabled",
+      "uninstall": "PASS"
+    },
+    "upgrade": {
+      "previousMsi": "35CDB3803FE4EED7C6E850AED92E072391B1BA2A8A6AE3EF93D315C62FB92E26",
+      "candidateMsi": "4844CA166A82C2EE078C2BD6541238707FB140D4FC03B0FE9060EE791EB2A3BF",
+      "arch": "x64",
+      "os": "Microsoft Windows NT 10.0.20348.0",
+      "before": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "upgrade": "0.7.0 -> 0.7.1",
+      "after": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "moved": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "restored": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "uninstallKeptProjects": true
+    }
+  },
+  "CI-ARM64": {
+    "install": {
+      "msiSha256": "2FF161D1E1E88081DACC16F6B1DD90BE4B38BFC8422454F85911E97EB7F34441",
+      "os": "Microsoft Windows NT 10.0.26200.0",
+      "architecture": "ARM64",
+      "elevated": true,
+      "install": "PASS",
+      "localExchange": "PASS",
+      "windowTitle": "MaxStudio 0.7.1 · Локальная студия",
+      "launch": "PASS: native dialog, Record/Stop initially disabled",
+      "uninstall": "PASS"
+    },
+    "upgrade": {
+      "previousMsi": "3B2990CA5E6FF617A847BC8AEA473F3114DCD544BFB2EFFC8E3FBC441B770350",
+      "candidateMsi": "2FF161D1E1E88081DACC16F6B1DD90BE4B38BFC8422454F85911E97EB7F34441",
+      "arch": "ARM64",
+      "os": "Microsoft Windows NT 10.0.26200.0",
+      "before": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "upgrade": "0.7.0 -> 0.7.1",
+      "after": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "moved": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "restored": "FE53BB36B690DC84D3286DD6758811DD1F42B7588CD452FB92A7FF9A662A17E3",
+      "uninstallKeptProjects": true
+    }
+  }
+}

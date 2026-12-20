@@ -1,0 +1,29 @@
+{
+  "schema": "maxstudio.mia.response/1",
+  "requestId": "E94B098F-BA42-44AB-A5D9-01D9C0B42278",
+  "scope": {
+    "projectId": "60606060-6000-4000-8000-000000000001",
+    "trackId": "60606060-6000-4000-8000-000000000002",
+    "clipId": "60606060-6000-4000-8000-000000000005",
+    "sourceTakeId": "60606060-6000-4000-8000-000000000003",
+    "versionId": "60606060-6000-4000-8000-000000000003",
+    "timelineStart": 66150,
+    "sourceOffset": 33075,
+    "duration": 44100,
+    "unit": "frame",
+    "timebaseHz": 44100,
+    "sourceSha256": "c3df5cf514e0fed33ca245cae1cd5ed109c363fa6276612071b768fd78cc7680",
+    "versionSha256": "c3df5cf514e0fed33ca245cae1cd5ed109c363fa6276612071b768fd78cc7680",
+    "fragmentSha256": "ae750101852bcbdc26a097fad79d00340aa836296f6737c27535db74efcdf36d"
+  },
+  "newVersionId": "60606060-6000-4000-8000-000000000007",
+  "status": "ready",
+  "audioFile": "processed.wav",
+  "audioSha256": "7f775efd945c2a86834468ad4f7e45a806e26e4950ac753d9e43714e8af722f8",
+  "audioFormat": {
+    "formatTag": 1,
+    "sampleRate": 44100,
+    "channels": 2,
+    "bitsPerSample": 16
+  }
+}

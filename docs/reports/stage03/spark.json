@@ -1,0 +1,68 @@
+{
+  "input": "Line (Spark MINI USB)",
+  "output": "Speakers (Spark MINI USB)",
+  "rate": 44100,
+  "outputPeriodFrames": 882,
+  "method": "WASAPI loopback, full reference aligned by cross-correlation; Pearson r for each stereo channel",
+  "duringSolo": [
+    {
+      "channel": 1,
+      "referenceFrames": 176400,
+      "startInLoopback": 67537,
+      "correlation": 0.9999995217562686,
+      "worstNonConstant100ms": 0.9999683079152897,
+      "worstWindowStartFrame": 17640,
+      "worstWindowSignalStdPcm16": 71.40003148074935
+    },
+    {
+      "channel": 2,
+      "referenceFrames": 176400,
+      "startInLoopback": 67537,
+      "correlation": 0.9999995217562686,
+      "worstNonConstant100ms": 0.9999683079152897,
+      "worstWindowStartFrame": 17640,
+      "worstWindowSignalStdPcm16": 71.40003148074935
+    }
+  ],
+  "reopenedTimeline": [
+    {
+      "channel": 1,
+      "referenceFrames": 705600,
+      "startInLoopback": 1387,
+      "correlation": 0.9999996277801171,
+      "worstNonConstant100ms": 0.7895520072855533,
+      "worstWindowStartFrame": 348390,
+      "worstWindowSignalStdPcm16": 0.7344581240404837
+    },
+    {
+      "channel": 2,
+      "referenceFrames": 705600,
+      "startInLoopback": 1387,
+      "correlation": 0.9999996277801171,
+      "worstNonConstant100ms": 0.7895520072855533,
+      "worstWindowStartFrame": 348390,
+      "worstWindowSignalStdPcm16": 0.7344581240404837
+    }
+  ],
+  "sparkPunchInputPeak": 7,
+  "importWindow": [
+    {
+      "channel": 1,
+      "startFrameInProject": 352800,
+      "residualFrames": 0,
+      "correlation": 0.9999999738924308
+    },
+    {
+      "channel": 2,
+      "startFrameInProject": 352800,
+      "residualFrames": 0,
+      "correlation": 0.9999999738924308
+    }
+  ],
+  "reopenedSourceFileHashes": {
+    "E1AA4E13-17F3-4063-BFEE-AC8C4BCBA6D5.wav": "dd00a5ac8ba7960f0742245af83e29ad8ba7463d3e5c3abe32019a8679f78fd1",
+    "DB97B24F-0316-4A8B-A3A7-1B37A5CB68D9.wav": "3aac7f804b5622c5bd4cdff2486415c44affc73bb464749fbdc9ad4e611b3e1a",
+    "7665C605-BE47-497D-9EB1-757C22490F83.wav": "b6effa39862141d0e090d6fe9918450bb82d7da32ca5dce388da32cb8f133365"
+  },
+  "independentExportMatchedFrames": 705600
+}
