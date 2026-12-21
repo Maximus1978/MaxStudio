@@ -15,7 +15,7 @@
             <Component Id="Program" Guid="5B8C6455-738C-4B84-9497-AFB0D90532D5">
               <File Id="StudioExe" Source="$(var.Payload)\MaxStudio.exe"/>
               <RegistryValue Root="HKCU" Key="Software\Classes\.maxstudio" Type="string" Value="MaxStudio.Project"/>
-              <RegistryValue Root="HKCU" Key="Software\Classes\MaxStudio.Project" Type="string" Value="Проект MaxStudio"/>
+              <RegistryValue Root="HKCU" Key="Software\Classes\MaxStudio.Project" Type="string" Value="MaxStudio Project"/>
               <RegistryValue Root="HKCU" Key="Software\Classes\MaxStudio.Project\DefaultIcon" Type="string" Value="&quot;[#StudioExe]&quot;,0"/>
               <RegistryValue Root="HKCU" Key="Software\Classes\MaxStudio.Project\shell\open\command" Type="string" Value="&quot;[#StudioExe]&quot; &quot;%1&quot;"/>
               <File Id="ExchangeExe" Source="$(var.Payload)\MaxStudioExchange.exe"/>
