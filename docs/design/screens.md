@@ -1,5 +1,16 @@
 # Реестр актуальных экранов Figma
 
+## Обновления после usability-теста 1.0.3
+
+[Сохранение и MIDI в Figma](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-29066) · [Точные требования и приёмка](../ux/usability-1.0.3.md)
+
+| Сценарий | Кадры |
+|---|---|
+| Работа с несохранённым проектом | [Видимый статус](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-28194) · [Сохранить изменения](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-29071) · [Первое сохранение](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-29082) |
+| Готовность транспорта | [Нет аудиовыхода](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-28797) · [Выбор выхода](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-29093) |
+| Редактирование MIDI | [Ноты](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-28194) · [Ударные](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-28558) · [Клип и занятый такт](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-28394) · [Создание в свободном такте](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=104-28343) · [Новый клип](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=104-28489) |
+| Создание дорожки | [Типы дорожек](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-29106) · [Audio, требуется вход](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-29127) · [Клавиши выбраны](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=103-29152) |
+
 Рабочая база: v0.2, выбранная Максом 2026-12-01. Сохранены **130** UI-кадров: экраны, диалоги, варианты состояния, ноутбук и review launcher. Документационные доски вынесены в GitHub. Это не 130 отдельных разделов будущей программы.
 
 Статус: **working baseline; UX review open**. Ссылки стабильны по node ID; изменение имени или страницы не требует пересоздания кадра.
