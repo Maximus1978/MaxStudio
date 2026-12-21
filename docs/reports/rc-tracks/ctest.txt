@@ -1,0 +1,18 @@
+    Start 1: two-tracks
+1/7 Test #1: two-tracks .......................   Passed    2.90 sec
+    Start 2: wav-round-trip
+2/7 Test #2: wav-round-trip ...................   Passed    0.44 sec
+    Start 3: midi-instruments
+3/7 Test #3: midi-instruments .................   Passed    0.85 sec
+    Start 4: mix-stems
+4/7 Test #4: mix-stems ........................   Passed    2.64 sec
+    Start 5: clip-arrangement
+5/7 Test #5: clip-arrangement .................   Passed    0.70 sec
+    Start 6: tempo-count-in
+6/7 Test #6: tempo-count-in ...................   Passed    5.16 sec
+    Start 7: track-operations
+7/7 Test #7: track-operations .................   Passed    0.50 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =  13.55 sec

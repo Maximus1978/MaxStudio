@@ -3,6 +3,7 @@
 #include "midi-input.hpp"
 
 namespace studio {
+std::optional<std::wstring> renameTrack(HWND owner,const std::wstring& name);
 struct TrackSetup {
     Instrument kind=Instrument::Audio;
     std::wstring name, input, port;

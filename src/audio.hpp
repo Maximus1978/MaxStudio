@@ -14,6 +14,31 @@ namespace studio {
 using Path = std::filesystem::path;
 constexpr unsigned rate = 44100, channels = 2, maxFrames = 30 * 60 * rate;
 
+// Musical positions are rounded once at the destination, never accumulated beat by beat.
+struct MusicalTime {
+    unsigned bpm=120, numerator=4, denominator=4;
+    static constexpr unsigned pulse=rate*60;
+    bool valid() const {return bpm>=40 && bpm<=240 && (numerator==3 || numerator==4) && denominator==4;}
+    constexpr unsigned steps() const {return numerator*16/denominator;}
+    constexpr unsigned beat(unsigned i=1) const {
+        return unsigned((uint64_t(i)*pulse*4+bpm*denominator/2)/(bpm*denominator));
+    }
+    constexpr unsigned bar(unsigned i=1) const {return beat(i*numerator);}
+    unsigned step(unsigned i) const {return unsigned((uint64_t(i)*pulse+bpm*2)/(bpm*4));}
+    unsigned beatAt(unsigned frame) const {
+        return unsigned(((2ull*frame+1)*bpm*denominator-1)/(8ull*pulse));
+    }
+    unsigned nearestBeat(unsigned frame) const {
+        auto i=beatAt(frame);
+        return frame-beat(i)<beat(i+1)-frame?beat(i):beat(i+1);
+    }
+    unsigned tick(unsigned frame) const {
+        auto i=beatAt(frame);
+        return unsigned(uint64_t(frame-beat(i))*960/(beat(i+1)-beat(i)));
+    }
+    unsigned countMs() const {return unsigned((uint64_t(bar())*1000+rate/2)/rate);}
+};
+
 struct Endpoint {
     ma_device_id id;
     std::wstring name;
@@ -39,14 +64,16 @@ public:
     void disarm();
     void enableClick(bool on){clickEnabled.store(on);}
     // Set before starting the output. The callback alone advances the beat clock.
-    void beginBeatAt(unsigned frame){clickPhase=frame%(rate/2);}
+    void beginBeatAt(unsigned frame,MusicalTime time={}){
+        clock=time;clickFrame=frame;clickBeat=clock.beatAt(frame);
+    }
     void record(const Path& file); // Explicitly starts a fresh take on the prepared input.
     // Render is paced by the selected output; capture starts at the first render block.
-    static constexpr unsigned leadFrames = rate * 3 / 2;
+    static constexpr unsigned leadFrames = MusicalTime{}.bar();
     void overdub(const Path& file, const Endpoint& input, const Endpoint& output, std::vector<int16_t> backing);
     void preparePerformance(std::vector<int16_t> backing);
     void render(void* buffer, unsigned frames);
-    void play(std::vector<int16_t> pcm, const Endpoint& output,AudioLayer* layer=nullptr);
+    void play(std::vector<int16_t> pcm, const Endpoint& output,AudioLayer* layer=nullptr,bool countIn=false);
     Path stopRecording();
     void play(const Path& file, const Endpoint& output);
     void stopPlaying();
@@ -88,7 +115,8 @@ private:
     size_t cursor = 0;
     bool backingActive=false;
     std::atomic<bool> captureGate{true};
-    unsigned leadRemaining = 0,clickPhase=0;
+    MusicalTime clock;
+    unsigned leadRemaining=0,clickFrame=0,clickBeat=0;
     std::atomic<bool> clickEnabled{false};
     std::atomic<bool> interrupted{false};
     std::atomic<ULONGLONG> heartbeat{0};

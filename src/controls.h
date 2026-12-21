@@ -81,13 +81,11 @@
 #define ID_MASTER 178
 #define ID_CHAINLABEL 179
 #define ID_CHAIN 180
-#define ID_ADDTYPE 181
 #define ID_FXADD 182
 #define ID_FXDEL 183
 #define ID_FXUP 184
 #define ID_FXDOWN 185
 #define ID_BYPASS 186
-#define ID_BANK 187
 #define ID_PARAMLABEL 188
 #define ID_PARAM 189
 #define DIALOG_EXPORT 210
@@ -156,3 +154,18 @@
 #define ID_BOUNDS 370
 #define ID_GAIN_VALUE 371
 #define ID_PAN_VALUE 379
+#define ID_METER_TEXT 387
+#define ID_TEMPO_NOTE 388
+#define ID_FXHELP 389
+#define ID_FXSTATUS 390
+#define ID_FX_A 391
+#define ID_FX_B 392
+#define DIALOG_EFFECT 393
+#define ID_PICK_EQ 394
+#define ID_PICK_COMP 395
+#define ID_PICK_DELAY 396
+#define ID_PICK_TITLE 397
+
+#define DIALOG_TRACK_RENAME 398
+#define ID_RENAME_TEXT 399
+#define ID_TRACK_MENU 400

@@ -24,7 +24,7 @@ public:
     unsigned velocity(unsigned pitch) const;
     size_t active() const {return held.size();}
 };
-std::vector<Note> readMidi(const Path& path);
+std::vector<Note> readMidi(const Path& path,unsigned projectBpm=0);
 void writeMidi(const Path& path,const std::vector<Note>& notes);
 int midiSample(Instrument kind,unsigned preset,unsigned pitch,unsigned velocity,unsigned age);
 unsigned voiceDuration(Instrument kind,unsigned pitch,unsigned heldFrames);

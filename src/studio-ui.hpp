@@ -15,6 +15,7 @@ bool button(const DRAWITEMSTRUCT&,bool active=false,const Track* strip=nullptr);
 INT_PTR colors(UINT,WPARAM,LPARAM);
 void style(HWND);
 }
+int chooseEffect(HWND,const std::wstring&);
 enum class Lower {Audio,Notes,Mixer,Effects};
 class StudioUI {
     HFONT normal=nullptr,heading=nullptr;
@@ -29,7 +30,7 @@ public:
     ~StudioUI();
     void init(HWND);
     void fonts(unsigned);
-    void arrange(const Project&,bool notesOpen,bool armed,bool fresh);
+    void arrange(const Project&,bool notesOpen,bool armed,bool fresh,size_t fxIndex);
     void paint(HDC) const;
     void hint(int id,const wchar_t* text);
     int px(int v) const {return MulDiv(v,dpi,96);}

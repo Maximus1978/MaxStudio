@@ -10,7 +10,7 @@ namespace studio {
 std::wstring uuid();
 bool validId(const std::wstring& s);
 std::wstring projectNameError(const std::wstring& name);
-constexpr unsigned barFrames = rate * 2; // 120 BPM, four quarter notes.
+constexpr unsigned barFrames = MusicalTime{}.bar(); // Default-time fixtures.
 struct Clip {
     std::wstring id, source;
     unsigned start=0, offset=0, length=0;
@@ -20,6 +20,7 @@ struct Clip {
     std::vector<Note> notes;
     std::vector<std::wstring> origins;
     std::wstring activeVersion;
+    unsigned captureLead=0; // Pre-roll used by this take, including legacy three-beat takes.
     const std::wstring& versionId() const {return activeVersion.empty()?source:activeVersion;}
     unsigned end() const { return start+length; }
 };
@@ -52,7 +53,10 @@ struct Exchange {
 };
 enum class ClipCommand { Copy, Cut, Erase, Paste, Duplicate, Move, Split };
 struct ClipItem { size_t lane; Instrument kind; Clip clip; };
+enum class TrackEdit { Rename, Duplicate, Up, Down, Erase };
 struct Arrangement {
+    MusicalTime time;
+    bool emptyStudio=false; // The single backing lane is available for the next Add Track.
     std::set<std::wstring> secondary;
     std::wstring noteEditId; // In-session history scope for the note editor.
     bool marked(const std::wstring& key) const {return key==clipId || secondary.count(key)!=0;}
@@ -81,7 +85,10 @@ struct Project : Arrangement {
     Path media(const std::wstring& source) const {return manifest.parent_path()/(source+L".wav");}
     void add(Instrument kind=Instrument::Audio);
     void addTrack(Track track,bool reuseEmpty);
+    void editTrack(size_t lane,TrackEdit command,std::wstring name={});
     void newPattern();
+    bool hasAudioClips() const;
+    void setTempo(unsigned bpm);
     void setSound(unsigned index);
     void setNotes(std::vector<Note> notes);
     void importMidi(const Path& file);
