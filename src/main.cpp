@@ -264,7 +264,6 @@ class StudioWindow {
         chosenOutput=preference(L"Output");missingName=preference(L"OutputName");
         auto currentIn = selection(ID_INPUT);
         auto inputKey = currentIn >= 0 ? inputs.at(currentIn).key() : preference(L"Input");
-
         audio.disarm();
         enumerate(inputs,outputs);
         if (!project.tracks.empty() && !instrument() && !track().input.empty()) inputKey=track().input;
@@ -1185,7 +1184,7 @@ class StudioWindow {
         ui.transportHelp(ID_PLAY,L"Воспроизведение · "+help(true));
         ui.transportHelp(ID_RECORD,L"Запись · "+help(false));
         const wchar_t* state=project.dirty()?L"Есть несохранённые изменения":project.draft?L"Черновик":L"Проект сохранён";
-        if(project.restored && project.dirty())state=L"Есть несохранённые изменения · восстановлено";
+        if(project.restored && project.dirty())state=L"Восстановлено · не сохранено";
         SetDlgItemTextW(window,ID_SAVE_STATE,state);
         SetDlgItemTextW(window,ID_PROJECTNAME,project.draft?L"Новый проект":project.manifest.stem().c_str());
         en(ID_OPEN, !busy && !last.empty());
@@ -1199,6 +1198,13 @@ class StudioWindow {
         }
         en(ID_INSPECT_MUTE,!busy || bool(liveMix));en(ID_INSPECT_SOLO,!busy || bool(liveMix));
     }
+    void updateRoute(std::wstring& route,const std::wstring& value){
+        if(route==value)return;
+        auto previous=route;
+        route=value;
+        try{project.checkpoint();}
+        catch(...){route=previous;showTrack();throw;}
+    }
     void arm() {
         if(instrument()){
             if(selection(ID_PORT)<0)throw std::runtime_error("Choose a MIDI input");
@@ -1206,7 +1212,7 @@ class StudioWindow {
         }
         const auto& ep = inputs.at(selection(ID_INPUT));
         audio.monitor(ep);
-        if(track().input!=ep.key()){track().input=ep.key();project.checkpoint();}
+        updateRoute(track().input,ep.key());
         remember(L"Input", ep.key());
         say(L"Вход готов · " + ep.name + L" · " + audio.format(false));
     }
@@ -1480,9 +1486,9 @@ public:
                 return TRUE;
             }
             if(id==ID_SOUND && event==CBN_SELCHANGE){project.setSound(selection(ID_SOUND));syncTimeline();controls();return TRUE;}
-            if(id==ID_PORT && event==CBN_SELCHANGE){auto index=selection(ID_PORT);track().port=index?ports.at(index-1).key:L"";project.checkpoint();midiArmed=false;controls();return TRUE;}
+            if(id==ID_PORT && event==CBN_SELCHANGE){auto index=selection(ID_PORT);updateRoute(track().port,index?ports.at(index-1).key:L"");midiArmed=false;controls();return TRUE;}
             if (id == ID_INPUT && event == CBN_SELCHANGE) {
-                audio.disarm(); track().input=inputs.at(selection(ID_INPUT)).key();project.checkpoint(); say(L"Вход выбран. Нажмите «Подготовить» для проверки уровня.");
+                audio.disarm(); updateRoute(track().input,inputs.at(selection(ID_INPUT)).key()); say(L"Вход выбран. Нажмите «Подготовить» для проверки уровня.");
             } else if (id == ID_OUTPUT && event == CBN_SELCHANGE) {
                 useOutput(selection(ID_OUTPUT));
             } else if (event == BN_CLICKED && IsWindowEnabled(GetDlgItem(h,id))) {

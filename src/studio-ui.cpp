@@ -399,6 +399,15 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
                 place(ID_FXADD,end,top,136);
                 end-=gap;
             }
+            // Keep the clip tools when a single click selects a MIDI clip.
+            if(midi && !notesOpen && !mixer && lower!=Lower::Effects){
+                text(ID_PATTERN,L"+ Клип · такт "+std::to_wstring(1+p.time.beatAt(p.cursor)/p.time.numerator));
+                end-=140;place(ID_PATTERN,end,top,140);end-=gap;
+                if(p.patternConflict()){
+                    end-=124;place(ID_EXISTING,end,top,124);end-=gap;
+                    text(ID_CTITLE,t.name+L" · диапазон занят");
+                }
+            }
             if(wideFx)place(ID_CTITLE,pad,first,490);
             else if(!(notesOpen && !mixer && lower!=Lower::Effects && p.patternConflict()) && end-pad-250>64)place(ID_CTITLE,pad+250,top,end-pad-250-gap);
             if(mixer){
@@ -523,16 +532,9 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
                     place(ID_CTITLE,pad+250,top,area-2*pad-386);
                     if(c && c->notes.empty() && c==conflict)title+=L" · занят";
                     else
-                        title=L"Такт "+bar(conflict->start<p.cursor?p.cursor:conflict->start)+L" занят · выберите свободный диапазон";
+                        title=L"Такт "+bar(std::max(conflict->start,p.cursor))+L" занят · "+t.name;
                 }
                 text(ID_CTITLE,title);
-            }else if(midi && lower==Lower::Audio){
-                text(ID_PATTERN,L"+ Клип · такт "+std::to_wstring(1+p.time.beatAt(p.cursor)/p.time.numerator));
-                place(ID_PATTERN,pad,first,145);
-                if(p.patternConflict()){
-                    place(ID_EXISTING,pad+153,first,130);
-                    text(ID_CTITLE,L"Диапазон занят · выберите клип или свободный такт");
-                }
             }else if(t.clips.empty() && !side){
                 text(ID_HEADLINE,armed?L"Дорожка готова к записи":L"Подготовка дорожки");
                 place(ID_HEADLINE,pad,first,area-pad*2);
