@@ -37,9 +37,11 @@ void Project::add(Instrument kind) {
     addTrack(std::move(track),false);
 }
 void Project::addTrack(Track track,bool reuseEmpty){
+    reuseEmpty=reuseEmpty || emptyStudio;
     require(!reuseEmpty || (tracks.size()==1 && tracks.front().clips.empty()),"First track already contains material");
     require(tracks.size()<8 || reuseEmpty,"Eight tracks per project");
     Arrangement next=*this;
+    next.emptyStudio=false;
     track.id=reuseEmpty?tracks.front().id:uuid();
     next.secondary.clear();next.clipId.clear();
     if(track.kind!=Instrument::Audio){
@@ -50,6 +52,62 @@ void Project::addTrack(Track track,bool reuseEmpty){
     else{next.selected=next.tracks.size();next.tracks.push_back(std::move(track));}
     if(tracks.empty()) static_cast<Arrangement&>(*this)=std::move(next);
     else commit(std::move(next));
+}
+void Project::editTrack(size_t lane,TrackEdit command,std::wstring name){
+    require(!emptyStudio && lane<tracks.size(),"Select an existing track");
+    Arrangement next=*this;
+    auto& lanes=next.tracks;
+    auto& current=lanes[lane];
+    if(command==TrackEdit::Rename){
+        auto first=name.find_first_not_of(L" \t");
+        require(first!=name.npos && name.size()<=64 && name.find_first_of(L"\r\n")==name.npos,"Invalid track name");
+        name=name.substr(first,name.find_last_not_of(L" \t")-first+1);
+        if(current.name==name)return;
+        current.name=std::move(name);
+    }else if(command==TrackEdit::Duplicate){
+        require(lanes.size()<8,"Eight tracks per project");
+        auto copy=current;
+        copy.id=uuid();
+        for(unsigned n=1;;++n){
+            auto suffix=std::wstring(L" · копия")+(n==1?L"":L" "+std::to_wstring(n));
+            auto length=std::min(current.name.size(),64-suffix.size());
+            if(length && IS_HIGH_SURROGATE(current.name[length-1]))--length;
+            copy.name=current.name.substr(0,length)+suffix;
+            if(std::none_of(lanes.begin(),lanes.end(),[&](const Track& t){return t.name==copy.name;}))break;
+        }
+        // Clips own the editable state. Source, MIDI origins and rendered version stay immutable.
+        next.secondary.clear();next.clipId.clear();
+        for(auto& c:copy.clips){
+            bool primary=c.id==clipId;
+            c.id=uuid();
+            if(primary)next.clipId=c.id;
+        }
+        if(next.clipId.empty() && !copy.clips.empty())next.clipId=copy.clips.front().id;
+        next.selected=lane+1;
+        lanes.insert(lanes.begin()+next.selected,std::move(copy));
+    }else if(command==TrackEdit::Erase){
+        for(auto& c:current.clips)next.secondary.erase(c.id);
+        lanes.erase(lanes.begin()+lane);
+        if(lanes.empty()){
+            // Preserve the v6 invariant that there is always a valid current lane.
+            lanes.push_back({uuid(),L"Ритм"});
+            next.emptyStudio=true;
+        }
+        if(selected==lane){
+            next.selected=std::min(lane,lanes.size()-1);
+            next.secondary.clear();
+            auto& clips=lanes[next.selected].clips;
+            next.clipId=clips.empty()?L"":clips.front().id;
+        }else if(selected>lane)--next.selected;
+    }else{
+        bool up=command==TrackEdit::Up;
+        require(up?lane>0:lane+1<lanes.size(),"Track is at the boundary");
+        auto target=up?lane-1:lane+1;
+        std::swap(lanes[lane],lanes[target]);
+        if(selected==lane)next.selected=target;
+        else if(selected==target)next.selected=lane;
+    }
+    commit(std::move(next));
 }
 Project Project::create(const Path& parent) {
     Project p;
@@ -122,7 +180,9 @@ void Project::save() const {
         out<<x.request<<L' '<<x.track<<L' '<<x.clip<<L' '<<x.source<<L' '<<x.parent<<L' '
            <<x.start<<L' '<<x.offset<<L' '<<x.length<<L' '<<x.sourceHash<<L' '<<x.parentHash<<L' '
            <<x.fragmentHash<<L' '<<std::quoted(x.result)<<L' '<<std::quoted(x.resultHash)<<L'\n';
-    if(!secondary.empty()){
+    // Older v6 readers accept a zero-length selection and ignore the optional suffix.
+    if(emptyStudio)out<<L"SELECTION 0 EMPTY\n";
+    else if(!secondary.empty()){
         out<<L"SELECTION "<<secondary.size();
         for(const auto& key:secondary)out<<L' '<<key;
         out<<L'\n';
@@ -197,6 +257,7 @@ void Project::setChannel(size_t index,Channel channel) {
     commit(std::move(next),true);
 }
 void Project::commit(Arrangement next,bool mixer,bool noteEdit) {
+    if(next.tracks.size()!=1 || !next.tracks.front().clips.empty())next.emptyStudio=false;
     next.noteEditId=noteEdit?next.clipId:L"";
     next.versionUndo.clear();
     if(!mixer)next.mixUndo.reset();
@@ -518,6 +579,11 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
         for(unsigned i=0;i<n;++i){
             std::wstring key;in>>key;
             require(clips.count(key) && key!=p.clipId && p.secondary.insert(key).second,"Invalid selected clip ID");
+        }
+        if(!n && in>>marker){
+            require(marker==L"EMPTY" && count==1 && p.tracks.front().kind==Instrument::Audio &&
+                    p.tracks.front().clips.empty() && p.clipId.empty(),"Invalid empty project");
+            p.emptyStudio=true;
         }
     }
     if(version==1 && !p.tracks.front().clips.empty()) p.clipId=p.tracks.front().clips.front().id;

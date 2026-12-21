@@ -449,7 +449,7 @@ class StudioWindow {
             auto& t=project.tracks[i];
             bool selected=i==project.selected;
             fill({0,top,gutter,top+row-1},selected?RGB(38,49,57):ink::panel);
-            RECT label={ui.px(12),top+1,gutter-ui.px(row>=ui.px(63)?8:84),top+std::min(row,ui.px(29))};
+            RECT label={ui.px(12),top+1,gutter-ui.px(row>=ui.px(63)?35:110),top+std::min(row,ui.px(29))};
             auto caption=std::to_wstring(i+1)+L"   "+t.name;
             ink::label(dc,label,caption,ink::text);
             if(row>=ui.px(44)){
@@ -543,6 +543,59 @@ class StudioWindow {
         }
         if(command==ClipCommand::Copy)say(L"Клипы скопированы.");
     }
+    void trackMenu(size_t lane,POINT screen){
+        if(busy() || midiRecording || dragWindow || project.emptyStudio || lane>=project.tracks.size())return;
+        HWND timeline=GetDlgItem(window,ID_TIMELINE);
+        SetFocus(timeline);
+        if(screen.x==-1 && screen.y==-1){
+            RECT r{};GetWindowRect(GetDlgItem(window,ID_TRACK_MENU+int(lane)),&r);
+            screen={r.left,r.bottom};
+        }
+        HMENU menu=CreatePopupMenu();
+        auto entry=[&](TrackEdit command,const wchar_t* label,bool enabled=true){
+            AppendMenuW(menu,MF_STRING|(enabled?MF_ENABLED:MF_GRAYED),1+int(command),label);
+        };
+        entry(TrackEdit::Rename,L"Переименовать…");
+        entry(TrackEdit::Duplicate,project.tracks.size()<8?L"Дублировать дорожку":L"Дублировать (максимум 8 дорожек)",project.tracks.size()<8);
+        AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
+        entry(TrackEdit::Up,L"Переместить выше",lane>0);
+        entry(TrackEdit::Down,L"Переместить ниже",lane+1<project.tracks.size());
+        AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
+        entry(TrackEdit::Erase,L"Удалить дорожку…");
+        int choice=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,screen.x,screen.y,0,window,nullptr);
+        DestroyMenu(menu);
+        if(!choice)return;
+        auto command=TrackEdit(choice-1);
+        auto name=project.tracks.at(lane).name;
+        if(command==TrackEdit::Rename){
+            auto result=renameTrack(window,name);
+            if(!result)return;
+            name=*result;
+        }else if(command==TrackEdit::Erase){
+            auto question=L"Удалить дорожку «"+name+L"» вместе с клипами и эффектами?\n\nИсходные файлы останутся в папке проекта. До закрытия проекта удаление можно отменить через Ctrl+Z.";
+            if(MessageBoxW(window,question.c_str(),L"Удалить дорожку",MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)!=IDYES)return;
+        }
+        auto previous=track().id;
+        project.editTrack(lane,command,name);
+        if(project.emptyStudio){ui.inspector=false;ui.devices=false;}
+        if(previous!=track().id){
+            editorId.clear();gridPage=0;fxIndex=0;
+            if(!mixerVisible)ui.lower=Lower::Audio;
+        }
+        if(!editorTrack())editorId.clear();
+        if(previous==track().id){
+            listTracks();
+            if(command==TrackEdit::Rename && lane==project.selected){
+                updating=true;SetDlgItemTextW(window,ID_NAME,track().name.c_str());updating=false;
+            }
+            syncTimeline();
+        }else showTrack();
+        controls();
+        SetFocus(GetDlgItem(window,project.emptyStudio?ID_ADD:ID_TIMELINE));
+        say(command==TrackEdit::Erase?L"Дорожка удалена. Ctrl+Z восстановит её вместе с клипами.":
+            command==TrackEdit::Duplicate?L"Создана независимая копия дорожки.":command==TrackEdit::Rename?
+            L"Дорожка переименована.":L"Порядок дорожек изменён.");
+    }
     void clipMenu(HWND h,POINT screen){
         RECT r;GetClientRect(h,&r);
         bool keyboard=screen.x==-1 && screen.y==-1;
@@ -552,9 +605,10 @@ class StudioWindow {
             ClientToScreen(h,&screen);
         }else{
             POINT at=screen;ScreenToClient(h,&at);
-            if(at.y<ruler || at.x<gutter)return;
+            if(at.y<ruler)return;
             size_t lane=(at.y-ruler)/rowHeight(r.bottom);
             if(lane>=project.tracks.size())return;
+            if(at.x<gutter){trackMenu(lane,screen);return;}
             auto hit=hitTimeline(at.x,at.y,r);
             auto oldLane=project.selected;
             if(!hit.clip || !project.marked(hit.clip->id))project.selectClip(lane,hit.clip?hit.clip->id:L"");
@@ -587,6 +641,7 @@ class StudioWindow {
         try {
             if(msg==WM_PAINT){app.paintTimeline(h);return 0;}
             if(msg==WM_CONTEXTMENU && !app.busy() && !app.midiRecording){
+                if(l==LPARAM(-1) && !app.project.selectedClip()){app.trackMenu(app.project.selected,{-1,-1});return 0;}
                 app.clipMenu(h,{short(LOWORD(l)),short(HIWORD(l))});return 0;
             }
             if(msg==WM_GETDLGCODE)return DLGC_WANTARROWS|((w==VK_RETURN)?DLGC_WANTMESSAGE:0);
@@ -1043,6 +1098,7 @@ class StudioWindow {
             for(int bank:{ID_STRIP,ID_FADER,ID_HEADER_MUTE,ID_HEADER_SOLO,ID_CARD_MUTE,ID_CARD_SOLO,ID_CARD_PAN})
                 en(bank+int(i),!busy || bool(liveMix));
             en(ID_HEADER_ARM+int(i),!busy && !midiRecording);
+            en(ID_TRACK_MENU+int(i),!busy && !midiRecording && !project.emptyStudio);
         }
         en(ID_INSPECT_MUTE,!busy || bool(liveMix));en(ID_INSPECT_SOLO,!busy || bool(liveMix));
     }
@@ -1251,6 +1307,13 @@ public:
             if(msg==MidiInput::packet && midiRecording){auto f=uint64_t(DWORD(lp))*rate/1000;if(f>=project.time.bar())receive(unsigned(wp),unsigned(f-project.time.bar()));return TRUE;}
             if(msg==WM_DESTROY){PostQuitMessage(0);return TRUE;}
             if(midiRecording && (msg==MidiInput::lost || (msg==WM_ACTIVATEAPP && !wp && track().port.empty()))){finishMidi(msg==MidiInput::lost);return TRUE;}
+            if(msg==WM_CONTEXTMENU){
+                int id=GetDlgCtrlID(reinterpret_cast<HWND>(wp));
+                if((id>=ID_TRACK_MENU && id<ID_TRACK_MENU+8) || (id>=ID_HEADER_MUTE && id<ID_HEADER_ARM+8)){
+                    size_t lane=id>=ID_TRACK_MENU?id-ID_TRACK_MENU:(id-ID_HEADER_MUTE)%8;
+                    trackMenu(lane,{short(LOWORD(lp)),short(HIWORD(lp))});return TRUE;
+                }
+            }
             if (msg == WM_TIMER) { tick(); return TRUE; }
             if (msg == WM_CLOSE || (msg == WM_COMMAND && LOWORD(wp) == IDCANCEL)) {
                 if (audio.recording() || audio.playing()) stop(false);
@@ -1266,8 +1329,11 @@ public:
             if(event==BN_CLICKED && id>=ID_FXSLOT && id<ID_FXSLOT+int(track().channel.fx.size())){
                 fxIndex=id-ID_FXSLOT;mixerLayout();layout();return TRUE;
             }
+            if(event==BN_CLICKED && id>=ID_TRACK_MENU && id<ID_TRACK_MENU+8){
+                trackMenu(id-ID_TRACK_MENU,{-1,-1});return TRUE;
+            }
             if(trackCommand(id,event) || mixCommand(id,event))return TRUE;
-            if (id == ID_NAME && event == EN_CHANGE) { if (audio.armed()) audio.disarm();
+            if (id == ID_NAME && event == EN_CHANGE) { if(updating)return TRUE; if (audio.armed()) audio.disarm();
                 wchar_t text[65]{}; GetDlgItemTextW(h,ID_NAME,text,65);
                 if (!project.tracks.empty()) track().name=text;
                 listTracks(); controls(); return TRUE; }
@@ -1306,7 +1372,7 @@ public:
                 case ID_EDITTAB:panel(Lower::Audio);break;
                 case ID_FXTAB:panel(Lower::Effects);break;
                 case ID_ADD:{
-                    auto setup=chooseTrack(h,Instrument(selection(ID_TYPE)),fresh?L"Ритм":L"Аудиодорожка",preference(L"Input"));
+                    auto setup=chooseTrack(h,Instrument(selection(ID_TYPE)),(fresh || project.emptyStudio)?L"Ритм":L"Аудиодорожка",preference(L"Input"));
                     if(!setup)break;
                     Track created;created.kind=setup->kind;created.name=setup->name;
                     created.input=setup->input;created.port=setup->port;created.sound=setup->sound;
@@ -1367,7 +1433,16 @@ public:
                     project.edit(id==ID_FADEIN?Edit::FadeIn:Edit::FadeOut,unsigned(uint64_t(ms)*rate/1000));
                     syncTimeline();break;
                 }
-                case ID_UNDO:case ID_REDO:project.undo(id==ID_REDO);pageStart=0;reveal(project.cursor);showTrack();break;
+                case ID_UNDO:case ID_REDO:{
+                    auto previous=track().id;
+                    project.undo(id==ID_REDO);
+                    if(previous!=track().id){
+                        editorId.clear();fxIndex=0;gridPage=0;
+                        if(!mixerVisible)ui.lower=Lower::Audio;
+                    }
+                    if(project.emptyStudio){ui.inspector=false;ui.devices=false;}
+                    pageStart=0;reveal(project.cursor);showTrack();break;
+                }
                 case ID_IMPORT: {
                     auto path=choose(false,true,instrument());if(path.empty()) break;
                     if(instrument())project.importMidi(path);else project.importWave(path);
@@ -1399,7 +1474,7 @@ public:
                         audio.play({},outputs.at(selection(ID_OUTPUT)),&layer);looping=true;started=GetTickCount64();SetDlgItemTextW(h,ID_LOOP,L"Стоп");
                     }break;
                 case ID_ARM:
-                    if(fresh){PostMessage(h,WM_COMMAND,ID_ADD,0);break;}
+                    if(fresh || project.emptyStudio){PostMessage(h,WM_COMMAND,ID_ADD,0);break;}
                     arm();fresh=false;syncTimeline();break;
                 case ID_ALIGN: {
                     BOOL valid=FALSE;

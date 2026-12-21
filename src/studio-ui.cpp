@@ -43,6 +43,7 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
         else {POINT pts[]={{cx-n/2,cy-n},{cx+n,cy},{cx-n/2,cy+n}};Polygon(dc,pts,3);}
         SelectObject(dc,brushOld);SelectObject(dc,pen);glyph=L"";
     }
+    if(id>=ID_TRACK_MENU && id<ID_TRACK_MENU+8)glyph=L"⋯";
     if(id==ID_INSPECT){
         const int half=MulDiv(8,GetDpiForWindow(item.hwndItem),96);
         const int x=(r.right+r.left)/2,y=(r.top+r.bottom)/2;
@@ -203,6 +204,7 @@ void StudioUI::init(HWND h){
         for(int bank:{ID_GAIN_VALUE,ID_PAN_VALUE})
             CreateWindowExW(0,L"STATIC",L"",WS_CHILD|SS_NOPREFIX|SS_CENTERIMAGE|SS_ENDELLIPSIS,
                             0,0,0,0,h,reinterpret_cast<HMENU>(INT_PTR(bank+i)),GetModuleHandle(nullptr),nullptr);
+        addControl(ID_TRACK_MENU+i,L"BUTTON",BS_PUSHBUTTON);
         addControl(ID_CARD_PAN+i,TRACKBAR_CLASSW,TBS_HORZ|TBS_NOTICKS);
         for(int bank:{ID_FADER,ID_CARD_PAN})
             SetWindowSubclass(GetDlgItem(h,bank+i),ink::paintSlider,1,0);
@@ -304,7 +306,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
     row(toolX,y,{{ID_UNDO,38},{ID_REDO,38},{ID_SNAP,88},{ID_PREV,32},{ID_ZOUT,32},{ID_ZIN,32},{ID_NEXT,32}});
     int footer=H-26;place(ID_STATUS,pad,footer+2,W-pad*2-125,22);
     place(ID_FOOTER,W-pad-112,footer+2,112,22);
-    bool welcome=fresh&&!inspector;
+    bool welcome=(fresh&&!inspector) || (p.emptyStudio && !devices);
     if(welcome){
         int x=W/6,cy=toolbarEnd+(footer-toolbarEnd)/3;
         text(ID_HEADLINE,L"Начните новую запись");text(ID_PROMPT,L"Подготовьте дорожку и выберите вход или откройте сохранённый проект.");
@@ -317,6 +319,11 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
         for(size_t i=0;i<p.tracks.size();++i){
             const auto& lane=p.tracks[i];
             int x=laneHeight>=63?12:gutterWidth-81;
+            text(ID_TRACK_MENU+int(i),L"Меню дорожки · "+lane.name);
+            int menuY=toolbarEnd+32+int(i)*laneHeight;
+            int menuHeight=std::min(24,std::max(10,laneHeight-2));
+            place(ID_TRACK_MENU+int(i),laneHeight>=63?gutterWidth-32:gutterWidth-108,
+                  menuY+(laneHeight>=63?3:(laneHeight-menuHeight)/2),24,menuHeight);
             int height=std::clamp(laneHeight-2,12,23);
             int y=toolbarEnd+32+int(i)*laneHeight+(laneHeight>=63?laneHeight-height-5:(laneHeight-height)/2);
             for(auto [bank,caption]:{std::pair{ID_HEADER_MUTE,L"Mute"},{ID_HEADER_SOLO,L"Solo"},{ID_HEADER_ARM,L"Подготовка записи"}}){
