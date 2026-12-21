@@ -74,7 +74,16 @@ struct Project : Arrangement {
     std::wstring id;
     std::shared_ptr<void> lock;
     static Project create(const Path& parent);
-    static Project open(const Path& file);
+    static Project open(const Path& file,bool session=false);
+    void beginSession(bool restoredDraft=false);
+    void resumeDraft();
+    void checkpoint();
+    void publish();
+    void discardSnapshot() const;
+    Path recovery() const {auto file=manifest;file+=L".recovery";return file;}
+    bool dirty() const {return changed;}
+    bool restored=false;
+    const Clip* patternConflict() const;
     void save() const;
     void saveAs(const Path& file);
     void saveNamed(const Path& parent,const std::wstring& name);
@@ -111,6 +120,10 @@ struct Project : Arrangement {
     void setChannel(Channel channel){setChannel(selected,std::move(channel));}
     void exportMix(const Path& path) const;
 private:
+    // The headless tools commit synchronously. Interactive edits write a recovery copy.
+    std::wstring document(bool position) const;
+    std::wstring savedContent;
+    bool interactive=false,changed=false;
     std::vector<ClipItem> clipboard;
     std::vector<ClipItem> markedClips() const;
     std::vector<Arrangement> past,future;

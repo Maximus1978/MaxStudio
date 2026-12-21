@@ -13,7 +13,15 @@ static void checkNotes(const std::vector<Note>& notes,unsigned span) {
     for(auto& n:notes)if(!n.length || n.length>span || n.start>span-n.length || n.pitch>127 || !n.velocity || n.velocity>127 || n.channel>15)
         throw std::runtime_error("Note outside pattern");
 }
+const Clip* Project::patternConflict() const {
+    const auto& clips=tracks.at(selected).clips;
+    const Clip* first=nullptr;
+    for(const auto& c:clips)
+        if(c.start<cursor+time.bar() && c.end()>cursor && (!first || c.start<first->start))first=&c;
+    return first;
+}
 void Project::newPattern() {
+    if(patternConflict())throw std::runtime_error("MIDI interval is occupied");
     Arrangement next=*this;auto& t=next.tracks.at(selected);
     if(t.kind==Instrument::Audio || cursor>maxFrames-time.bar())throw std::runtime_error("Choose a MIDI track and a valid start");
     auto id=uuid();t.clips.push_back({id,id,cursor,0,time.bar()});next.secondary.clear();next.clipId=id;
