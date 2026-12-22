@@ -20,7 +20,7 @@ bool button(const DRAWITEMSTRUCT& item,bool active,const Track* strip){
     bool disabled=item.itemState&ODS_DISABLED;
     if(id>=ID_HEADER_MUTE && id<ID_CARD_PAN || id==ID_INSPECT_MUTE || id==ID_INSPECT_SOLO || id==ID_CLICK || id==ID_BYPASS)
         active=SendMessage(item.hwndItem,BM_GETCHECK,0,0)==BST_CHECKED;
-    bool primary=active || id==ID_PLAY || id==ID_EXPORT || id==IDOK;
+    bool primary=active || id==ID_CHOOSE_OUTPUT || id==ID_PLAY || id==ID_EXPORT || id==IDOK;
     COLORREF bg=disabled?RGB(34,39,46):primary?mint:control;
     if(!disabled && !active && id>=ID_CARD_MUTE && id<ID_CARD_PAN)bg=canvas;
     if(!disabled && (item.itemState&ODS_SELECTED))bg=RGB(79,125,122);
@@ -78,8 +78,15 @@ INT_PTR colors(UINT msg,WPARAM w,LPARAM l){
     if((id>=ID_GAIN_VALUE && id<ID_PAN_VALUE+8) || (id>=ID_FADER && id<ID_FADER+8) ||
        (id>=ID_CARD_PAN && id<ID_CARD_PAN+8))bg=control;
     if(id==ID_CLOCK || id==ID_TEMPO || id==ID_SOURCE || id==ID_METER_TEXT || id==ID_TEMPO_NOTE || id==ID_COUNTIN)bg=canvas;
+    if(id==ID_OUTPUT_REASON)bg=RGB(54,47,37);
     SetBkColor(dc,bg);SetBkMode(dc,TRANSPARENT);
     SetTextColor(dc,IsWindowEnabled(h)?(id==ID_SOURCE || id==ID_MASTER || id==ID_BOUNDS || id==ID_FXHELP || id==ID_TEMPO_NOTE?mint:text):muted);
+    if(id==ID_OUTPUT_REASON || id==ID_SAVE_STATE || id==ID_SOURCE){
+        wchar_t value[80]{};GetWindowTextW(h,value,80);
+        if(id==ID_OUTPUT_REASON || wcsstr(value,L"несохранённые") || wcsstr(value,L"недоступен"))
+            SetTextColor(dc,RGB(255,210,115));
+        else if(id==ID_SAVE_STATE)SetTextColor(dc,muted);
+    }
     return INT_PTR(brush(bg));
 }
 // Keep the Windows trackbar for input, accessibility and hit testing.
@@ -192,6 +199,24 @@ void StudioUI::hint(int id,const wchar_t* text){
     SendMessage(tip,TTM_ADDTOOLW,0,LPARAM(&tool));
     SetWindowSubclass(ctrl,focusHint,1,DWORD_PTR(tip));
 }
+void StudioUI::transportHelp(int id,const std::wstring& value){
+    auto& current=id==ID_PLAY?playHelp:recordHelp;
+    if(current==value)return;
+    current=value;
+    auto h=GetDlgItem(window,id);
+    SetWindowTextW(h,current.c_str());
+    TOOLINFOW t{TTTOOLINFOW_V2_SIZE};t.hwnd=window;t.lpszText=current.data();
+    for(auto key:{UINT_PTR(h),UINT_PTR(id),UINT_PTR(0x10000+id)}){
+        t.uId=key;t.uFlags=key==UINT_PTR(h)?TTF_IDISHWND|TTF_SUBCLASS:key==UINT_PTR(id)?TTF_TRACK|TTF_ABSOLUTE:TTF_SUBCLASS;
+        SendMessage(tip,TTM_UPDATETIPTEXTW,0,LPARAM(&t));
+    }
+    IAccPropServices* props=nullptr;
+    if(SUCCEEDED(CoCreateInstance(CLSID_AccPropServices,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&props)))){
+        props->SetHwndPropStr(h,DWORD(OBJID_CLIENT),CHILDID_SELF,PROPID_ACC_DESCRIPTION,current.c_str());
+        props->Release();
+    }
+    NotifyWinEvent(EVENT_OBJECT_DESCRIPTIONCHANGE,h,OBJID_CLIENT,CHILDID_SELF);
+}
 void StudioUI::init(HWND h){
     window=h;
     auto addControl=[&](int id,const wchar_t* cls,DWORD style){
@@ -225,7 +250,7 @@ void StudioUI::init(HWND h){
         props->Release();
     }
     hint(ID_PLAY,L"Воспроизведение · Пробел");hint(ID_STOP,L"Остановить воспроизведение или запись");
-    hint(ID_RECORD,L"Записать · R. Сначала создайте или подготовьте дорожку и выберите вход.");
+    hint(ID_RECORD,L"Запись · подготовьте дорожку кнопкой R.");
     hint(ID_UNDO,L"Отменить · Ctrl+Z");hint(ID_REDO,L"Повторить · Ctrl+Y");
     hint(ID_INSPECT,L"Показать или свернуть инспектор · F4");hint(ID_FXTAB,L"Эффекты выбранной дорожки");
 }
@@ -274,7 +299,9 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
     int y=(head-b)/2;int right=W-pad, group=134+96+40+gap*2;
     place(ID_BRAND,pad,y,137);place(ID_PROJECT,pad+144,y,76);
     int nameX=pad+228;text(ID_PROJECTNAME,p.draft?L"Новый проект":p.manifest.stem().wstring());
-    place(ID_PROJECTNAME,nameX,y,right-group-gap-nameX);
+    int nameWidth=right-group-gap-nameX;
+    place(ID_PROJECTNAME,nameX,(head-38)/2,nameWidth,19);
+    place(ID_SAVE_STATE,nameX,(head-38)/2+19,nameWidth,19);
     row(right-group,y,{{ID_AUDIOSET,134},{ID_EXPORT,96},{ID_INSPECT,40}});
     y=head+(trans-b)/2;
     bool narrowTransport=W<1020,locked=p.hasAudioClips();
@@ -306,6 +333,15 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
     row(toolX,y,{{ID_UNDO,38},{ID_REDO,38},{ID_SNAP,88},{ID_PREV,32},{ID_ZOUT,32},{ID_ZIN,32},{ID_NEXT,32}});
     int footer=H-26;place(ID_STATUS,pad,footer+2,W-pad*2-125,22);
     place(ID_FOOTER,W-pad-112,footer+2,112,22);
+    bool blocked=!reason.empty();
+    int banner=blocked?(compact?38:62):0;
+    if(blocked){
+        int start=panelTop-banner;
+        if(fresh || p.emptyStudio)start=footer-banner-5;
+        place(ID_OUTPUT_REASON,pad,start,area-2*pad-144,banner-2);
+        text(ID_OUTPUT_REASON,L"  "+reason+(compact?L"\n  Ноты можно редактировать.":L"\n  Ноты можно редактировать. Для воспроизведения и записи нужен выход."));
+        place(ID_CHOOSE_OUTPUT,area-pad-136,start+(banner-b)/2,136);
+    }
     bool welcome=(fresh&&!inspector) || (p.emptyStudio && !devices);
     if(welcome){
         int x=W/6,cy=toolbarEnd+(footer-toolbarEnd)/3;
@@ -313,7 +349,7 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
         place(ID_HEADLINE,x,cy,W-x-pad,32);place(ID_PROMPT,x,cy+37,W-x-pad,25);
         row(x,cy+70,{{ID_ADD,135},{ID_LOAD,150}});
     }else{
-        int timelineHeight=panelTop-toolbarEnd;
+        int timelineHeight=panelTop-toolbarEnd-banner;
         int laneHeight=std::min(94,(timelineHeight-32)/int(p.tracks.size()));
         int gutterWidth=std::min(232,std::max(130,area/5));
         for(size_t i=0;i<p.tracks.size();++i){
@@ -363,8 +399,17 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
                 place(ID_FXADD,end,top,136);
                 end-=gap;
             }
+            // Keep the clip tools when a single click selects a MIDI clip.
+            if(midi && !notesOpen && !mixer && lower!=Lower::Effects){
+                text(ID_PATTERN,L"+ Клип · такт "+std::to_wstring(1+p.time.beatAt(p.cursor)/p.time.numerator));
+                end-=140;place(ID_PATTERN,end,top,140);end-=gap;
+                if(p.patternConflict()){
+                    end-=124;place(ID_EXISTING,end,top,124);end-=gap;
+                    text(ID_CTITLE,t.name+L" · диапазон занят");
+                }
+            }
             if(wideFx)place(ID_CTITLE,pad,first,490);
-            else if(end-pad-250>64)place(ID_CTITLE,pad+250,top,end-pad-250-gap);
+            else if(!(notesOpen && !mixer && lower!=Lower::Effects && p.patternConflict()) && end-pad-250>64)place(ID_CTITLE,pad+250,top,end-pad-250-gap);
             if(mixer){
                 int n=int(p.tracks.size()),cols=std::min(n,4),rows=(n+cols-1)/cols;
                 int cardGap=compact?gap:16;
@@ -472,8 +517,24 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
             }else if(notesOpen){
                 int bottom=footer-step-4;
                 place(ID_GRID,pad,first,std::min(area-pad*2,t.kind==Instrument::Drums?860:1080),bottom-first-4);
-                row(pad,bottom,{{ID_BARBACK,56},{ID_BARFORWARD,56},{ID_DOWN,50},{ID_UP,50},{ID_QUANT,68},{ID_PATTERN,65},{ID_PORTHELP,145},{ID_VELOCITY,42},{ID_LEN,38}});
-                text(ID_CTITLE,t.name+L"  /  "+(t.kind==Instrument::Drums?L"Шаги":L"Piano roll")+L" · 1/16");
+                bool tight=area<970;
+                auto bar=[&](unsigned frame){return std::to_wstring(1+p.time.beatAt(frame)/p.time.numerator);};
+                text(ID_PATTERN,L"+ Клип · такт "+bar(p.cursor));
+                row(pad,bottom,{{ID_BARBACK,56},{ID_BARFORWARD,56},{ID_DOWN,50},{ID_UP,50},{ID_QUANT,68},{ID_PATTERN,135},
+                              {ID_PORTHELP,tight?106:141},{ID_VELOCITY,42},{ID_LEN,38}});
+                auto c=p.selectedClip();
+                auto conflict=p.patternConflict();
+                std::wstring title=t.name+(t.kind==Instrument::Drums?L"  /  Шаги":L"  /  Piano roll")+L" · 1/16";
+                if(c && c->notes.empty())title=L"Пустой клип · такт "+bar(c->start);
+                if(conflict){
+                    text(ID_EXISTING,L"Выбрать клип");
+                    place(ID_EXISTING,area-pad-124,top,124);
+                    place(ID_CTITLE,pad+250,top,area-2*pad-386);
+                    if(c && c->notes.empty() && c==conflict)title+=L" · занят";
+                    else
+                        title=L"Такт "+bar(std::max(conflict->start,p.cursor))+L" занят · "+t.name;
+                }
+                text(ID_CTITLE,title);
             }else if(t.clips.empty() && !side){
                 text(ID_HEADLINE,armed?L"Дорожка готова к записи":L"Подготовка дорожки");
                 place(ID_HEADLINE,pad,first,area-pad*2);

@@ -152,10 +152,10 @@ static Channel readChannel(std::wistream& in) {
     validate(c);
     return c;
 }
-void Project::save() const {
+std::wstring Project::document(bool position) const {
     std::wostringstream out;
-    out<<L"MAXSTUDIO 6 "<<id<<L' '<<tracks.size()<<L' '<<selected<<L' '
-       <<std::quoted(clipId)<<L' '<<cursor<<L' '<<rangeEnd<<L' '<<time.bpm<<L' '<<time.numerator<<L' '<<time.denominator<<L'\n';
+    out<<L"MAXSTUDIO 6 "<<id<<L' '<<tracks.size()<<L' '<<(position?selected:0)<<L' '
+       <<std::quoted(position?clipId:std::wstring{})<<L' '<<(position?cursor:0)<<L' '<<(position?rangeEnd:0)<<L' '<<time.bpm<<L' '<<time.numerator<<L' '<<time.denominator<<L'\n';
     for(const auto& t:tracks) {
         out<<t.id<<L' '<<std::quoted(t.name)<<L' '<<std::quoted(t.input)<<L' '<<t.clips.size()<<L' '<<unsigned(t.kind)<<L' '<<t.sound<<L' '<<std::quoted(t.port)<<L'\n';
         writeChannel(out,t.channel);
@@ -173,6 +173,7 @@ void Project::save() const {
             }
         }
     }
+    if(!position){out<<emptyStudio;return out.str();}
     out << bool(mixUndo) << L'\n';
     if(mixUndo) {out << mixUndo->track << L'\n';writeChannel(out,mixUndo->before);}
     out<<exchanges.size()<<L' '<<std::quoted(versionUndo)<<L'\n';
@@ -187,7 +188,46 @@ void Project::save() const {
         for(const auto& key:secondary)out<<L' '<<key;
         out<<L'\n';
     }
+    return out.str();
+}
+void Project::save() const {
+    std::wostringstream out;out<<document(true);
     atomicText(manifest,out);
+}
+void Project::beginSession(bool restoredDraft){
+    interactive=true;
+    savedContent=restoredDraft?std::wstring{}:document(false);
+    changed=restored=restoredDraft;
+}
+void Project::resumeDraft(){
+    Project blank;
+    blank.id=id;
+    blank.add();
+    blank.tracks[0].id=tracks.at(0).id;
+    savedContent=blank.document(false);
+    interactive=true;
+    changed=restored=document(false)!=savedContent;
+}
+void Project::discardSnapshot() const {
+    if(interactive && !draft)std::filesystem::remove(recovery());
+}
+void Project::checkpoint(){
+    if(!interactive){save();return;}
+    const bool different=document(false)!=savedContent;
+    if(draft)save();
+    else if(different){
+        std::wostringstream out;out<<document(true);
+        atomicText(recovery(),out);
+    }else discardSnapshot();
+    changed=different;
+    if(!changed)restored=false;
+}
+void Project::publish(){
+    auto content=document(false);
+    save();
+    discardSnapshot();
+    savedContent=std::move(content);
+    changed=restored=false;
 }
 const Clip* Project::selectedClip() const {
     const auto& clips=tracks.at(selected).clips;
@@ -209,7 +249,7 @@ void Project::acceptVersion(const std::wstring& request,const std::wstring& vers
         auto original=static_cast<const Arrangement&>(*this);
         past.push_back(std::move(before));
         static_cast<Arrangement&>(*this)=std::move(next);
-        try{save();}catch(...){static_cast<Arrangement&>(*this)=std::move(original);past.pop_back();throw;}
+        try{checkpoint();}catch(...){static_cast<Arrangement&>(*this)=std::move(original);past.pop_back();throw;}
         future.clear();return;
     }
     throw std::runtime_error("Missing exchange clip");
@@ -264,7 +304,7 @@ void Project::commit(Arrangement next,bool mixer,bool noteEdit) {
     for(const auto& track:next.tracks) require(track.clips.size()<=65536,"Clip limit reached");
     past.push_back(*this);
     static_cast<Arrangement&>(*this)=std::move(next);
-    try {save();} catch(...) {static_cast<Arrangement&>(*this)=std::move(past.back());past.pop_back();throw;}
+    try {checkpoint();} catch(...) {static_cast<Arrangement&>(*this)=std::move(past.back());past.pop_back();throw;}
     future.clear();
     if(past.size()>128) past.erase(past.begin());
 }
@@ -279,7 +319,7 @@ void Project::undo(bool redo) {
     require(!src.empty(),"History is empty");
     dst.push_back(*this);
     static_cast<Arrangement&>(*this)=src.back();
-    try {save();} catch(...) {static_cast<Arrangement&>(*this)=std::move(dst.back());dst.pop_back();throw;}
+    try {checkpoint();} catch(...) {static_cast<Arrangement&>(*this)=std::move(dst.back());dst.pop_back();throw;}
     src.pop_back();
 }
 void Project::placeTake(size_t index,const std::wstring& source,unsigned skip,unsigned frames) {
@@ -461,6 +501,7 @@ void Project::saveNamed(const Path& parent,const std::wstring& name){
         }
         lockProject(next);
         next.draft=false;
+        if(interactive){next.beginSession();discardSnapshot();}
         *this=std::move(next);
     }catch(...){
         std::error_code ec;fs::remove_all(stage,ec);throw;
@@ -589,9 +630,20 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
     if(version==1 && !p.tracks.front().clips.empty()) p.clipId=p.tracks.front().clips.front().id;
     return p;
 }
-Project Project::open(const Path& file) {
+Project Project::open(const Path& file,bool session) {
     Project locked;locked.manifest=file;lockProject(locked);
     auto p=readManifest(file);
+    if(session){
+        p.beginSession();
+        auto recovery=p.recovery();
+        if(std::filesystem::is_regular_file(recovery) &&
+           std::filesystem::last_write_time(recovery)>=std::filesystem::last_write_time(file)){
+            auto snapshot=readManifest(recovery);
+            require(snapshot.id==p.id,"Recovery project mismatch");
+            static_cast<Arrangement&>(p)=std::move(static_cast<Arrangement&>(snapshot));
+            p.changed=p.restored=p.document(false)!=p.savedContent;
+        }
+    }
     if(!p.versionUndo.empty()){
         Arrangement before=p;
         auto x=std::find_if(before.exchanges.begin(),before.exchanges.end(),[&](const Exchange& e){return e.request==p.versionUndo;});
@@ -615,7 +667,7 @@ Project Project::open(const Path& file) {
             auto old=readManifest(p.pending(),true);
             if(!old.id.empty()) {
                 require(old.id==p.id,"Recovery project mismatch");
-                old.manifest=file;old.save();p=std::move(old);
+                static_cast<Arrangement&>(p)=std::move(static_cast<Arrangement&>(old));p.checkpoint();
             }
         } else {
             unsigned skip=0,start=0,end=0;in>>projectId>>trackId>>source>>skip>>start>>end;
@@ -632,6 +684,7 @@ Project Project::open(const Path& file) {
                 }
             }
         }
+        if(session && p.changed)p.restored=true;
         std::filesystem::remove(p.pending());
     }
     p.lock=std::move(locked.lock);return p;
