@@ -2,7 +2,9 @@
 
 Личная музыкальная студия для Windows: запись нескольких партий, монтаж, drums/MIDI, обратимые эффекты, сведение и экспорт.
 
-**Кандидат 1.0.0 для проверки на Windows 11 x64.** [Установщики, контрольные суммы и матрица Windows](https://github.com/Maximus1978/MaxStudio/blob/codex/evidence-1-0/docs/reports/1.0-rc.md) · [Обновление и восстановление проекта](docs/update-and-recovery.md).
+**[MaxStudio 1.0.6 для Windows 11 x64](https://github.com/Maximus1978/MaxStudio/releases/tag/v1.0.6)** · [Скачать MSI](https://github.com/Maximus1978/MaxStudio/releases/download/v1.0.6/MaxStudio-1.0.6-x64.msi) · [SHA-256](https://github.com/Maximus1978/MaxStudio/releases/download/v1.0.6/MaxStudio-1.0.6-x64.msi.sha256) · [Отчёт о выпуске](docs/reports/1.0.6.md)
+
+Перед обновлением закройте студию и сделайте резервную копию всей папки проекта. Windows 11 ARM64 проверена в CI, физический звук не подтверждён. Windows 10 — проверка ожидается.
 
 **Этап 04.** Drums, Bass и Keys, ввод с клавиатуры ПК и MIDI-порта, редактирование, импорт и стереорендер. [Отчёт и поставка](docs/reports/04.md). Макс принял этап 03 на 0.3.0.
 
