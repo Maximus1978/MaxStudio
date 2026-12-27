@@ -146,6 +146,20 @@ try {
                 if ($result.shellOpen -notlike 'Windows *') { throw 'WAV shell association failed' }
             }
             $result.physicalPlayback = 'WASAPI completed; listening check pending'
+            if ([RecorderUi]::Text((Item 410)) -like '*несохран*') {
+                [void][RecorderUi]::PostMessage($window,16,0,0)
+                for($i=0;$i -lt 80;$i++){
+                    Start-Sleep -Milliseconds 75
+                    $prompt=[RecorderUi]::GetLastActivePopup($window)
+                    $discard=[RecorderUi]::GetDlgItem($prompt,416)
+                    if($discard -ne [IntPtr]::Zero){
+                        [void][RecorderUi]::PostMessage($prompt,273,416,$discard)
+                        break
+                    }
+                }
+                if(!$app.WaitForExit(5000)){throw 'Test recording guard did not close'}
+                $window=[IntPtr]::Zero
+            }
         }
     } finally {
         if ($window -ne [IntPtr]::Zero) { [void][RecorderUi]::Send($window,16,0,0) }

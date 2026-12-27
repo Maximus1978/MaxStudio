@@ -1,0 +1,122 @@
+{
+  "output": "Speakers (Spark MINI USB)",
+  "method": "WASAPI loopback before Record, left channel in PCM16 units. One 4/4 bar at 90 BPM and first quarter note of backing.",
+  "referenceSHA256": "71c66b652133743b9ef8ae29edfef1a7d60578baa9b93650fd56edc63842c381",
+  "referencePeaks": [
+    4840,
+    2640,
+    2640,
+    2640,
+    3146
+  ],
+  "measurements": {
+    "before": {
+      "beforeRecordMs": 679,
+      "rate": 44100,
+      "firstClickIndex": 64,
+      "matchedTemplateFrames": [
+        60,
+        29400,
+        58800,
+        88200,
+        117600
+      ],
+      "peakPCM16": [
+        236.935,
+        2640.0,
+        2640.0,
+        2640.0,
+        3146.0
+      ],
+      "maxAbsErrorPCM16": [
+        4840.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normRatio": [
+        0.057402,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "wholeMaxAbsErrorPCM16": 4840.0,
+      "downbeatFromAlignedStartMs": 2666.6667,
+      "accentDB": -20.939
+    },
+    "final": {
+      "beforeRecordMs": 689,
+      "rate": 44100,
+      "firstClickIndex": 1828,
+      "matchedTemplateFrames": [
+        0,
+        29400,
+        58800,
+        88200,
+        117600
+      ],
+      "peakPCM16": [
+        4840.0,
+        2640.0,
+        2640.0,
+        2640.0,
+        3146.0
+      ],
+      "maxAbsErrorPCM16": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normRatio": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "wholeMaxAbsErrorPCM16": 0.0,
+      "downbeatFromAlignedStartMs": 2666.6667,
+      "accentDB": 5.265
+    },
+    "midi": {
+      "beforeRecordMs": 684,
+      "rate": 44100,
+      "firstClickIndex": 2269,
+      "matchedTemplateFrames": [
+        0,
+        29400,
+        58800,
+        88200,
+        117600
+      ],
+      "peakPCM16": [
+        4840.0,
+        2640.0,
+        2640.0,
+        2640.0,
+        3146.0
+      ],
+      "maxAbsErrorPCM16": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normRatio": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "wholeMaxAbsErrorPCM16": 0.0,
+      "downbeatFromAlignedStartMs": 2666.6667,
+      "accentDB": 5.265
+    }
+  }
+}

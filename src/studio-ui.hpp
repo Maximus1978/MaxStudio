@@ -33,6 +33,8 @@ public:
     void arrange(const Project&,bool notesOpen,bool armed,bool fresh,size_t fxIndex);
     void paint(HDC) const;
     void hint(int id,const wchar_t* text);
+    void transportHelp(int id,const std::wstring& value);
+    std::wstring playHelp,recordHelp,reason;
     int px(int v) const {return MulDiv(v,dpi,96);}
 };
 }

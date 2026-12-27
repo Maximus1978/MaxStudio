@@ -1,0 +1,107 @@
+{
+  "version": "1.0.5",
+  "commit": "515baf1c281df35221440901821e86943e2329f4",
+  "input": "Line (Spark MINI USB)",
+  "output": "Speakers (Spark MINI USB)",
+  "rate": 44100,
+  "bpm": 90,
+  "clickWhilePlaying": false,
+  "sessionMeter": "IAudioMeterInformation. First ms, last ms, peak. Software output before DAC.",
+  "bursts": [
+    [
+      0,
+      78,
+      0.0072307
+    ],
+    [
+      656,
+      750,
+      0.0805664
+    ],
+    [
+      1328,
+      1422,
+      0.0805664
+    ],
+    [
+      1984,
+      2078,
+      0.0805664
+    ],
+    [
+      2672,
+      2922,
+      0.0960083
+    ],
+    [
+      3328,
+      3578,
+      0.0960083
+    ],
+    [
+      4000,
+      4250,
+      0.0960083
+    ],
+    [
+      4672,
+      4922,
+      0.0960083
+    ],
+    [
+      5344,
+      5578,
+      0.0960083
+    ]
+  ],
+  "sourceFrames": 261954,
+  "sourceOffset": 119364,
+  "startFrame": 117600,
+  "clipFrames": 142590,
+  "peakPCM16": 11,
+  "sourceSHA256": "d06c202042a0349017ca3f1af739a86c291ac09a155a08a84cf980e22e814712",
+  "threshold": 0.001,
+  "plantronicsMidiBursts": [
+    [
+      0,
+      94,
+      0.0076871
+    ],
+    [
+      672,
+      766,
+      0.0913341
+    ],
+    [
+      1344,
+      1422,
+      0.0913341
+    ],
+    [
+      2000,
+      2094,
+      0.0913341
+    ],
+    [
+      2672,
+      2922,
+      0.0960149
+    ],
+    [
+      3328,
+      3578,
+      0.0960149
+    ],
+    [
+      4000,
+      4250,
+      0.0960149
+    ],
+    [
+      4656,
+      4828,
+      0.0960149
+    ]
+  ],
+  "repeatOutput": "Headset Earphone (Plantronics Blackwire 3220 Series), MIDI only"
+}
