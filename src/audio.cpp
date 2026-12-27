@@ -102,6 +102,8 @@ void Session::ingest(const int16_t* data, unsigned frames) {
     int old = peak.load();
     while (old < blockPeak && !peak.compare_exchange_weak(old, blockPeak)) {}
     if (!writing || failed || limit) return;
+    auto trim=std::min(frames,primeIn);
+    primeIn-=trim; data+=trim*channels; frames-=trim;
     frames = std::min(frames, maxFrames - submitted);
     while (frames) {
         void* dst;
@@ -145,6 +147,7 @@ void Session::beginFile(const Path& file) {
 void Session::record(const Path& file) {
     if (!inputOpen || recording()) throw std::runtime_error("Prepare an audio input first");
     check(ma_device_stop(&inputDevice), "Pause meter");
+    primeIn=0;
     try {
         beginFile(file);
         heartbeat=GetTickCount64();
@@ -157,7 +160,7 @@ void Session::record(const Path& file) {
 }
 void Session::preparePerformance(std::vector<int16_t> backing) {
     playback=std::move(backing);
-    cursor=0; played=false; leadRemaining=clock.bar();
+    cursor=0; played=false; primeIn=primeOut=primeFrames; leadRemaining=clock.bar();
 }
 void Session::overdub(const Path& file,const Endpoint& input,const Endpoint& output,std::vector<int16_t> backing) {
     disarm();
@@ -268,6 +271,7 @@ void Session::play(std::vector<int16_t> pcm, const Endpoint& ep,AudioLayer* extr
     stopPlaying();
     layer=extra;
     playback = std::move(pcm);
+    primeOut=countIn?primeFrames:0;
     leadRemaining=countIn?clock.bar():0;
     cursor = 0; played = false;
     auto cfg = settings(ma_device_type_playback, ep, this);
@@ -285,6 +289,11 @@ void Session::onPlayback(ma_device* d, void* buffer, const void*, ma_uint32 fram
 }
 void Session::render(void* buffer,unsigned frames) {
     auto* dst=static_cast<int16_t*>(buffer);
+    if(primeOut){
+        const auto silence=std::min(frames,primeOut);
+        std::fill_n(dst,silence*channels,int16_t{});
+        primeOut-=silence; frames-=silence; dst+=silence*channels;
+    }
     while (frames && leadRemaining) {
         unsigned frame=clock.bar()-leadRemaining,index=clock.beatAt(frame);
         unsigned phase=frame-clock.beat(index);

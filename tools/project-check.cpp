@@ -32,6 +32,14 @@ static void record(Project& p,unsigned index,bool crash=false,bool disconnect=fa
     Path wav=p.manifest.parent_path()/(id+L".wav");
     audio.beginFile(wav);
     std::array<int16_t,882> input{},output{};
+    // Both the backing and capture must exclude the stream startup interval.
+    for(unsigned i=0;i<Session::primeFrames;i+=317){
+        auto count=std::min(317u,Session::primeFrames-i);
+        input.fill(999);
+        audio.ingest(input.data(),count);
+        audio.render(output.data(),count);
+        expect(std::all_of(output.begin(),output.begin()+2*count,[](auto x){return !x;}),"Startup noise");
+    }
     for(unsigned i=0;i<offset+songFrames;i+=441) {
         unsigned count=std::min(441u,offset+songFrames-i);
         for(unsigned f=0;f<count;++f)

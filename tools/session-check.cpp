@@ -9,9 +9,54 @@ static std::string bytes(const Path& file){
     std::ifstream f(file,std::ios::binary);
     return {std::istreambuf_iterator<char>(f),{}};
 }
+static void recoveryChecks(const Path& root){
+    auto p=Project::create(root/uuid());
+    auto id=uuid();
+    writeWave(p.media(id),std::vector<int16_t>(rate*channels,32));
+    p.placeTake(0,id,0,rate);p.save();
+    auto file=p.manifest,snap=p.recovery(),wav=p.media(id);
+    auto main=bytes(file),audio=bytes(wav);
+    p.lock.reset();
+    auto fresh=[&](const std::string& data){
+        std::ofstream(snap,std::ios::binary)<<data;
+        std::filesystem::last_write_time(snap,std::filesystem::last_write_time(file)+std::chrono::seconds(2));
+    };
+    auto fallback=[&]{
+        auto q=Project::open(file,true);
+        check(q.recoveryFailed && !q.restored && !q.dirty() && q.id==p.id && q.duration()==rate,"No saved fallback");
+        check(bytes(file)==main && bytes(wav)==audio,"Open changed project or audio");
+        q.discardSnapshot();
+    };
+    auto foreign=Project::create(root/uuid());
+    auto alien=bytes(foreign.manifest);fresh(alien);fallback();
+    check(bytes(snap)==alien,"Foreign snapshot deleted");
+    fresh(main);
+    auto handle=CreateFileW(snap.c_str(),GENERIC_READ,0,nullptr,OPEN_EXISTING,0,nullptr);
+    check(handle!=INVALID_HANDLE_VALUE,"Cannot lock snapshot");
+    fallback();CloseHandle(handle);
+    check(bytes(snap)==main,"Locked snapshot changed");
+    fresh("truncated");fallback();
+    check(bytes(snap)=="truncated","Corrupt snapshot deleted");
+    {
+        auto q=Project::open(file,true);
+        q.add(Instrument::Keys);
+        check(q.dirty() && bytes(file)==main,"Edit changed saved version");
+    }
+    bool preserved=false;
+    for(auto& e:std::filesystem::directory_iterator(file.parent_path()))
+        if(e.path().wstring().find(snap.wstring()+L".rejected-")==0)preserved=bytes(e.path())=="truncated";
+    check(preserved,"Rejected snapshot overwritten by first edit");
+    auto q=Project::open(file,true);
+    check(q.dirty() && q.restored && !q.recoveryFailed && q.tracks.size()==2,"Fresh snapshot not restored");
+    q.lock.reset();
+    std::filesystem::last_write_time(snap,std::filesystem::last_write_time(file)-std::chrono::seconds(2));
+    auto old=Project::open(file,true);
+    check(!old.dirty() && !old.recoveryFailed && old.tracks.size()==1,"Stale snapshot applied");
+}
 int wmain(int argc,wchar_t** argv){
     try{
         check(argc==2,"missing test folder");
+        recoveryChecks(argv[1]);
         auto p=Project::create(argv[1]);p.draft=true;p.beginSession();
         p.add(Instrument::Drums);p.setNotes({{0,500,36,90,9}});
         check(p.dirty(),"missing draft changes");

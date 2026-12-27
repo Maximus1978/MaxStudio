@@ -7,10 +7,12 @@ static void performance(MusicalTime t){
     Session device;
     device.beginBeatAt(t.bar(),t);
     device.preparePerformance(std::vector<int16_t>(t.bar()*channels,123));
-    unsigned lead=t.bar();
-    std::vector<int16_t> pcm(2*lead*channels);
+    unsigned lead=t.bar(),prime=Session::primeFrames;
+    std::vector<int16_t> stream((prime+2*lead)*channels,-1);
     // Force callbacks to straddle the downbeat.
-    for(unsigned i=0;i<2*lead;i+=317)device.render(pcm.data()+i*channels,std::min(317u,2*lead-i));
+    for(unsigned i=0;i<prime+2*lead;i+=317)device.render(stream.data()+i*channels,std::min(317u,prime+2*lead-i));
+    auto pcm=stream.data()+prime*channels;
+    check(std::all_of(stream.data(),pcm,[](auto x){return x==0;}),"Non-silent stream start");
     unsigned starts=0;
     for(unsigned i=0;i<lead;i++){
         unsigned beat=t.beatAt(i),phase=i-t.beat(beat);
@@ -23,7 +25,7 @@ static void performance(MusicalTime t){
     }
     check(starts==t.numerator && t.beatAt(lead)==starts && lead==t.step(t.steps()),"Meter mismatch");
     device.beginBeatAt(lead,t);device.enableClick(true);device.preparePerformance({});
-    device.render(pcm.data(),lead*2);
+    device.render(stream.data(),prime+lead*2);
     for(unsigned i=lead;i<2*lead;++i)
         check((pcm[i*2]!=0)==(i-t.beat(t.beatAt(i))<220),"Metronome disagrees with timeline");
 }

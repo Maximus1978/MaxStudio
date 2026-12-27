@@ -519,19 +519,19 @@ void StudioUI::arrange(const Project& p,bool notesOpen,bool armed,bool fresh,siz
                 place(ID_GRID,pad,first,std::min(area-pad*2,t.kind==Instrument::Drums?860:1080),bottom-first-4);
                 bool tight=area<970;
                 auto bar=[&](unsigned frame){return std::to_wstring(1+p.time.beatAt(frame)/p.time.numerator);};
-                text(ID_PATTERN,L"+ Клип · такт "+bar(p.cursor));
-                row(pad,bottom,{{ID_BARBACK,56},{ID_BARFORWARD,56},{ID_DOWN,50},{ID_UP,50},{ID_QUANT,68},{ID_PATTERN,135},
-                              {ID_PORTHELP,tight?106:141},{ID_VELOCITY,42},{ID_LEN,38}});
-                auto c=p.selectedClip();
                 auto conflict=p.patternConflict();
+                auto c=p.selectedClip();
+                bool emptyHere=c && c==conflict && c->notes.empty();
+                text(ID_PATTERN,L"+ Клип · такт "+bar(p.cursor)+(emptyHere?L" занят":L""));
+                row(pad,bottom,{{ID_BARBACK,56},{ID_BARFORWARD,56},{ID_DOWN,50},{ID_UP,50},{ID_QUANT,68},{ID_PATTERN,emptyHere?184:135},
+                              {ID_PORTHELP,tight?106:141},{ID_VELOCITY,42},{ID_LEN,38}});
                 std::wstring title=t.name+(t.kind==Instrument::Drums?L"  /  Шаги":L"  /  Piano roll")+L" · 1/16";
                 if(c && c->notes.empty())title=L"Пустой клип · такт "+bar(c->start);
                 if(conflict){
                     text(ID_EXISTING,L"Выбрать клип");
                     place(ID_EXISTING,area-pad-124,top,124);
                     place(ID_CTITLE,pad+250,top,area-2*pad-386);
-                    if(c && c->notes.empty() && c==conflict)title+=L" · занят";
-                    else
+                    if(!emptyHere)
                         title=L"Такт "+bar(std::max(conflict->start,p.cursor))+L" занят · "+t.name;
                 }
                 text(ID_CTITLE,title);

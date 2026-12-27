@@ -197,6 +197,7 @@ void Project::save() const {
 void Project::beginSession(bool restoredDraft){
     interactive=true;
     savedContent=restoredDraft?std::wstring{}:document(false);
+    recoveryFailed=false;
     changed=restored=restoredDraft;
 }
 void Project::resumeDraft(){
@@ -209,7 +210,19 @@ void Project::resumeDraft(){
     changed=restored=document(false)!=savedContent;
 }
 void Project::discardSnapshot() const {
-    if(interactive && !draft)std::filesystem::remove(recovery());
+    if(interactive && !draft && !recoveryFailed)std::filesystem::remove(recovery());
+}
+void Project::preserveRejectedSnapshot(){
+    // A cancelled Open must leave the candidate folder untouched. Only archive
+    // the rejected snapshot when the user actually needs to reuse its path.
+    if(!recoveryFailed)return;
+    auto file=recovery();
+    if(std::filesystem::exists(file)){
+        require(std::filesystem::is_regular_file(file),"Cannot replace recovery directory");
+        auto archive=file;archive+=L".rejected-"+uuid();
+        std::filesystem::rename(file,archive);
+    }
+    recoveryFailed=false;
 }
 void Project::checkpoint(){
     if(!interactive){save();return;}
@@ -217,6 +230,7 @@ void Project::checkpoint(){
     if(draft)save();
     else if(different){
         std::wostringstream out;out<<document(true);
+        preserveRejectedSnapshot();
         atomicText(recovery(),out);
     }else discardSnapshot();
     changed=different;
@@ -224,6 +238,7 @@ void Project::checkpoint(){
 }
 void Project::publish(){
     auto content=document(false);
+    preserveRejectedSnapshot();
     save();
     discardSnapshot();
     savedContent=std::move(content);
@@ -510,7 +525,10 @@ void Project::saveNamed(const Path& parent,const std::wstring& name){
 static std::wistringstream readText(const Path& file) {
     require(std::filesystem::file_size(file)<16*1024*1024,"Invalid manifest size");
     std::ifstream f(file,std::ios::binary);
+    require(f.is_open(),"Unreadable project file");
     std::string bytes{std::istreambuf_iterator<char>(f),{}};
+    require(bytes.find('\0')==std::string::npos &&
+            MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,bytes.c_str(),-1,nullptr,0)>0,"Invalid project text");
     return std::wistringstream(wide(bytes.c_str()));
 }
 static Project readManifest(const Path& file,bool legacyRecovery=false) {
@@ -630,35 +648,48 @@ static Project readManifest(const Path& file,bool legacyRecovery=false) {
     if(version==1 && !p.tracks.front().clips.empty()) p.clipId=p.tracks.front().clips.front().id;
     return p;
 }
-Project Project::open(const Path& file,bool session) {
-    Project locked;locked.manifest=file;lockProject(locked);
-    auto p=readManifest(file);
-    if(session){
-        p.beginSession();
-        auto recovery=p.recovery();
-        if(std::filesystem::is_regular_file(recovery) &&
-           std::filesystem::last_write_time(recovery)>=std::filesystem::last_write_time(file)){
-            auto snapshot=readManifest(recovery);
-            require(snapshot.id==p.id,"Recovery project mismatch");
-            static_cast<Arrangement&>(p)=std::move(static_cast<Arrangement&>(snapshot));
-            p.changed=p.restored=p.document(false)!=p.savedContent;
-        }
-    }
-    if(!p.versionUndo.empty()){
-        Arrangement before=p;
-        auto x=std::find_if(before.exchanges.begin(),before.exchanges.end(),[&](const Exchange& e){return e.request==p.versionUndo;});
+void Project::loadUndoHistory(){
+    if(!versionUndo.empty()){
+        Arrangement before=*this;
+        auto x=std::find_if(before.exchanges.begin(),before.exchanges.end(),[&](const Exchange& e){return e.request==versionUndo;});
         require(x!=before.exchanges.end() && !x->result.empty(),"Missing accepted version");
         bool found=false;
         for(auto& t:before.tracks)if(t.id==x->track)for(auto& c:t.clips)if(c.id==x->clip && c.versionId()==x->result){
             c.activeVersion=x->parent==c.source?L"":x->parent;found=true;
         }
         require(found,"Invalid active version history");
-        before.versionUndo.clear();p.past.push_back(std::move(before));
-    }else if(p.mixUndo) {
-        Arrangement before=p;
-        for(auto& track:before.tracks)if(track.id==p.mixUndo->track)track.channel=p.mixUndo->before;
+        before.versionUndo.clear();past.push_back(std::move(before));
+    }else if(mixUndo) {
+        Arrangement before=*this;
+        for(auto& track:before.tracks)if(track.id==mixUndo->track)track.channel=mixUndo->before;
         before.mixUndo.reset();
-        p.past.push_back(std::move(before));
+        past.push_back(std::move(before));
+    }
+}
+Project Project::open(const Path& file,bool session) {
+    Project locked;locked.manifest=file;lockProject(locked);
+    auto p=readManifest(file);
+    p.loadUndoHistory();
+    if(session){
+        p.beginSession();
+        const auto recovery=p.recovery();
+        try{
+            if(std::filesystem::exists(recovery) &&
+               std::filesystem::last_write_time(recovery)>=std::filesystem::last_write_time(file)){
+                require(std::filesystem::is_regular_file(recovery),"Unreadable snapshot");
+                auto snapshot=readManifest(recovery);
+                require(snapshot.id==p.id,"Recovery project mismatch");
+                require(snapshot.clipId.empty() || snapshot.selectedClip(),"Missing selected clip");
+                snapshot.loadUndoHistory();
+                const bool differs=snapshot.document(false)!=p.savedContent;
+                // Commit only after validating the whole snapshot, including Undo.
+                static_cast<Arrangement&>(p)=std::move(static_cast<Arrangement&>(snapshot));
+                p.past=std::move(snapshot.past);
+                p.changed=p.restored=differs;
+            }
+        }catch(const std::runtime_error&){
+            p.recoveryFailed=true;
+        }
     }
     if(std::filesystem::exists(p.pending())) {
         auto in=readText(p.pending());

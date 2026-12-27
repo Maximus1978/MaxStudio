@@ -69,6 +69,9 @@ public:
     }
     void record(const Path& file); // Explicitly starts a fresh take on the prepared input.
     // Render is paced by the selected output; capture starts at the first render block.
+    // Start the output before the musical count so the Windows stream fade-in
+    // ends in silence. Drop exactly the same number of input frames.
+    static constexpr unsigned primeMs=40, primeFrames=rate*primeMs/1000;
     static constexpr unsigned leadFrames = MusicalTime{}.bar();
     void overdub(const Path& file, const Endpoint& input, const Endpoint& output, std::vector<int16_t> backing);
     void preparePerformance(std::vector<int16_t> backing);
@@ -116,6 +119,7 @@ private:
     bool backingActive=false;
     std::atomic<bool> captureGate{true};
     MusicalTime clock;
+    unsigned primeOut=0,primeIn=0;
     unsigned leadRemaining=0,clickFrame=0,clickBeat=0;
     std::atomic<bool> clickEnabled{false};
     std::atomic<bool> interrupted{false};

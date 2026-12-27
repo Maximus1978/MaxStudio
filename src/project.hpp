@@ -82,7 +82,7 @@ struct Project : Arrangement {
     void discardSnapshot() const;
     Path recovery() const {auto file=manifest;file+=L".recovery";return file;}
     bool dirty() const {return changed;}
-    bool restored=false;
+    bool restored=false, recoveryFailed=false;
     const Clip* patternConflict() const;
     void save() const;
     void saveAs(const Path& file);
@@ -122,6 +122,8 @@ struct Project : Arrangement {
 private:
     // The headless tools commit synchronously. Interactive edits write a recovery copy.
     std::wstring document(bool position) const;
+    void preserveRejectedSnapshot();
+    void loadUndoHistory();
     std::wstring savedContent;
     bool interactive=false,changed=false;
     std::vector<ClipItem> clipboard;

@@ -128,6 +128,12 @@ class StudioWindow {
         }
         syncTimeline();say(L"Проект сохранён · "+project.manifest.wstring());return true;
     }
+    void reportOpen(){
+        if(project.recoveryFailed)
+            say(L"Открыта сохранённая версия. Снимок восстановления прочитать не удалось.",true);
+        else if(project.restored)say(L"Открыта копия для восстановления. Сохраните проект.");
+        else say(L"Проект открыт.");
+    }
     Path forwarded;
     bool switching=false;
     void switchProject(int action,Path file={}){
@@ -160,7 +166,7 @@ class StudioWindow {
         fresh=action==ID_NEW;editorId.clear();pageStart=0;fxIndex=0;
         ui.inspector=ui.devices=false;ui.lower=Lower::Audio;mixerVisible=false;
         reveal(project.cursor);showTrack();controls();
-        say(fresh?L"Новый проект.":project.restored?L"Открыта копия для восстановления. Сохраните проект.":L"Проект открыт.");
+        if(fresh)say(L"Новый проект.");else reportOpen();
 
     }
     Path localProjectFolder() const {
@@ -212,8 +218,15 @@ class StudioWindow {
     }
     std::vector<Endpoint> inputs, outputs;
     ULONGLONG started = 0, tail = 0;
-    void say(const std::wstring& msg) {
-        bool warning=!ui.reason.empty() && msg.find(L"Ошибка")!=0;
+    static ULONGLONG afterPrime(ULONGLONG ms){
+        return ms>Session::primeMs?ms-Session::primeMs:0;
+    }
+    ULONGLONG elapsedMs() const {
+        auto ms=GetTickCount64()-started;
+        return (audio.recording() || midiRecording)?afterPrime(ms):ms;
+    }
+    void say(const std::wstring& msg,bool priority=false) {
+        bool warning=!priority && !ui.reason.empty() && msg.find(L"Ошибка")!=0;
         SetDlgItemTextW(window, ID_STATUS, warning?(ui.reason+L". Выберите выход.").c_str():msg.c_str());
         std::ofstream log(root / L"session.log", std::ios::app | std::ios::binary);
         const int n = WideCharToMultiByte(CP_UTF8, 0, msg.data(), static_cast<int>(msg.size()), nullptr, 0, nullptr, nullptr);
@@ -585,7 +598,7 @@ class StudioWindow {
         }
         unsigned head=project.cursor;
         if(busy()) {
-            auto elapsed=GetTickCount64()-started;
+            auto elapsed=elapsedMs();
             auto countIn=(audio.recording() || midiRecording)?project.time.countMs():0u;
             if(elapsed>countIn) head+=unsigned(std::min<ULONGLONG>(maxFrames-head,(elapsed-countIn)*rate/1000));
         }
@@ -801,7 +814,7 @@ class StudioWindow {
     bool instrument() const {return project.tracks.at(project.selected).kind!=Instrument::Audio;}
     bool editorVisible() const {return !editorId.empty() && project.selectedClip() && editorId==project.clipId && instrument();}
     unsigned midiTime() const {
-        auto frames=(GetTickCount64()-started)*rate/1000;
+        auto frames=elapsedMs()*rate/1000;
         return frames<project.time.bar()?0:unsigned(std::min<ULONGLONG>(midiLimit,frames-project.time.bar()));
     }
     unsigned number(int id,unsigned maximum,unsigned minimum=1) {
@@ -1055,7 +1068,7 @@ class StudioWindow {
             layer.gate(key,pass.velocity(key),(status&240)==144 && v);
     }
     void keyEvent(unsigned pitch,bool on,unsigned velocity=96){
-        if((GetTickCount64()-started)*rate/1000<project.time.bar())return;
+        if(elapsedMs()*rate/1000<project.time.bar())return;
         receive((on?0x90:0x80)|(track().kind==Instrument::Drums?9:0)|(pitch<<8)|(velocity<<16),midiTime());
     }
     void gridMouse(HWND h,UINT msg,int x,int y,WPARAM flags) {
@@ -1142,7 +1155,7 @@ class StudioWindow {
     void finishMidi(bool lostPort) {
         unsigned end=std::max(lastEvent,midiTime());
         midiIn.stop([&](unsigned data,DWORD ms){
-            auto frame=uint64_t(ms)*rate/1000;
+            auto frame=afterPrime(ms)*rate/1000;
             if(frame>=project.time.bar() && frame-project.time.bar()<=end)receive(data,unsigned(frame-project.time.bar()));
         });
         midiRecording=false;layer.silence();audio.stopPlaying();pass.finish(end);
@@ -1237,7 +1250,7 @@ class StudioWindow {
         pollOutput();
         unsigned playhead=project.cursor;
         if(busy() && !looping){
-            auto ms=GetTickCount64()-started;
+            auto ms=elapsedMs();
             if(audio.recording() || midiRecording)ms=ms>project.time.countMs()?ms-project.time.countMs():0;
             playhead+=unsigned(std::min<ULONGLONG>(maxFrames-playhead,ms*rate/1000));
         }
@@ -1255,7 +1268,7 @@ class StudioWindow {
             else { audio.disarm(); say(L"Вход отключён. Обновите устройства и выберите доступный вход."); }
             controls();
         }
-        bool punchEnd=project.rangeEnd>project.cursor && GetTickCount64()-started>
+        bool punchEnd=project.rangeEnd>project.cursor && elapsedMs()>
             (uint64_t(skip)+project.rangeEnd-project.cursor)*1000/rate+200;
         if (audio.recording() && (audio.needsStop() || punchEnd)) { stop(true); controls(); }
         if (audio.playing() && (audio.playbackEnded() || (liveMix && liveMix->ended()))) {
@@ -1274,7 +1287,7 @@ class StudioWindow {
         SendDlgItemMessageW(window, ID_METER, PBM_SETPOS, level, 0);
         std::wstring meter = peak ? std::to_wstring(static_cast<int>(std::round(db))) + L" dBFS" : L"—";
         if(audio.recording() || midiRecording){
-            auto frames=(GetTickCount64()-started)*rate/1000;
+            auto frames=elapsedMs()*rate/1000;
             if(frames<project.time.bar())meter+=L"   Отсчёт "+std::to_wstring(project.time.numerator-project.time.beatAt(unsigned(frames)));
             else if(audio.recording())meter+=L"   •   "+std::to_wstring((frames-project.time.bar())/rate)+L" с";
         }
@@ -1368,7 +1381,9 @@ public:
                 SendDlgItemMessageW(h,ID_NAME,EM_SETLIMITTEXT,64,0);
                 showTrack();
                 SetTimer(h, 1, 80, nullptr);
-                refresh();syncTimeline();controls();if(project.restored)say(L"Открыта копия для восстановления. Сохраните проект.");return TRUE;
+                refresh();syncTimeline();controls();
+                if(project.restored || project.recoveryFailed)reportOpen();
+                return TRUE;
             }
             if(auto color=ink::colors(msg,wp,lp))return color;
             if(msg==WM_ERASEBKGND && initialized){ui.paint(reinterpret_cast<HDC>(wp));return TRUE;}
@@ -1408,7 +1423,7 @@ public:
                 if(ui.inspector){ui.inspector=false;layout();SetFocus(GetDlgItem(h,ID_INSPECT));}
                 return TRUE;
             }
-            if(msg==MidiInput::packet && midiRecording){auto f=uint64_t(DWORD(lp))*rate/1000;if(f>=project.time.bar())receive(unsigned(wp),unsigned(f-project.time.bar()));return TRUE;}
+            if(msg==MidiInput::packet && midiRecording){auto f=afterPrime(DWORD(lp))*rate/1000;if(f>=project.time.bar())receive(unsigned(wp),unsigned(f-project.time.bar()));return TRUE;}
             if(msg==WM_DESTROY){RemovePropW(h,studioWindow);PostQuitMessage(0);return TRUE;}
             if(midiRecording && msg==MidiInput::lost){finishMidi(true);return TRUE;}
             if(midiRecording && msg==WM_ACTIVATEAPP && !wp && track().port.empty()){
