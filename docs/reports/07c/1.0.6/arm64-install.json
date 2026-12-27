@@ -1,0 +1,12 @@
+{
+  "msiSha256": "FBFCD6A5E6D1D3534268FA7EF2B8479CAB2EEE8503636E21412EF7D8A8357E84",
+  "os": "Microsoft Windows NT 10.0.26200.0",
+  "architecture": "ARM64",
+  "elevated": true,
+  "install": "PASS",
+  "localExchange": "PASS",
+  "windowTitle": "MaxStudio 1.0.6 · Локальная студия",
+  "launch": "PASS: native dialog, Record/Stop initially disabled",
+  "firstSave": "PASS: local default, remembered parent, denied write, unchanged draft, same-dialog local retry",
+  "uninstall": "PASS"
+}
