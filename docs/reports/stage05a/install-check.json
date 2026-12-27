@@ -1,0 +1,10 @@
+{
+  "msiSha256": "4EF364D46695BC88B87EAE040E34415014172FD3E10D8951EF2DF963C04F6F20",
+  "os": "Microsoft Windows NT 10.0.20348.0",
+  "architecture": "AMD64",
+  "elevated": true,
+  "install": "PASS",
+  "windowTitle": "MaxStudio 0.5.1 · Локальная студия",
+  "launch": "PASS: native dialog, Record/Stop initially disabled",
+  "uninstall": "PASS"
+}

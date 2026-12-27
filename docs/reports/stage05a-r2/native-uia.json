@@ -1,0 +1,62 @@
+[
+  {
+    "uia": {
+      "type": 50002,
+      "focusable": 1,
+      "focus": 1,
+      "enabled": 1,
+      "hr": 0,
+      "named": 1
+    },
+    "name": "Mute · Lead guitar",
+    "id": 301
+  },
+  {
+    "uia": {
+      "type": 50002,
+      "focusable": 1,
+      "focus": 1,
+      "enabled": 1,
+      "hr": 0,
+      "named": 1
+    },
+    "name": "Solo · Lead guitar",
+    "id": 309
+  },
+  {
+    "uia": {
+      "type": 50002,
+      "focusable": 1,
+      "focus": 1,
+      "enabled": 1,
+      "hr": 0,
+      "named": 1
+    },
+    "name": "Подготовка записи · Lead guitar",
+    "id": 317
+  },
+  {
+    "uia": {
+      "type": 50002,
+      "focusable": 1,
+      "focus": 1,
+      "enabled": 1,
+      "hr": 0,
+      "named": 1
+    },
+    "name": "Mute · Lead guitar",
+    "id": 325
+  },
+  {
+    "uia": {
+      "type": 50002,
+      "focusable": 1,
+      "focus": 1,
+      "enabled": 1,
+      "hr": 0,
+      "named": 1
+    },
+    "name": "Solo · Lead guitar",
+    "id": 333
+  }
+]

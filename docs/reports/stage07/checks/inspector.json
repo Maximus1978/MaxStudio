@@ -1,0 +1,134 @@
+[
+  {
+    "track": "Drums  • MIDI",
+    "dpi": 96,
+    "height": 900,
+    "requiredHeight": 38,
+    "boxHeight": 44,
+    "fits": true,
+    "width": 1440,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 242
+  },
+  {
+    "track": "Keys  • MIDI",
+    "dpi": 96,
+    "height": 900,
+    "requiredHeight": 38,
+    "boxHeight": 44,
+    "fits": true,
+    "width": 1440,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 242
+  },
+  {
+    "track": "Drums  • MIDI",
+    "dpi": 96,
+    "height": 720,
+    "requiredHeight": 19,
+    "boxHeight": 44,
+    "fits": true,
+    "width": 1280,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 450
+  },
+  {
+    "track": "Keys  • MIDI",
+    "dpi": 96,
+    "height": 720,
+    "requiredHeight": 19,
+    "boxHeight": 44,
+    "fits": true,
+    "width": 1280,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 450
+  },
+  {
+    "track": "Drums  • MIDI",
+    "dpi": 120,
+    "height": 900,
+    "requiredHeight": 25,
+    "boxHeight": 55,
+    "fits": true,
+    "width": 1440,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 563
+  },
+  {
+    "track": "Keys  • MIDI",
+    "dpi": 120,
+    "height": 900,
+    "requiredHeight": 25,
+    "boxHeight": 55,
+    "fits": true,
+    "width": 1440,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 563
+  },
+  {
+    "track": "Drums  • MIDI",
+    "dpi": 120,
+    "height": 720,
+    "requiredHeight": 25,
+    "boxHeight": 55,
+    "fits": true,
+    "width": 1280,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 563
+  },
+  {
+    "track": "Keys  • MIDI",
+    "dpi": 120,
+    "height": 720,
+    "requiredHeight": 25,
+    "boxHeight": 55,
+    "fits": true,
+    "width": 1280,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 563
+  },
+  {
+    "track": "Drums  • MIDI",
+    "dpi": 144,
+    "height": 900,
+    "requiredHeight": 30,
+    "boxHeight": 66,
+    "fits": true,
+    "width": 1440,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 675
+  },
+  {
+    "track": "Keys  • MIDI",
+    "dpi": 144,
+    "height": 900,
+    "requiredHeight": 30,
+    "boxHeight": 66,
+    "fits": true,
+    "width": 1440,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 675
+  },
+  {
+    "track": "Drums  • MIDI",
+    "dpi": 144,
+    "height": 720,
+    "requiredHeight": 30,
+    "boxHeight": 66,
+    "fits": true,
+    "width": 1280,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 675
+  },
+  {
+    "track": "Keys  • MIDI",
+    "dpi": 144,
+    "height": 720,
+    "requiredHeight": 30,
+    "boxHeight": 66,
+    "fits": true,
+    "width": 1280,
+    "label": "Заменить ноты в записанном диапазоне",
+    "boxWidth": 675
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "title": "MaxStudio 0.3.0 · Монтаж",
+  "sparkPunch": [
+    {
+      "sourceOffset": 0,
+      "start": 0,
+      "frames": 176400
+    },
+    {
+      "sourceOffset": 67914,
+      "start": 176400,
+      "frames": 176400
+    },
+    {
+      "sourceOffset": 352800,
+      "start": 352800,
+      "frames": 352800
+    }
+  ],
+  "independentMoveUndoPunchUndoRedo": true,
+  "importFrame": 352800,
+  "timelineHits": "bar 4 empty, bar 5 selects imported clip",
+  "reopenedExportSha256": "3B4B787299ECAC040EA2003A45B72CFF4BD195E6ABBA95A31A49329911AE8E3D",
+  "originalSha256": "DD00A5AC8BA7960F0742245AF83E29AD8BA7463D3E5C3ABE32019A8679F78FD1",
+  "reopenedSourceCopyVerified": true
+}

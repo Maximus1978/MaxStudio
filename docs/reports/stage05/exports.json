@@ -1,0 +1,114 @@
+[
+  {
+    "rate": 44100,
+    "bits": 16,
+    "range": "full",
+    "stems": 4,
+    "frames": 352800,
+    "firstNonzeroStereoFrame": [
+      1,
+      88201,
+      2,
+      1
+    ],
+    "maxStemSumErrorLSB": 2
+  },
+  {
+    "rate": 44100,
+    "bits": 16,
+    "range": "range",
+    "stems": 4,
+    "frames": 110250,
+    "firstNonzeroStereoFrame": [
+      1,
+      66151,
+      2,
+      1
+    ],
+    "maxStemSumErrorLSB": 2
+  },
+  {
+    "rate": 44100,
+    "bits": 24,
+    "range": "full",
+    "stems": 4,
+    "frames": 352800,
+    "firstNonzeroStereoFrame": [
+      1,
+      88201,
+      2,
+      1
+    ],
+    "maxStemSumErrorLSB": 2
+  },
+  {
+    "rate": 44100,
+    "bits": 24,
+    "range": "range",
+    "stems": 4,
+    "frames": 110250,
+    "firstNonzeroStereoFrame": [
+      1,
+      66151,
+      2,
+      1
+    ],
+    "maxStemSumErrorLSB": 2
+  },
+  {
+    "rate": 48000,
+    "bits": 16,
+    "range": "full",
+    "stems": 4,
+    "frames": 384000,
+    "firstNonzeroStereoFrame": [
+      1,
+      96001,
+      2,
+      2
+    ],
+    "maxStemSumErrorLSB": 2
+  },
+  {
+    "rate": 48000,
+    "bits": 16,
+    "range": "range",
+    "stems": 4,
+    "frames": 120000,
+    "firstNonzeroStereoFrame": [
+      1,
+      72001,
+      2,
+      1
+    ],
+    "maxStemSumErrorLSB": 2
+  },
+  {
+    "rate": 48000,
+    "bits": 24,
+    "range": "full",
+    "stems": 4,
+    "frames": 384000,
+    "firstNonzeroStereoFrame": [
+      1,
+      96001,
+      2,
+      1
+    ],
+    "maxStemSumErrorLSB": 2
+  },
+  {
+    "rate": 48000,
+    "bits": 24,
+    "range": "range",
+    "stems": 4,
+    "frames": 120000,
+    "firstNonzeroStereoFrame": [
+      1,
+      72001,
+      2,
+      1
+    ],
+    "maxStemSumErrorLSB": 2
+  }
+]

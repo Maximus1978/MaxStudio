@@ -1,0 +1,14 @@
+{
+  "marker": {
+    "afterUserReplySeconds": 224.7223822,
+    "source": "Spark MINI USB",
+    "userObservation": "Макс сообщил, что сыграл аккорд во время записи."
+  },
+  "windowStartSeconds": 20,
+  "windowEndSeconds": 227.0,
+  "maxBlockStartSeconds": 193.2,
+  "maxBlockPeakPCM16": 25933,
+  "baselineMedianBlockPeakPCM16": 10.0,
+  "blocksAboveMinus40dBFS": 216,
+  "rmsAtPeakBlockDBFS": -11.26
+}

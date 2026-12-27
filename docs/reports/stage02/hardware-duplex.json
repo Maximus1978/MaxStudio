@@ -1,0 +1,20 @@
+{
+  "input": "Plantronics Blackwire 3220 Series",
+  "rhythm": {
+    "armed": "Вход готов · Headset Microphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+    "meter": "-66 dBFS   •   4 с",
+    "sourceFrames": 203742,
+    "performancePeak": 27,
+    "sha": "A2D2F43F67FA42BFD6D23457C7D0A48BE3272AED3AF37502BC4C6E7ADB1E176E"
+  },
+  "solo": {
+    "armed": "Вход готов · Headset Microphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+    "meter": "-66 dBFS   •   4 с",
+    "sourceFrames": 202860,
+    "performancePeak": 93,
+    "sha": "55A794BC39573B57B01B02AD422F3E358510DD953A42A036183CD863A6A806D0"
+  },
+  "reopenedTracks": 2,
+  "playback": "Воспроизведение · Headset Earphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+  "end": "Воспроизведение завершено."
+}

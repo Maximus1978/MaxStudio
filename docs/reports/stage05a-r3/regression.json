@@ -1,0 +1,47 @@
+{
+  "msi": "8EFEEBB92B08B56CD9285CE480AAF676DFD02E808CA394AE6670916EF99AD67B",
+  "preview": "Master · -14.5 дБFS · без перегрузки",
+  "reopened": true,
+  "context": "0|Такт 1 · кадр 0 · 20A608|352800",
+  "playback": "Воспроизведение · Headset Earphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+  "soloMaster": "Master -26 дБFS",
+  "silentMaster": "Master —",
+  "prepared": "Вход готов · Headset Microphone (Plantronics Blackwire 3220 Series) · 44100 Гц, каналов 2, период 882 кадров",
+  "lastAvailable": "Headset Microphone (Plantronics Blackwire 3220 Series)",
+  "recorded": "Такт 5 · кадр 352800 · DFF8CD",
+  "missingSourceRequiresChoice": true,
+  "passed": true,
+  "baseline": {
+    "sha256": "fe53bb36b690dc84d3286dd6758811dd1f42b7588cd452fb92a7ff9a662a17e3",
+    "peakPCM16": 6204
+  },
+  "without-lead": {
+    "sha256": "5535f8292e8a0f37221b1f1900beb4bd0b26e406169a26a5a3354bff20a5dcbe",
+    "peakPCM16": 4430
+  },
+  "lead": {
+    "sha256": "01111ec7226d379c3de17a855f1f44f87465565b4852b6e4a0ffe5e40a8d5c74",
+    "peakPCM16": 2636
+  },
+  "silence": {
+    "sha256": "2b2f8705b508c4ccf67160b56c8caf6eb2e14fd276c8e81c76267035cc0bd885",
+    "peakPCM16": 0
+  },
+  "restored": {
+    "sha256": "fe53bb36b690dc84d3286dd6758811dd1f42b7588cd452fb92a7ff9a662a17e3",
+    "peakPCM16": 6204
+  },
+  "legacy050Render": "2c759de07ebc2f73b7cb3d61d24a77b96c1b50d9f786cabacd689e3c00833c83",
+  "maxResidualPCM16": 1,
+  "fxAndTransport": {
+    "undoRedo": true,
+    "fxBypassUnchanged": true,
+    "selectedRangePeak": "Master · -15.0 дБFS · без перегрузки",
+    "reorder": true,
+    "patternLoop": "Стоп",
+    "intervalBits": "24",
+    "fxDefaultBankB": 25,
+    "context": "0|Такт 1 · кадр 0 · 20A608|352800",
+    "fxBankAPreserved": 12
+  }
+}

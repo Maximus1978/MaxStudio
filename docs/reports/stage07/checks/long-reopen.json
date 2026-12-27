@@ -1,0 +1,15 @@
+{
+  "reopenedVersion": "0.7.0",
+  "sourceSha256": "41A9242E75A0ABF200D4EEDA4BFD2A5C98FF2D7FC8CCEEAC6F011DBD259A0650",
+  "timeCreated": "2026-12-14T13:38:02.7672176-08:00",
+  "timeFinalized": "2026-12-14T13:58:06.1948074-08:00",
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "frames": 52949106,
+  "fileBytes": 211796468,
+  "timelineClip": "CA4805FE-11EC-4C2C-9B99-63189D40F38B CA4805FE-11EC-4C2C-9B99-63189D40F38B 0 67914 52881192 67914 52949106 0 0 67914 \"\"",
+  "originalMediaFilesVerified": 4,
+  "window": "MaxStudio 0.7.0 · Локальная студия",
+  "reopenedAndUnchanged": true
+}

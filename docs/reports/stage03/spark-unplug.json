@@ -1,0 +1,23 @@
+{
+  "autoStop": true,
+  "secondsAfterSignal": 22.2762812,
+  "status": "Вход отключён. Полученная часть сохранена. Обновите устройства.",
+  "partialTakeFrames": 1069866,
+  "input": "Line (Spark MINI USB)",
+  "output": "Speakers (Spark MINI USB)",
+  "testBuild": "CI 0.3.0 x64 MSI",
+  "tracks": [
+    {
+      "sha256": "5069e78ad42b79bca8aa3852de07ac9adb51e62a66a08311e2cbc4c4b8f78cd2",
+      "offsetFrames": 67914,
+      "performanceFrames": 176400
+    },
+    {
+      "sha256": "e9ab9316a897cbe75936ec62968026862f39f6d6afc90ad5a1c4261578f98d05",
+      "offsetFrames": 67914,
+      "performanceFrames": 1001952
+    }
+  ],
+  "rhythmByteIdentical": true,
+  "soloSeconds": 22.72
+}

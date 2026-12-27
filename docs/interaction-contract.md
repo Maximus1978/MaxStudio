@@ -40,7 +40,7 @@ Stop фиксирует фактический интервал аудиозап
 
 ## C06 · Монтаж и история
 
-Move/trim/split/fade хранят недеструктивные edits. Undo/Redo восстанавливает предыдущие значения без перезаписи source. Оба края trim доступны и клавиатурой.
+Move/trim/split/fade хранят недеструктивные edits. Undo/Redo восстанавливает предыдущие значения без перезаписи source. Оба края trim доступны и клавиатурой. Удаление, дублирование, буфер клипов, множественное выделение и переназначение дорожки описаны в [03A](clip-editing-03a.md).
 
 Экраны: [S_TRIM](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-6534) · [S_SPLIT](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-7237) · [S_FADE](https://www.figma.com/design/t8UIOTrzvHgWjkA2OoYVNJ/Max-Studio?node-id=28-8043).
 

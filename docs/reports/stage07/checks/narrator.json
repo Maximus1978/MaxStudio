@@ -1,0 +1,60 @@
+{
+  "focus": [
+    {
+      "inApp": true,
+      "role": "ControlType.Pane",
+      "name": "Аудиоустройства"
+    },
+    {
+      "inApp": true,
+      "role": "ControlType.Pane",
+      "name": "Экспорт"
+    },
+    {
+      "inApp": true,
+      "role": "ControlType.Pane",
+      "name": "Инспектор"
+    },
+    {
+      "inApp": true,
+      "role": "ControlType.Pane",
+      "name": "В начало"
+    },
+    {
+      "inApp": true,
+      "role": "ControlType.Pane",
+      "name": "Прослушать"
+    },
+    {
+      "inApp": true,
+      "role": "ControlType.Pane",
+      "name": "Click"
+    }
+  ],
+  "speech": [
+    {
+      "peak": 0.0,
+      "samples": 100,
+      "target": "Проект",
+      "focus": "Проект",
+      "focusInApp": true
+    },
+    {
+      "peak": 0.987351,
+      "samples": 100,
+      "target": "Экспорт",
+      "focus": "Экспорт",
+      "focusInApp": true
+    },
+    {
+      "peak": 0.8591574,
+      "samples": 100,
+      "target": "Инспектор",
+      "focus": "Инспектор",
+      "focusInApp": true
+    }
+  ],
+  "beforeActive": false,
+  "narratorVersion": "10.0.22621.5262 (WinBuild.160101.0800)",
+  "listener": "Макс подтвердил 14.12.2026: слышал «Экспорт» и «Инспектор»."
+}

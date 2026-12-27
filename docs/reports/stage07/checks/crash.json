@@ -1,0 +1,9 @@
+{
+  "method": "Terminate only test studio process during WASAPI recording",
+  "input": "Line (Spark MINI USB)",
+  "partialBytesAfterTermination": 799852,
+  "recoveredFrames": 199952,
+  "riffFileBytes": 799852,
+  "originalWavCount": 2,
+  "originalWavHashesUnchanged": true
+}

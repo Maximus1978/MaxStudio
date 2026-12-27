@@ -1,0 +1,11 @@
+{
+  "undoRedo": true,
+  "fxBypassUnchanged": true,
+  "selectedRangePeak": "Master · -15.0 дБFS · без перегрузки",
+  "reorder": true,
+  "patternLoop": "Стоп",
+  "intervalBits": "24",
+  "fxDefaultBankB": 25,
+  "context": "0|Такт 1 · кадр 0 · 20A608|352800",
+  "fxBankAPreserved": 12
+}

@@ -1,0 +1,51 @@
+{
+  "requestId": "E94B098F-BA42-44AB-A5D9-01D9C0B42278",
+  "scope": {
+    "projectId": "60606060-6000-4000-8000-000000000001",
+    "trackId": "60606060-6000-4000-8000-000000000002",
+    "clipId": "60606060-6000-4000-8000-000000000005",
+    "sourceTakeId": "60606060-6000-4000-8000-000000000003",
+    "versionId": "60606060-6000-4000-8000-000000000003",
+    "timelineStart": 66150,
+    "sourceOffset": 33075,
+    "duration": 44100,
+    "unit": "frame",
+    "timebaseHz": 44100,
+    "sourceSha256": "c3df5cf514e0fed33ca245cae1cd5ed109c363fa6276612071b768fd78cc7680",
+    "versionSha256": "c3df5cf514e0fed33ca245cae1cd5ed109c363fa6276612071b768fd78cc7680",
+    "fragmentSha256": "ae750101852bcbdc26a097fad79d00340aa836296f6737c27535db74efcdf36d"
+  },
+  "newVersionId": "60606060-6000-4000-8000-000000000007",
+  "rejected": {
+    "requestId": "Unknown request ID",
+    "projectId": "Response scope ID, unit or hash mismatch",
+    "trackId": "Response scope ID, unit or hash mismatch",
+    "clipId": "Response scope ID, unit or hash mismatch",
+    "sourceTakeId": "Response scope ID, unit or hash mismatch",
+    "versionId": "Response scope ID, unit or hash mismatch",
+    "timelineStart": "Response range or timebase mismatch",
+    "sourceOffset": "Response range or timebase mismatch",
+    "duration": "Response range or timebase mismatch",
+    "timebaseHz": "Response range or timebase mismatch",
+    "audioSha256": "Processed WAV hash mismatch",
+    "shortWav": "Response format or WAV duration mismatch",
+    "conflictingReplay": "Conflicting response for accepted request"
+  },
+  "originalWavSha256": "c3df5cf514e0fed33ca245cae1cd5ed109c363fa6276612071b768fd78cc7680",
+  "processedWavSha256": "7f775efd945c2a86834468ad4f7e45a806e26e4950ac753d9e43714e8af722f8",
+  "beforeMixSha256": "6d5f3a90bcdf5f3c8892db23fbdbff4d7c3f7cc7d579e06e5df46e168577626f",
+  "afterMixSha256": "b70b710e968881578c00c4c5ff9d2affd92c1623b9676af338a8170694c18699",
+  "undoMixSha256": "6d5f3a90bcdf5f3c8892db23fbdbff4d7c3f7cc7d579e06e5df46e168577626f",
+  "checkedMixFrames": 176400,
+  "changedRange": [
+    66150,
+    110250
+  ],
+  "maxDeltaInsidePCM16": 4858,
+  "maxDeltaOutsidePCM16": 0,
+  "unchangedNeighborClips": [
+    "60606060-6000-4000-8000-000000000004",
+    "60606060-6000-4000-8000-000000000006"
+  ],
+  "repeatedApply": "already applied"
+}

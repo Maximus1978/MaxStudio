@@ -1,0 +1,6 @@
+commit=1083ec08d5cd1b189883ed51085f0c1fa6de3a9f
+host=Microsoft Windows NT 10.0.20348.0
+image=20261123.376.1
+PE=8664
+cmake=cmake version 3.31.6
+WiX=3.14.1.8722

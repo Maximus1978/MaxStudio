@@ -1,0 +1,25 @@
+{
+  "autoStop": true,
+  "secondsAfterSignal": 13.525321,
+  "status": "Вход отключён. Полученная часть сохранена. Обновите устройства.",
+  "partialTakeFrames": 673848,
+  "input": "Headset Microphone (Plantronics Blackwire 3220 Series)",
+  "output": "M27Q (NVIDIA High Definition Audio)",
+  "testBuild": "local 0.3.0 x64 Release",
+  "rhythmOriginalMatched": true,
+  "clips": [
+    {
+      "sha256": "5069e78ad42b79bca8aa3852de07ac9adb51e62a66a08311e2cbc4c4b8f78cd2",
+      "start": 0,
+      "sourceOffset": 67914,
+      "frames": 176400
+    },
+    {
+      "sha256": "db70628a06f9d154c5856f3024a22881e15f3a3d096419bf9b2e1f279fc01fdb",
+      "start": 0,
+      "sourceOffset": 67914,
+      "frames": 605934
+    }
+  ],
+  "remainingPerformanceSeconds": 13.74
+}
