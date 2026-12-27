@@ -15,8 +15,8 @@ static void checkNotes(const std::vector<Note>& notes,unsigned span) {
 }
 void Project::newPattern() {
     Arrangement next=*this;auto& t=next.tracks.at(selected);
-    if(t.kind==Instrument::Audio || cursor>maxFrames-barFrames)throw std::runtime_error("Choose a MIDI track and a valid start");
-    auto id=uuid();t.clips.push_back({id,id,cursor,0,barFrames});next.secondary.clear();next.clipId=id;
+    if(t.kind==Instrument::Audio || cursor>maxFrames-time.bar())throw std::runtime_error("Choose a MIDI track and a valid start");
+    auto id=uuid();t.clips.push_back({id,id,cursor,0,time.bar()});next.secondary.clear();next.clipId=id;
     commit(std::move(next));
 }
 void Project::setSound(unsigned index) {
@@ -31,7 +31,7 @@ void Project::setNotes(std::vector<Note> notes) {
 void Project::importMidi(const Path& file) {
     Arrangement next=*this;auto& t=next.tracks.at(selected);
     if(t.kind==Instrument::Audio)throw std::runtime_error("Select an instrument track");
-    auto id=uuid();Clip c{id,id,cursor,0,1};c.notes=readMidi(file);checkNotes(c.notes,maxFrames-cursor);
+    auto id=uuid();Clip c{id,id,cursor,0,1};c.notes=readMidi(file,time.bpm);checkNotes(c.notes,maxFrames-cursor);
     for(auto& n:c.notes)c.length=std::max(c.length,n.end());
     c.origins.push_back(id);t.clips.push_back(std::move(c));next.secondary.clear();next.clipId=id;
     auto path=manifest.parent_path()/(id+L".mid");std::filesystem::copy_file(file,path);

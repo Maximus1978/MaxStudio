@@ -26,7 +26,7 @@ void var(std::vector<unsigned char>& dst,unsigned n) {
     while(used){--used;dst.push_back(bytes[used]|(used?128:0));}
 }
 }
-std::vector<Note> readMidi(const Path& path) {
+std::vector<Note> readMidi(const Path& path,unsigned projectBpm) {
     need(std::filesystem::file_size(path)<=8*1024*1024);
     std::ifstream f(path,std::ios::binary);
     std::vector<unsigned char> data{std::istreambuf_iterator<char>(f),{}};
@@ -63,7 +63,9 @@ std::vector<Note> readMidi(const Path& path) {
     unsigned tempo=500000;uint64_t last=0;double frames=0;
     std::vector<MidiPass> passes(count);
     for(auto& e:events) {
-        frames+=double(e.tick-last)*tempo*rate/(double(division)*1000000.);
+        // Import PPQ positions on the project grid. Standalone decoding follows the SMF tempo map.
+        if(projectBpm)frames=double(e.tick)*MusicalTime::pulse/(double(division)*projectBpm);
+        else frames+=double(e.tick-last)*tempo*rate/(double(division)*1000000.);
         need(frames<=maxFrames);last=e.tick;
         unsigned frame=unsigned(std::llround(frames));
         if(e.tempo)tempo=e.tempo;

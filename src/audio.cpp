@@ -157,7 +157,7 @@ void Session::record(const Path& file) {
 }
 void Session::preparePerformance(std::vector<int16_t> backing) {
     playback=std::move(backing);
-    cursor=0; played=false; leadRemaining=leadFrames;
+    cursor=0; played=false; leadRemaining=clock.bar();
 }
 void Session::overdub(const Path& file,const Endpoint& input,const Endpoint& output,std::vector<int16_t> backing) {
     disarm();
@@ -264,11 +264,11 @@ std::vector<int16_t> Session::readTake(const Path& file) {
     return pcm;
 }
 void Session::play(const Path& file, const Endpoint& ep) { play(readTake(file),ep); }
-void Session::play(std::vector<int16_t> pcm, const Endpoint& ep,AudioLayer* extra) {
+void Session::play(std::vector<int16_t> pcm, const Endpoint& ep,AudioLayer* extra,bool countIn) {
     stopPlaying();
     layer=extra;
     playback = std::move(pcm);
-    leadRemaining=0;
+    leadRemaining=countIn?clock.bar():0;
     cursor = 0; played = false;
     auto cfg = settings(ma_device_type_playback, ep, this);
     cfg.dataCallback = onPlayback;
@@ -286,8 +286,9 @@ void Session::onPlayback(ma_device* d, void* buffer, const void*, ma_uint32 fram
 void Session::render(void* buffer,unsigned frames) {
     auto* dst=static_cast<int16_t*>(buffer);
     while (frames && leadRemaining) {
-        unsigned beat=(leadFrames-leadRemaining)%(rate/2);
-        int16_t click = beat<220 ? static_cast<int16_t>((220-int(beat))*12*(beat%40<20?1:-1)) : 0;
+        unsigned frame=clock.bar()-leadRemaining,index=clock.beatAt(frame);
+        unsigned phase=frame-clock.beat(index);
+        int16_t click=phase<220?int16_t((220-int(phase))*(index?12:22)*(phase%(index?40:30)<(index?20:15)?1:-1)):0;
         *dst++=click; *dst++=click;
         --frames; --leadRemaining;
     }
@@ -302,6 +303,8 @@ void Session::render(void* buffer,unsigned frames) {
     else if (!n) played = true;
     bool click=clickEnabled.load(std::memory_order_relaxed);
     for(unsigned i=0;i<frames;++i){
+        if(clickFrame>=clock.beat(clickBeat+1))++clickBeat;
+        unsigned clickPhase=clickFrame-clock.beat(clickBeat);
         if(click && clickPhase<220){
             int pulse=(220-int(clickPhase))*12*(clickPhase%40<20?1:-1);
             for(unsigned ch=0;ch<channels;++ch){
@@ -309,7 +312,7 @@ void Session::render(void* buffer,unsigned frames) {
                 sample=int16_t(std::clamp(int(sample)+pulse,-32768,32767));
             }
         }
-        if(++clickPhase==rate/2)clickPhase=0;
+        ++clickFrame;
     }
     int highest=0;
     for(unsigned i=0;i<frames*channels;++i)highest=std::max(highest,std::abs(int(out[i])));

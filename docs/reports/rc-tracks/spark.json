@@ -1,0 +1,65 @@
+{
+  "version": "1.0.3",
+  "commit": "4f5adcdc20082e6eeeb8c95add1ffbf9ac299fa4",
+  "device": "Line and Speakers (Spark MINI USB)",
+  "bpm": 90,
+  "rate": 44100,
+  "startFrame": 117600,
+  "sourceOffset": 119364,
+  "frames": 749406,
+  "peak16bitPerSecond": [
+    15474,
+    6978,
+    13461,
+    13077,
+    14288,
+    15398,
+    9170,
+    8398,
+    9208,
+    9277,
+    13730,
+    15538,
+    18640,
+    14696,
+    16697,
+    11679,
+    8607
+  ],
+  "meter": "Windows IAudioMeterInformation for MaxStudio. Relative [first ms, last ms, peak], resolution about 16 ms",
+  "countAndDownbeat": [
+    [
+      0,
+      93,
+      0.1477051
+    ],
+    [
+      672,
+      765,
+      0.0805664
+    ],
+    [
+      1343,
+      1422,
+      0.0805664
+    ],
+    [
+      2015,
+      2093,
+      0.0805664
+    ],
+    [
+      2687,
+      2937,
+      0.0960083
+    ]
+  ],
+  "wavSHA256": {
+    "after": "0a2c60dcf423fef1ec1fc77a66d7360874822d9ebaf571c72b3ff8a1d704798c",
+    "bankA": "887fdbd15311445e2e00e061889a514b9024cdb5d63ce7d77dd953eb8bd044ab",
+    "bankB": "250643aa6d4ee0b4240ab0c03bbf3077755a9f988a0f55cbd514a4b9263a6c7e",
+    "before": "0a2c60dcf423fef1ec1fc77a66d7360874822d9ebaf571c72b3ff8a1d704798c",
+    "bypass": "0a2c60dcf423fef1ec1fc77a66d7360874822d9ebaf571c72b3ff8a1d704798c",
+    "reopenedFX": "887fdbd15311445e2e00e061889a514b9024cdb5d63ce7d77dd953eb8bd044ab"
+  }
+}

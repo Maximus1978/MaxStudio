@@ -2,8 +2,8 @@ param([Parameter(Mandatory)][string]$Package,[Parameter(Mandatory)][string]$Evid
 $ErrorActionPreference='Stop'
 $msi=(Resolve-Path $Package).Path
 $arch=if($msi.EndsWith('-ARM64.msi')){'ARM64'}else{'x64'}
-$prior=(Resolve-Path "$PSScriptRoot/../docs/reports/stage075/MaxStudio-0.7.5-$arch.msi").Path
-$expected=if($arch -eq 'ARM64'){'B5F07D1B0FAF6E4C9F1064E389C4F54B0AD2CD6A24343FF10210F11924F09036'}else{'70D48F8BFB94D9808AD0CD5D98A3AE6BA49E25F0AD1EF9B8660FE830F4337328'}
+$prior=(Resolve-Path "$PSScriptRoot/../docs/reports/rc10/MaxStudio-1.0.0-$arch.msi").Path
+$expected=if($arch -eq 'ARM64'){'4156AD0FB5BEB508DF893C7A5F454AC32FBF42E585E7D647BFE20ABDBFC30516'}else{'CB2F9A8F719292587BD8C1156A5FB8E5A6FA7BF0A04665934289DAF008BFD5C4'}
 if((Get-FileHash $prior).Hash -ne $expected){throw 'Baseline MSI checksum mismatch'}
 $dir=(New-Item -ItemType Directory $Evidence -Force).FullName
 $studio=Join-Path $env:LOCALAPPDATA Programs/MaxStudio
@@ -36,21 +36,21 @@ $initial=Inventory $backup
 InstallAction '/i' $prior 'baseline'
 $installed=$prior
 try {
-    if((@(Products) -join ',') -ne '0.7.5'){throw 'Baseline registration missing'}
+    if((@(Products) -join ',') -ne '1.0.0'){throw 'Baseline registration missing'}
     $report.before=Render 'before'
     InstallAction '/i' $msi 'upgrade'
     $installed=$msi
     $products=@(Products)
-    if($products.Count -ne 1 -or $products[0] -ne '1.0.0'){throw "Unexpected upgrade registrations $products"}
+    if($products.Count -ne 1 -or $products[0] -ne '1.0.3'){throw "Unexpected upgrade registrations $products"}
     if((Inventory $original) -ne $initial){throw 'Install touched user project'}
-    $report.upgrade='0.7.5 -> 1.0.0'
+    $report.upgrade='1.0.0 -> 1.0.3'
     $text=Get-Content -LiteralPath $manifest
     if($text[0] -notlike 'MAXSTUDIO 4 *'){throw 'Expected v4'}
     $track=$text[1].Split(' ')[0]
     $clip=$text[3].Split(' ')[0]
     & "$studio/MaxStudioExchange.exe" select $manifest $track $clip 0 44100
-    if($LASTEXITCODE){throw 'Save v5 selection failed'}
-    if((Get-Content -LiteralPath $manifest -TotalCount 1) -notlike 'MAXSTUDIO 5 *'){throw 'Expected v5'}
+    if($LASTEXITCODE){throw 'Save v6 selection failed'}
+    if((Get-Content -LiteralPath $manifest -TotalCount 1) -notlike 'MAXSTUDIO 6 *'){throw 'Expected v6'}
     $report.after=Render 'after'
     $dest=Join-Path $dir 'Перенесённая копия'
     Move-Item -LiteralPath $original -Destination $dest

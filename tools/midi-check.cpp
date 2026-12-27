@@ -32,6 +32,7 @@ static void verifyImport(const Path& dir) {
         'M','T','r','k',0,0,0,18,0,255,81,3,7,161,32,96,255,81,3,15,66,64,96,255,47,0,
         'M','T','r','k',0,0,0,12,0,144,60,90,0x81,0x40,60,0,0,255,47,0};
     auto file=dir/L"Tempo.mid";std::ofstream out(file,std::ios::binary);out.write((char*)smf,sizeof(smf));out.close();
+    verify(same(readMidi(file,90),{{0,58800,60,90}}),"PPQ import did not follow project tempo");
     auto notes=readMidi(file);verify(same(notes,{{0,66150,60,90}}),"Format 1 tempo or running status lost");
 }
 int wmain(int argc,wchar_t** argv) {

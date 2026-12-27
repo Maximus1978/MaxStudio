@@ -4,6 +4,30 @@
 
 namespace studio {
 namespace {
+INT_PTR CALLBACK renameDialog(HWND h,UINT msg,WPARAM w,LPARAM l){
+    if(msg==WM_INITDIALOG){
+        SetWindowLongPtrW(h,DWLP_USER,l);
+        ink::style(h);
+        SendDlgItemMessage(h,ID_RENAME_TEXT,EM_SETLIMITTEXT,64,0);
+        SetDlgItemTextW(h,ID_RENAME_TEXT,reinterpret_cast<std::wstring*>(l)->c_str());
+        SendDlgItemMessage(h,ID_RENAME_TEXT,EM_SETSEL,0,-1);
+        return TRUE;
+    }
+    if(msg==WM_DRAWITEM)return ink::button(*reinterpret_cast<DRAWITEMSTRUCT*>(l));
+    if(msg==WM_CLOSE || (msg==WM_COMMAND && LOWORD(w)==IDCANCEL)){EndDialog(h,IDCANCEL);return TRUE;}
+    if(msg==WM_COMMAND && (LOWORD(w)==IDOK || (LOWORD(w)==ID_RENAME_TEXT && HIWORD(w)==EN_CHANGE))){
+        wchar_t value[65]{};
+        GetDlgItemTextW(h,ID_RENAME_TEXT,value,65);
+        bool valid=std::wstring(value).find_first_not_of(L" \t")!=std::wstring::npos;
+        EnableWindow(GetDlgItem(h,IDOK),valid);
+        if(LOWORD(w)==IDOK && valid){
+            *reinterpret_cast<std::wstring*>(GetWindowLongPtrW(h,DWLP_USER))=value;
+            EndDialog(h,IDOK);
+        }
+        return TRUE;
+    }
+    return ink::colors(msg,w,l);
+}
 struct Draft {
     TrackSetup setup;
     Session preview;
@@ -96,6 +120,12 @@ INT_PTR CALLBACK dialog(HWND h,UINT msg,WPARAM w,LPARAM l){
         EnableWindow(GetDlgItem(h,IDOK),FALSE);SetDlgItemTextW(h,ID_STATUS,wide(error.what()).c_str());return TRUE;
     }
 }
+}
+std::optional<std::wstring> renameTrack(HWND owner,const std::wstring& name){
+    auto result=name;
+    if(DialogBoxParamW(GetModuleHandle(nullptr),MAKEINTRESOURCE(DIALOG_TRACK_RENAME),owner,renameDialog,LPARAM(&result))!=IDOK)
+        return std::nullopt;
+    return result;
 }
 std::optional<TrackSetup> chooseTrack(HWND owner,Instrument kind,const std::wstring& suggestedName,const std::wstring& lastInput){
     Draft d;d.setup.kind=kind;d.audioName=suggestedName;d.ports=midiPorts();
